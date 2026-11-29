@@ -38,3 +38,14 @@ this exact unit.
 3. That the SD autorun still works if the HMI fails to start. It's a separate
    process (#48 vs `lsd.sh` #63) with no dependency between them, but this
    hasn't been tested.
+
+## Car results
+
+| Date | Version | Result |
+|---|---|---|
+| 2026-11-30 | 0.2.0 | Gate 1 in. Gate 2 refused safely: QNX `grep` rejects `grep -c ''`, so line counts came back empty. `mkdir -p` failed on the SD card |
+| 2026-11-30 | 0.2.1 | `RESULT: OK`. **Gate 2 confirmed: a Bluetooth source appears in Media**, so `-Dmedia.config.bt=installed` does override `atip.properties`. **Gate 1 problem:** no `PSSBSSProcess` running at snapshot time, and Telephone stuck on "Please wait…". Timestamps (`bdaddr.txt` 00:02, `bss.ddb` 00:10, snapshot 00:17) show the patched stack started and ran into pairing, then exited *after* the 30 s one-shot watchdog, so nothing restarted it |
+| — | 0.3.0 | Whole-run watchdog (5 s poll) restarts stock on any exit. Failure count, with stock-only safe mode after 3. Collects `sloginfo`, cores, errlog and the hook log. Recognises and replaces the v0.2 hook. Tests run with only the tools present in the firmware on PATH (no `tr`/`tail`/`sed`/`head`/`wc`). 54 checks |
+
+Open question for 0.3.0 to answer: *why* the patched `PSSBSSProcess` exits.
+The `sloginfo` from the boot in which it died is the primary evidence.

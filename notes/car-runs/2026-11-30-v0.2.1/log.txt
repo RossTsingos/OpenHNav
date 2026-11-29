@@ -1,0 +1,21 @@
+======================================================================
+ OpenHNav Bluetooth audio card 0.2.1   Thu Jan 01 00:17:35 UTC 1970
+======================================================================
+Unit    : 9308 (MMI 3G High)
+Train   : 
+Mode    : install
+
+>> snapshot -> /mnt/sdcard10t11/openhnav/backup/19700101-001735
+   pss.cfg live : 4068508684 19395   (factory 4068508684 19395)
+   lsd.sh  live : 57859077 2170   lines=87 ours=0
+   hook         : 3816835018 968
+
+>> gate 1: A2DP_SINK + AVRCP_CONTROLLER (startUsrPssBss.sh hook)
+   installed: /HBpersistence/OpenHNav/pss.cfg and /HBpersistence/startUsrPssBss.sh
+
+>> gate 2: -Dmedia.config.bt=installed (lsd.sh)
+   lsd.sh updated (lines 87 -> 88), original kept at /HBpersistence/OpenHNav/lsd.sh.orig
+   flag set: /HBpersistence/OpenHNav/bt_media_on
+RESULT: OK
+Remove the card, then restart the MMI: hold MENU + rotary knob + top-right soft key.
+======================================================================

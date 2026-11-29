@@ -31,6 +31,7 @@ BK=$CARD/backup/$STAMP
 PSS_FACTORY="@@PSS_FACTORY@@"
 PSS_PATCHED="@@PSS_PATCHED@@"
 HOOK_SUM="@@HOOK_SUM@@"
+OLD_HOOK_SUMS="@@OLD_HOOK_SUMS@@"   # earlier OpenHNav hooks, replaced on install
 
 PERSIST=$R/HBpersistence
 MYDIR=$PERSIST/OpenHNav
@@ -49,6 +50,16 @@ sum()  { cksum "$1" 2>/dev/null | { read -r a b c && echo "$a $b"; }; }
 # QNX grep rejects an empty pattern, so count every line as "lines without
 # a string that never occurs" (car run 2026-11-30: grep -c '' printed nothing)
 nlines() { grep -c -v 'x9q#OpenHNav#none' "$1" 2>/dev/null; }
+# ours_old FILE: FILE is an earlier OpenHNav hook
+ours_old() {
+    s=$(sum "$1"); oifs=$IFS; IFS=,
+    for o in $OLD_HOOK_SUMS; do
+        [ "$o" = "$s" ] && { IFS=$oifs; return 0; }
+    done
+    IFS=$oifs; return 1
+}
+# tail_last FILE: last line of FILE (no tail on the unit)
+tail_last() { x=""; while IFS= read -r y; do x=$y; done < "$1"; echo "$x"; }
 nmark()  { grep -c "$MARK" "$1" 2>/dev/null; }
 
 # put SRC DST MODE EXPECTED-SUM: copy beside DST, verify, rename into place.
@@ -120,6 +131,20 @@ ls -la $PERSIST/ > "$BK/HBpersistence.ls" 2>&1
 pidin > "$BK/pidin.txt" 2>&1
 mount > "$BK/mount.txt" 2>&1
 df -k > "$BK/df.txt" 2>&1
+# Bluetooth diagnostics (read-only): hook log, failure count, system log,
+# crash cores and error logs
+for f in pssbss.log pssbss.log.old fails; do
+    [ -f $MYDIR/$f ] && cp $MYDIR/$f "$BK/$f"
+done
+sloginfo > "$BK/sloginfo.txt" 2>&1
+ls -la $PERSIST/core/ $PERSIST/errlog/ > "$BK/core_errlog.ls" 2>&1
+for f in $PERSIST/core/* $PERSIST/errlog/*; do
+    case "$f" in *'*') continue ;; esac
+    [ -f "$f" ] && cp "$f" "$BK/" 2>>"$LOG"
+done
+log "   bt log       : $( [ -f $MYDIR/pssbss.log ] && tail_last $MYDIR/pssbss.log || echo none)"
+log "   bt failures  : $(cat $MYDIR/fails 2>/dev/null || echo 0)"
+log "   PSSBSSProcess: $(pidin 2>/dev/null | grep -c PSSBSS) thread(s) running now"
 log "   pss.cfg live : $(sum $PSS_LIVE)   (factory $PSS_FACTORY)"
 log "   lsd.sh  live : $(sum $LSD)   lines=$(nlines $LSD) ours=$(nmark $LSD)"
 log "   hook         : $( [ -f $HOOK ] && sum $HOOK || echo absent)"
@@ -133,7 +158,7 @@ if [ "$MODE" = "install" ]; then
 
     # --- Gate 1: Bluetooth profiles (pss.cfg via the factory hook) --------
     log ""; log ">> gate 1: A2DP_SINK + AVRCP_CONTROLLER (startUsrPssBss.sh hook)"
-    if [ -f $HOOK ] && [ "$(sum $HOOK)" != "$HOOK_SUM" ]; then
+    if [ -f $HOOK ] && [ "$(sum $HOOK)" != "$HOOK_SUM" ] && ! ours_old $HOOK; then
         bad "a different $HOOK already exists (saved to card); gate 1 left alone"
     elif [ "$(sum $PSS_LIVE)" != "$PSS_FACTORY" ]; then
         bad "live pss.cfg is not the factory file this card was built for (saved to card); gate 1 left alone"
@@ -182,6 +207,7 @@ if [ "$MODE" = "install" ]; then
         fi
         rm -f $TMP
     fi
+    rm -f $MYDIR/fails && log "   Bluetooth failure count cleared (fresh attempt)"
     [ $ERR -eq 0 ] && : > $PERSIST/OpenHNav/bt_media_on && log "   flag set: $FLAG"
     finish
 
@@ -190,7 +216,7 @@ else    # uninstall
 # =============================================================================
     log ""; log ">> uninstall"
     rm -f $PERSIST/OpenHNav/bt_media_on && log "   flag removed (gate 2 is now inactive)"
-    if [ -f $HOOK ] && [ "$(sum $HOOK)" = "$HOOK_SUM" ]; then
+    if [ -f $HOOK ] && { [ "$(sum $HOOK)" = "$HOOK_SUM" ] || ours_old $HOOK; }; then
         rm -f $HOOK && log "   removed $HOOK (stock Bluetooth start restored)"
     elif [ -f $HOOK ]; then
         bad "$HOOK is not ours; left alone"
@@ -210,7 +236,7 @@ else    # uninstall
     else
         log "   lsd.sh has no OpenHNav line"
     fi
-    rm -f $MYDIR/pss.cfg $MYDIR/pssbss.log
+    rm -f $MYDIR/pss.cfg $MYDIR/pssbss.log $MYDIR/pssbss.log.old $MYDIR/fails
     log "   kept for reference: $MYDIR/lsd.sh.orig"
     finish
 fi

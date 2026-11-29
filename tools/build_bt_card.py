@@ -18,7 +18,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.2.1"
+VERSION = "0.3.0"
+# cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
+OLD_HOOK_SUMS = "3816835018 968"
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
 DEFAULT_SS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "repos", "mmi3g-toolkit-upstream", "core", "bin", "showScreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -75,7 +77,7 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
         check_lf(n, d)
 
     vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_PATCHED@@": posix_cksum(patched),
-            b"@@HOOK_SUM@@": posix_cksum(hook), b"@@VERSION@@": VERSION}
+            b"@@HOOK_SUM@@": posix_cksum(hook), b"@@OLD_HOOK_SUMS@@": OLD_HOOK_SUMS, b"@@VERSION@@": VERSION}
     # cross-check our cksum against the host's POSIX cksum
     host = subprocess.run(["cksum", pss_path], capture_output=True, text=True).stdout.split()
     if " ".join(host[:2]) != vals[b"@@PSS_FACTORY@@"]:

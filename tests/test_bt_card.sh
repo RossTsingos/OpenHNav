@@ -9,6 +9,17 @@ mkdir $T/qnx
 printf '#!/bin/sh\nfor a in "$@"; do [ -z "$a" ] && { echo "grep: must specify a pattern" >&2; exit 2; }; done\nexec /usr/bin/grep "$@"\n' > $T/qnx/grep
 printf '#!/bin/sh\nfor a in "$@"; do [ "$a" = -p ] && { echo "mkdir: -p not used on the car" >&2; exit 1; }; done\nexec /bin/mkdir "$@"\n' > $T/qnx/mkdir
 chmod +x $T/qnx/grep $T/qnx/mkdir
+# Only the commands that exist in the DF firmware (checked against ifs-root):
+# the card runs with PATH=$T/qnx and nothing else, so a missing tool (tr,
+# tail, sed, head, wc ...) fails the tests instead of failing on the car.
+for c in cksum cp chmod mv rm cat ls date mount df sleep kill; do
+    for d in /bin /usr/bin /usr/sbin /sbin; do [ -x $d/$c ] && { ln -s $d/$c $T/qnx/$c; break; }; done
+    [ -x $T/qnx/$c ] || { echo "test setup: no $c"; exit 1; }
+done
+printf '#!/bin/sh\necho "pid tid name"\n[ -n "$FAKE_PSS" ] && echo "1 1 usr/bin/PSSBSSProcess"\nexit 0\n' > $T/qnx/pidin
+printf '#!/bin/sh\necho "fake slog: PSSBSSProcess crashed"\n' > $T/qnx/sloginfo
+chmod +x $T/qnx/pidin $T/qnx/sloginfo
+QPATH=$T/qnx
 printf '#!/bin/sh\nn=${1##*/}; echo ${n%%.png} >> %s/screens.log; sleep 5\n' $T > $T/ss; chmod +x $T/ss
 seq() { tr '\n' ' ' < $T/screens.log 2>/dev/null | sed 's/ $//'; }
 cp "$PSS" $T/pss.factory; PSS=$T/pss.factory; cp "$LSDF" $T/lsd.factory; LSDF=$T/lsd.factory
@@ -20,7 +31,7 @@ mkroot() {   # $1 = root
 }
 card() {     # $1 variant, $2 root
   rm -rf $T/sd $T/screens.log; cp -R $OUT/$1 $T/sd
-  PATH=$T/qnx:$PATH OPENHNAV_TEST_SS=$T/ss OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
+  PATH=$QPATH OPENHNAV_TEST_SS=$T/ss OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
 }
 R=$T/root; L=$R/mnt/efs-system/lsd/lsd.sh
 
@@ -56,19 +67,35 @@ rm $R/HBpersistence/OpenHNav/bt_media_on; PATH=$T/bin:$PATH $SH $T/lsd.run >/dev
 ok "no -D without flag"     '! grep -q -- "media.config.bt" $T/j9args'
 : > $R/HBpersistence/OpenHNav/bt_media_on
 
-echo "4. hook: patched start, then watchdog fallback"
+echo "4. hook: whole-run watchdog, failure count, safe mode"
 cat > $T/bin/PSSBSSProcess <<'X'
 #!/bin/sh
-echo "$@" >> "$PSSLOG"; [ "$PSSDIE" = 1 ] && exit 1; sleep 3
+echo "$@" >> "$PSSLOG"; sleep ${PSSLIFE:-30}; exit 1
 X
 chmod +x $T/bin/PSSBSSProcess
-sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#D=/HBpersistence/OpenHNav#D=$R/HBpersistence/OpenHNav#" \
-    -e "s#sleep 30#sleep 1#" $R/HBpersistence/startUsrPssBss.sh > $T/hook
-PSSLOG=$T/pss1 PSSDIE=1 $SH $T/hook; sleep 3
-ok "patched cfg tried first" 'head -1 $T/pss1 | grep -q "OpenHNav/pss.cfg"'
-ok "stock started after crash" 'sed -n 2p $T/pss1 | grep -q "/mnt/sss/general/pss.cfg"'
-PSSLOG=$T/pss2 PSSDIE=0 $SH $T/hook; sleep 2
-ok "no fallback when healthy" '[ "$(wc -l < $T/pss2)" -eq 1 ]'
+H=$R/HBpersistence/OpenHNav
+mkhook() { sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#D=/HBpersistence/OpenHNav#D=$H#" \
+    -e "s#sleep 5#sleep 1#" $R/HBpersistence/startUsrPssBss.sh > $T/hook; }
+mkhook; rm -f $H/fails $H/pssbss.log
+# dies after 3 s: later than one poll, as on the car (it died after pairing started)
+PATH=$QPATH:$T/bin PSSLOG=$T/pss1 PSSLIFE=3 $SH $T/hook; sleep 6
+ok "patched cfg tried first"   'head -1 $T/pss1 | grep -q "OpenHNav/pss.cfg"'
+ok "stock started after a LATE crash" 'sed -n 2p $T/pss1 | grep -q "/mnt/sss/general/pss.cfg"'
+ok "failure counted"           '[ "$(cat $H/fails)" = 1 ]'
+ok "exit logged"               'grep -q "exited after" $H/pssbss.log && grep -q "stock started" $H/pssbss.log'
+PATH=$QPATH:$T/bin PSSLOG=$T/pss2 PSSLIFE=30 $SH $T/hook; sleep 3
+ok "no fallback while healthy" '[ "$(grep -c . $T/pss2)" -eq 1 ]'
+pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
+echo 3 > $H/fails
+PATH=$QPATH:$T/bin PSSLOG=$T/pss3 PSSLIFE=1 $SH $T/hook; sleep 1
+ok "safe mode after 3 failures: stock only" '[ "$(cat $T/pss3)" = "-f /mnt/sss/general/pss.cfg" ]'
+ok "safe mode logged"          'grep -q "start: stock pss.cfg (failures: 3" $H/pssbss.log'
+echo "   (diagnostics) run the card now: failure count must be collected, then cleared"
+FAKE_PSS=1; export FAKE_PSS; card OpenHNav-BT-install $R; unset FAKE_PSS
+ok "RESULT OK"                 'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
+ok "bt log + fails + slog saved" 'ls $T/sd/openhnav/backup/*/pssbss.log $T/sd/openhnav/backup/*/fails $T/sd/openhnav/backup/*/sloginfo.txt >/dev/null && grep -q crashed $T/sd/openhnav/backup/*/sloginfo.txt'
+ok "summary in log"            'grep -q "bt failures  : 3" $T/sd/openhnav/log.txt && grep -q "1 thread(s) running" $T/sd/openhnav/log.txt'
+ok "count cleared"             '[ ! -f $H/fails ]'
 
 echo "5. uninstall"; card OpenHNav-BT-uninstall $R
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
@@ -111,5 +138,13 @@ card OpenHNav-BT-install $R
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
 ok "gate 2 now applied"     '[ "$(grep -c OpenHNav-BT $L)" = 1 ] && [ -f $R/HBpersistence/OpenHNav/bt_media_on ]'
 ok "no stderr noise"        '! grep -q -e "must specify" -e "No such file" -e "not used on the car" $T/out.txt'
+
+echo "11. upgrade: v0.2 hook on the unit is replaced, not refused"; mkroot $R
+cp $(dirname $0)/fixtures-hook-v0.2.sh $R/HBpersistence/startUsrPssBss.sh
+card OpenHNav-BT-install $R
+ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
+ok "hook is v0.3"           'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-install/openhnav/payload/startUsrPssBss.sh'
+mkroot $R; cp $(dirname $0)/fixtures-hook-v0.2.sh $R/HBpersistence/startUsrPssBss.sh; card OpenHNav-BT-uninstall $R
+ok "uninstall removes a v0.2 hook" '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
 
 echo; echo "passed $pass, failed $fail"; rm -rf $T; [ $fail = 0 ]
