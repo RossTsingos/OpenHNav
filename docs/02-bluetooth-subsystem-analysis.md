@@ -8,8 +8,31 @@ firmware on disk) or **HYPOTHESIS** (inference, not yet proven).
 ## 1. Headline finding
 
 **Native A2DP and AVRCP are fully present in the firmware currently installed
-on the vehicle. They are disabled by a single commented-out line in a
-plain-text configuration file.** — VERIFIED
+on the vehicle. The Bluetooth profile stack is disabled by a single
+commented-out line in a plain-text configuration file.** — VERIFIED
+
+> ### Correction, and it matters — there is a second gate
+>
+> This section originally read "disabled by a single commented-out line",
+> full stop. That is **incomplete**. The `pss.cfg` line below is a real gate
+> and everything in this document about it stands, but it governs only the
+> **profile/SDP layer**. The Java HMI has its own, independent gate:
+> `media.config.bt=notinstalled`, hardcoded in `resources/atip.properties`
+> inside `lsd.jxe`, under the comment *"No BlueTooth media for SOP1"*.
+>
+> Critically, that file also documents its own fallback: *"if defined as empty
+> string, the setting is read from car coding"* — so because the value is
+> `notinstalled` rather than empty, the HMI **never reads** the vehicle's
+> `EOLFLAG_MEDIA_DEVICES_BLUETOOTH` coding flag.
+>
+> **Consequence for the proof of concept:** fixing `pss.cfg` alone is expected
+> to get as far as a phone that connects and streams, with **no Bluetooth
+> source in the Media menu** — i.e. [`docs/05`](05-poc-a2dp-plan.md) rung 8
+> fails while rungs 1–7 pass. That is now a prediction, not a surprise.
+>
+> Full evidence, the code constants proving the key is read, and the four
+> candidate routes for changing it:
+> [`docs/12-hmi-variant-and-eol-config.md`](12-hmi-variant-and-eol-config.md).
 
 The gating line lives in `pss.cfg`, which is a loose ISO-8859 text file on the
 `sss` partition, mounted at `/mnt/sss/general/pss.cfg`.

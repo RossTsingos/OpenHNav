@@ -199,6 +199,34 @@ Four observations with consequences beyond backup:
    and note it as a thing to read (never write) during Phase 2. Nothing in the
    A2DP plan depends on it.
 
+   **Update — the hypothesis is now better evidenced, and the warning is
+   firmer.** The HMI's ROM class pool shows FSC is managed by the same
+   subsystem that resolves variant configuration, with these constants
+   adjacent to each other:
+
+   ```
+   includesFSC   triggerFSCReread   getFSC   setFSC   logFSC
+   softwareEnabling                 Fw.SysApp.FSC
+   ```
+
+   `softwareEnabling` sitting beside a re-read trigger and a **setter**
+   confirms FSC is a software-enabling container the platform can itself
+   write. That raises, not lowers, the cost of a mistake: a wrong write is
+   plausible rather than theoretical. Still a hypothesis as to whether
+   anything *we* want is gated by it. See
+   [`docs/12`](12-hmi-variant-and-eol-config.md) §4.2.
+
+5. **`/HBextended` has no restore path, unlike every other writable location.**
+   `/HBextended` is `/mnt/efs-extended` (`efs_symlinks.cfg:27`) — the same
+   partition as `sss/general/pss.cfg` — and **no `efs-extended.efs` ships in
+   the DF package** (`docs/09` §5). The factory `preUpdateScript` is the only
+   mechanism that cleans it, and it only runs during an update. Two
+   consequences: back this partition up as carefully as `/HBpersistence`, and
+   treat the green menu's "install JXE" button
+   ([`docs/12`](12-hmi-variant-and-eol-config.md) §5) as bench-only — its
+   revert is a dashboard button that requires the HMI to start, which is
+   circular if the installed JXE is what stopped it starting.
+
 `DataPST.copy` / `DataPST_backup` are worth calling out separately: the firmware
 already keeps two generations of its own settings database. If settings become
 corrupted, those are the first restore candidates and they are already on the
@@ -301,6 +329,16 @@ as root (`#!/bin/ksh`), selecting the source from
 `/HBpersistence/SWDL/update.txt` (`CD` → `/fs/cd0`, `SD1` → `/fs/sd0`,
 `SD2` → `/fs/sd1`, `USB` → `/fs/usb0`). — VERIFIED
 
+**Both scripts have since been read in full and the mechanism documented
+separately in [`docs/11-swdl-root-entry.md`](11-swdl-root-entry.md).** The
+headlines relevant to recovery: the hook is declared in `metainfo2.txt` for
+`[MU9308]`, our own main unit; its integrity check is a **plain CRC-32** that
+recomputes exactly for both factory scripts; `preUpdateScript` additionally
+copies `MU9308/tools/EIH` — an unstripped SH-4 QNX ELF with DWARF debug info —
+off the medium, `chmod a+x`-es it and runs it, so **medium-supplied native root
+code execution is factory behaviour**; and both scripts require **LF line
+endings only**, with 20 s / 60 s declared timeouts.
+
 Two things follow:
 
 1. **Re-flashing the stock DF package is a legitimate, documented recovery
@@ -361,5 +399,12 @@ of concept needs.
 - [ ] Bluetooth device address recorded from the `Environment` screen (§3.2)
 - [ ] Factory long-coding dumped and stored
 - [ ] `pss.cfg` factory hash recorded
-- [ ] Amplifier variant (Standard vs B&O) electronically confirmed
+- [ ] Amplifier variant (Standard vs B&O) electronically confirmed — the flag
+      to read is **`EOLFLAG_AMP`**, index 2, `0 = NONE / 1 = STANDARD /
+      2 = BOSE` ([`docs/12`](12-hmi-variant-and-eol-config.md) §4). Note the
+      enumeration names Bose, not B&O; the B8 S4's premium system is Bang &
+      Olufsen, so confirm which value this platform actually uses for it rather
+      than assuming `2` means B&O
+- [ ] `/HBextended` (`/mnt/efs-extended`) backed up — it has **no restore
+      path** from the update package (§3.2b item 5)
 - [ ] Every toolkit script to be run has been read

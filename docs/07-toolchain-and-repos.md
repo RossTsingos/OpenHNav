@@ -404,9 +404,21 @@ as-is.
 > the unit at all. Prefer it for the Phase-2 baseline, and use the toolkit's
 > scripts for targeted follow-ups.
 
-## 4. Comparative upstream projects — relevance (from the brief, unverified)
+## 4. Comparative upstream projects — review status
 
-Recorded for planning only; none inspected this session.
+Status key: **reviewed** = files read and checked against our firmware; **partial** = one subsystem read; **cloned** = on disk, unread; **not cloned**.
+
+| Project | Status | Finding |
+|---|---|---|
+| `50bvd/mmi3g-green-menu-activator` | **reviewed** (`docs/13`) | The mechanism is real on our unit: `proc_scriptlauncher` + `copie_scr.sh` are in our firmware, and the key-4100 flag is corroborated by our factory `sqlite.xml`. Its README is **wrong for HNav**: `/mnt/efs-persist` *is* `/HBpersistence`. It ships 6 unverified SH-4 binaries. **Don't run as-is; use VCDS 5F for the green menu.** |
+| `PCM-Forge` | partial | `ALGORITHM_CRACKED.md` covers **Porsche PCM 3.1 activation codes and is not applicable** (I wrongly linked it to `copie_scr.sh` earlier). The other 32 research docs are unread. |
+| `M.I.B._More-Incredible-Bash` | partial (`docs/11` §4) | SWDL layer only. Its route depends on forbidden skip flags. |
+| `MMI3G-Toolkit` | reviewed (§1–3a) | `builder/encoder.py` cipher independently re-implemented and verified (`tools/copie_scr.py`) |
+| `DrGER2/MMI3G-GEM-Enable` | not cloned | Reference resolved (credited by 50bvd) |
+| `Speedeerq/…Coding-Adaptation-Datasets` | cloned | Now a dependency of `docs/12` Route C, not a standalone route |
+| `LIVI`, `bluez`, `shairport-sync` | cloned / not cloned | Option C only; no bearing on the PoC |
+
+Original planning table (from the brief), kept for reference:
 
 | Project | Expected role |
 |---|---|

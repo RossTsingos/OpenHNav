@@ -24,10 +24,40 @@ requirements.
 4. Electronically confirm the amplifier variant (Standard vs B&O) via the
    green engineering menu, because audio routing differs. Open item from the
    project brief.
-5. Shell access to the unit. The green engineering menu is already enabled on
-   this car; the MMI3G-Toolkit modules present locally (`gemmi`, `scripts/`)
-   are the practical route. **Read every third-party script before running it
-   as root** — project requirement, and these are community scripts.
+5. **Root access to the unit — now answered, see
+   [`docs/11`](11-swdl-root-entry.md).** This item previously said "the
+   MMI3G-Toolkit modules are the practical route", which was not an answer:
+   all 45 of those scripts have since been audited
+   ([`docs/07`](07-toolchain-and-repos.md) §3a) without establishing how any of
+   them is *launched*. The real mechanism is the factory SWDL hook —
+   `metainfo2.txt` declares `scriptPre`/`scriptPost` for **`[MU9308]`, our own
+   main unit**, and the updater runs them as root under `/bin/ksh` off the
+   update medium. The integrity check is a plain **CRC-32** (verified: both
+   factory scripts' CRCs recompute exactly), so a modified script's CRC can be
+   made *correct* rather than skipped — this route needs **no compatibility
+   bypass** and so is permitted under the project rules, unlike the MIB
+   community's `skipCheckSignatureAndVariant` approach
+   ([`docs/11`](11-swdl-root-entry.md) §4.1).
+
+   In practice prefer the three cheaper hooks that need no update medium at
+   all: `/HBpersistence/startUsrPssBss.sh` (this PoC's own mechanism), the
+   `.esd` `script` widget (`sys 1 0x0100`, unsigned root shell) and the `.esd`
+   `job` widget ([`docs/10`](10-engineering-screen-map.md) §4.2, §4.4). SWDL is
+   the **bootstrap** — how the first file reaches `/HBpersistence` if nothing
+   else works, and the recovery path if the HMI stops starting.
+
+   **Read every third-party script before running it as root** — project
+   requirement, and these are community scripts.
+
+5a. **Decide the `media.config.bt` route before starting, because it changes
+   what rung 8 means.** The HMI has a second, independent Bluetooth-audio gate
+   ([`docs/12`](12-hmi-variant-and-eol-config.md) §3). You may either (i)
+   proceed without touching it, in which case rungs 1–7 are the whole test and
+   rung 8 is *expected* to fail — which is a perfectly good PoC result and
+   writes nothing extra; or (ii) add `-Dmedia.config.bt=installed` to `lsd.sh`,
+   which is one line but is a write to `efs-system` flash. **Recommended: do
+   (i) first.** Reaching rung 7 with audible audio proves the hard part; the
+   menu entry is then a separate, smaller experiment with its own revert.
 6. **`echo dummy > /HBpersistence/DeveloperMode`**, before anything else.
    This does nothing in normal operation — the path is referenced by
    `MMI3GEmergencyApp` and by no other file in the firmware — but without it a
@@ -343,7 +373,7 @@ result of each in `notes/`.
 | 6 | Codec negotiated | `pss_hci.cfg` HCI trace, already proven at rung 0 | SBC config accepted; check the sample rate landed on 44100 |
 | 7 | **Audio audible** | play music | FPGA `BT-Tr` DMA + `BtAsrcSel` path carries stereo 44.1 kHz |
 | 7a | Level correct | `VolumeRangers` → **"MU BT Device"** input-gain offset slider (`per 1 0x000b002a`) | a per-source gain trim for a Bluetooth device source already exists — see below |
-| 8 | Menu entry appears | MMI → Media | HMI surfaced the Bluetooth audio source |
+| 8 | Menu entry appears | MMI → Media | HMI surfaced the Bluetooth audio source. **Expected to FAIL on the minimal change, by design** — blocked by `media.config.bt=notinstalled` ([`docs/12`](12-hmi-variant-and-eol-config.md) §3). Treat as a separate follow-up experiment, not a PoC failure |
 | 9 | AVRCP transport + metadata | skip/play/pause, track title | `AVRCP_CONTROLLER` functional |
 
 ### 3a. Rung 4 has a free instrument — use it
@@ -417,8 +447,39 @@ intended adjustment and it needs no modification at all.
   One standing negative: our `PSSBSSProcess` has no `AudioMatrixService`
   component (HN+ does), so any routing change must be achieved through the
   services we do have.
-- **Succeeds at 7, fails at 8** — audio streams but no menu entry. Two things
-  are now known here, and they point in opposite directions:
+- **Succeeds at 7, fails at 8** — audio streams but no menu entry. **This is
+  now the *expected* outcome of the minimal change, and the cause is known.**
+
+  `resources/atip.properties`, compiled into `lsd.jxe`, line 229:
+
+  ```properties
+  # No BlueTooth media for SOP1
+  # allowed values: notinstalled, installed
+  # if defined as empty string, the setting is read from car coding
+  media.config.bt=notinstalled
+  ```
+
+  The HMI is told, at the configuration level, that Bluetooth media is not
+  installed on this unit — and because the value is `notinstalled` rather than
+  the empty string, it does **not** fall through to the vehicle's
+  `EOLFLAG_MEDIA_DEVICES_BLUETOOTH` coding flag. Both the property name and the
+  `installed`/`notinstalled` comparison literals exist as code constants in the
+  ROM class pool (`de.audi.atip.sysapp.SysConstManager`,
+  `de.audi.tghu.media.app.MediaContent`), so this is live code, not a dead key.
+  Full evidence and the four candidate fixes:
+  [`docs/12`](12-hmi-variant-and-eol-config.md) §3, §6.
+
+  **So do not spend time at rung 8 re-examining `pss.cfg`, the `.esd` files or
+  the coding bit.** Setting the coding flag by any means cannot work while the
+  property stands ([`docs/12`](12-hmi-variant-and-eol-config.md) §3.2). The fix
+  is `-Dmedia.config.bt=installed` in `lsd.sh` — one line, but a write to
+  `efs-system`, and it rests on one unverified assumption (that `-D` overrides
+  the properties file for this key; there are five precedents but none is
+  decisive). Treat rung 8 as a **separate experiment after rung 7 succeeds**,
+  not as part of this PoC.
+
+  The two older observations below remain relevant to *how the UI will behave
+  once the gate is open*, and are kept for that reason:
 
   *Against:* the HN+ engineering menu has an `[RW]` choice **"A2DP Activation"**
   bound to `per 1 0x000F0026`, and our `Bluetooth.esd` **does not have it** —
@@ -485,6 +546,10 @@ Confirm the factory file was never altered:
 | Writing to `/HBpersistence` corrupts persistence | Low | back up `/HBpersistence` first; `oadb.dbf`, `PDL.dat`, `bss.ddb`, `addressbook.db` are the files the factory scripts themselves preserve, and `docs/06` §3.2b now has the full 34-path inventory |
 | Stale `BTPriorityList.txt` confuses device/profile selection at rungs 5–7 | Medium | capture it in the pre-PoC backup so a baseline exists; read it as diagnostic data, not damage (`docs/06` §3.2b) |
 | Running unreviewed toolkit scripts as root | **Discharged for shell** | all 45 scripts audited — `docs/07` §3a. No raw-flash writes anywhere in the toolkit; read-only introspection modules are safe. **Do not run `run.sh`** (§3a.2). Compiled binaries remain unreviewed and are not needed (§3a.5) |
+| No root access, so none of this can be applied | **Discharged** | factory SWDL `scriptPre`/`scriptPost` is declared for `[MU9308]` with a computable CRC-32 — `docs/11`. Three cheaper hooks need no medium at all (§0.5) |
+| Time lost at rung 8 chasing the wrong cause | **Pre-empted** | cause identified offline: `media.config.bt=notinstalled` in `atip.properties` — `docs/12` §3. Rung 8 is a separate experiment, not part of this PoC (§0.5a) |
+| `-Dmedia.config.bt=installed` does not override the properties file | Medium | **the one unverified assumption in the rung-8 fix.** Five `lsd.sh` precedents support it but none is decisive (`docs/12` §6.1). Fallback is patching the stored, uncompressed `atip.properties` inside a copy of `lsd.jxe` (§6.2) — which depends on the unresolved JXE-loader question (§5.2) |
+| Editing `lsd.sh` fills the 96 %-full `efs-system` volume | Medium | one-line edit only; observe the flash-reclaim discipline (`docs/06` §3.2a); `efs-system.efs` **does** ship in the DF package, so a stock re-flash restores it |
 
 ---
 
