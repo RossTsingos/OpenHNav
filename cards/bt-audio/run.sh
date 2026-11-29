@@ -1,0 +1,190 @@
+#!/bin/ksh
+# =============================================================================
+# OpenHNav - native Bluetooth audio (A2DP sink + AVRCP controller) for
+# Audi MMI 3G High (HNav, main unit 9308). Install, or uninstall when an empty
+# file named UNINSTALL is at the root of the SD card.
+#
+# Changes it makes (and nothing else):
+#   1. /HBpersistence/OpenHNav/        new folder: patched pss.cfg, backups, flag
+#   2. /HBpersistence/startUsrPssBss.sh  factory hook, read by PSSBSSProcess.sh
+#   3. /mnt/efs-system/lsd/lsd.sh       ONE line added before the j9 launch:
+#        [ -f /HBpersistence/OpenHNav/bt_media_on ] && VMOPTIONS=... # OpenHNav-BT
+#      It does nothing unless that flag file exists.
+# Only factory tools are used. Every file written is cksum-verified. Safe to
+# run more than once. Log: openhnav/log.txt on the card.
+# Generated values (filled in by tools/build_bt_card.py):
+#   PSS_FACTORY  @@PSS_FACTORY@@
+#   PSS_PATCHED  @@PSS_PATCHED@@
+#   HOOK_SUM     @@HOOK_SUM@@
+# =============================================================================
+
+VERSION=@@VERSION@@
+R=${OPENHNAV_TEST_ROOT:-}         # empty on the car; a fake root in tests
+
+SD=$1
+[ -n "$SD" ] && [ -d "$SD" ] || SD=$(cd "${0%/*}/.." && pwd)
+CARD=$SD/openhnav
+LOG=$CARD/log.txt
+STAMP=$(date +%Y%m%d-%H%M%S 2>/dev/null); [ -n "$STAMP" ] || STAMP=run$$
+BK=$CARD/backup/$STAMP
+
+PSS_FACTORY="@@PSS_FACTORY@@"
+PSS_PATCHED="@@PSS_PATCHED@@"
+HOOK_SUM="@@HOOK_SUM@@"
+
+PERSIST=$R/HBpersistence
+MYDIR=$PERSIST/OpenHNav
+HOOK=$PERSIST/startUsrPssBss.sh
+PSS_LIVE=$R/mnt/sss/general/pss.cfg
+EFS=$R/mnt/efs-system
+LSD=$EFS/lsd/lsd.sh
+FLAG=/HBpersistence/OpenHNav/bt_media_on
+MARK='# OpenHNav-BT'
+INSERT="[ -f $FLAG ] && VMOPTIONS=\"\$VMOPTIONS -Dmedia.config.bt=installed\" $MARK"
+
+ERR=0
+log()  { echo "$*" >> "$LOG"; echo "$*"; }
+bad()  { log "   ERROR: $*"; ERR=$((ERR + 1)); }
+sum()  { cksum "$1" 2>/dev/null | { read -r a b c && echo "$a $b"; }; }
+nlines() { grep -c '' "$1" 2>/dev/null; }
+nmark()  { grep -c "$MARK" "$1" 2>/dev/null; }
+
+# put SRC DST MODE EXPECTED-SUM: copy beside DST, verify, rename into place.
+# MODE "-" keeps SRC's mode (QNX cp preserves permissions by default).
+put() {
+    rm -f "$2.new"
+    cp "$1" "$2.new" || { rm -f "$2.new"; return 1; }
+    [ "$3" = "-" ] || chmod "$3" "$2.new" || { rm -f "$2.new"; return 1; }
+    [ "$(sum "$2.new")" = "$4" ] || { rm -f "$2.new"; return 1; }
+    mv -f "$2.new" "$2" || return 1
+    [ "$(sum "$2")" = "$4" ]
+}
+
+efs_rw() { mount -uw $R/mnt/efs-system 2>>"$LOG" || [ -n "$R" ]; }
+efs_ro() { sync 2>/dev/null; mount -ur $R/mnt/efs-system 2>/dev/null; :; }
+
+finish() {
+    sync 2>/dev/null
+    if [ $ERR -eq 0 ]; then log "RESULT: OK"; else log "RESULT: FAILED ($ERR error(s))"; fi
+    log "Remove the card, then restart the MMI: hold MENU + rotary knob + top-right soft key."
+    log "======================================================================"
+    exit $ERR
+}
+
+mkdir -p "$BK" 2>/dev/null
+log "======================================================================"
+log " OpenHNav Bluetooth audio card $VERSION   $(date)"
+log "======================================================================"
+
+# --- Guard: only main unit 9308 (MMI 3G High) ------------------------------
+if [ ! -e $R/etc/pci-3g_9308.cfg ]; then
+    bad "this is not an MMI 3G High 9308 main unit: nothing changed"; finish
+fi
+log "Unit    : 9308 (MMI 3G High)"
+log "Train   : $(cat $R/dev/shmem/sw_trainname.txt 2>/dev/null)"
+MODE=install; [ -f "$SD/UNINSTALL" ] || [ -f "$SD/UNINSTALL.txt" ] && MODE=uninstall
+log "Mode    : $MODE"
+
+# --- Baseline snapshot to the card (read-only) ----------------------------
+log ""; log ">> snapshot -> $BK"
+cp $PSS_LIVE "$BK/pss.cfg.live" 2>/dev/null
+cp $LSD "$BK/lsd.sh.live" 2>/dev/null
+[ -f $HOOK ] && cp $HOOK "$BK/startUsrPssBss.sh.live"
+ls -la $PERSIST/ > "$BK/HBpersistence.ls" 2>&1
+pidin > "$BK/pidin.txt" 2>&1
+mount > "$BK/mount.txt" 2>&1
+df -k > "$BK/df.txt" 2>&1
+log "   pss.cfg live : $(sum $PSS_LIVE)   (factory $PSS_FACTORY)"
+log "   lsd.sh  live : $(sum $LSD)   lines=$(nlines $LSD) ours=$(nmark $LSD)"
+log "   hook         : $( [ -f $HOOK ] && sum $HOOK || echo absent)"
+
+mount -uw $R/mnt/efs-persist 2>/dev/null
+
+# =============================================================================
+if [ "$MODE" = "install" ]; then
+# =============================================================================
+    mkdir -p $MYDIR || { bad "cannot create $MYDIR"; finish; }
+
+    # --- Gate 1: Bluetooth profiles (pss.cfg via the factory hook) --------
+    log ""; log ">> gate 1: A2DP_SINK + AVRCP_CONTROLLER (startUsrPssBss.sh hook)"
+    if [ -f $HOOK ] && [ "$(sum $HOOK)" != "$HOOK_SUM" ]; then
+        bad "a different $HOOK already exists (saved to card); gate 1 left alone"
+    elif [ "$(sum $PSS_LIVE)" != "$PSS_FACTORY" ]; then
+        bad "live pss.cfg is not the factory file this card was built for (saved to card); gate 1 left alone"
+    else
+        if put "$CARD/payload/pss.cfg" $MYDIR/pss.cfg 644 "$PSS_PATCHED" &&
+           put "$CARD/payload/startUsrPssBss.sh" $HOOK 755 "$HOOK_SUM"; then
+            log "   installed: $MYDIR/pss.cfg and $HOOK"
+        else
+            rm -f $HOOK $MYDIR/pss.cfg
+            bad "copy/verify failed; gate 1 removed again"
+        fi
+    fi
+
+    # --- Gate 2: HMI media menu (one guarded line in lsd.sh) --------------
+    log ""; log ">> gate 2: -Dmedia.config.bt=installed (lsd.sh)"
+    if [ "$(nmark $LSD)" = "1" ]; then
+        log "   already present in lsd.sh"
+    elif [ "$(grep -c '^j9 ' $LSD)" != "1" ]; then
+        bad "lsd.sh does not have exactly one 'j9 ' launch line; gate 2 left alone"
+    else
+        [ -f $MYDIR/lsd.sh.orig ] || cp $LSD $MYDIR/lsd.sh.orig
+        TMP=$MYDIR/lsd.sh.work; rm -f $TMP; cp $LSD $TMP
+        # copy line by line, adding ours before the j9 launch; a last line
+        # without a newline (lsd.sh ends in flash padding) is kept as it is
+        {
+            while IFS= read -r l; do
+                case "$l" in "j9 "*) print -r -- "$INSERT" ;; esac
+                print -r -- "$l"
+            done
+            [ -n "$l" ] && print -rn -- "$l"
+        } < $LSD > $TMP
+        old=$(nlines $LSD); new=$(nlines $TMP)
+        if [ "$new" != "$((old + 1))" ] || [ "$(nmark $TMP)" != "1" ] || [ "$(grep -c '^j9 ' $TMP)" != "1" ] || ! /bin/ksh -n $TMP 2>>"$LOG"; then
+            bad "edited lsd.sh failed its check (lines $old -> $new); lsd.sh not changed"
+        elif ! efs_rw; then
+            bad "cannot remount /mnt/efs-system read-write; lsd.sh not changed"
+        else
+            WANT=$(sum $TMP)
+            if put $TMP $LSD - "$WANT"; then
+                log "   lsd.sh updated (lines $old -> $new), original kept at $MYDIR/lsd.sh.orig"
+            else
+                cp $MYDIR/lsd.sh.orig $LSD.new && mv -f $LSD.new $LSD
+                bad "writing lsd.sh failed; original put back ($(sum $LSD))"
+            fi
+            efs_ro
+        fi
+        rm -f $TMP
+    fi
+    [ $ERR -eq 0 ] && : > $PERSIST/OpenHNav/bt_media_on && log "   flag set: $FLAG"
+    finish
+
+# =============================================================================
+else    # uninstall
+# =============================================================================
+    log ""; log ">> uninstall"
+    rm -f $PERSIST/OpenHNav/bt_media_on && log "   flag removed (gate 2 is now inactive)"
+    if [ -f $HOOK ] && [ "$(sum $HOOK)" = "$HOOK_SUM" ]; then
+        rm -f $HOOK && log "   removed $HOOK (stock Bluetooth start restored)"
+    elif [ -f $HOOK ]; then
+        bad "$HOOK is not ours; left alone"
+    fi
+    if [ "$(nmark $LSD)" != "0" ]; then
+        TMP=$MYDIR/lsd.sh.work; rm -f $TMP; cp $LSD $TMP
+        grep -v "$MARK" $LSD > $TMP
+        old=$(nlines $LSD); new=$(nlines $TMP)
+        if [ "$new" != "$((old - 1))" ] || [ "$(nmark $TMP)" != "0" ] || [ "$(grep -c '^j9 ' $TMP)" != "1" ] || ! /bin/ksh -n $TMP 2>>"$LOG"; then
+            bad "cleaned lsd.sh failed its check; lsd.sh not changed (flag is off, so the line is inactive)"
+        elif efs_rw && put $TMP $LSD - "$(sum $TMP)"; then
+            log "   OpenHNav line removed from lsd.sh (lines $old -> $new)"
+        else
+            bad "writing lsd.sh failed (flag is off, so the line is inactive)"
+        fi
+        efs_ro; rm -f $TMP
+    else
+        log "   lsd.sh has no OpenHNav line"
+    fi
+    rm -f $MYDIR/pss.cfg $MYDIR/pssbss.log
+    log "   kept for reference: $MYDIR/lsd.sh.orig"
+    finish
+fi

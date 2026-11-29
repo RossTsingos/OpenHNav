@@ -1,0 +1,93 @@
+#!/bin/ksh
+# Simulated-unit test for the OpenHNav BT card. usage: test_bt_card.sh OUTDIR FACTORY_PSS FACTORY_LSD
+OUT=$1; PSS=$2; LSDF=$3; SH=${SH:-/bin/ksh}
+T=$(mktemp -d /tmp/ohn.XXXX); pass=0; fail=0
+export LC_ALL=C
+cp "$PSS" $T/pss.factory; PSS=$T/pss.factory; cp "$LSDF" $T/lsd.factory; LSDF=$T/lsd.factory
+ok() { if eval "$2"; then echo "  PASS $1"; pass=$((pass+1)); else echo "  FAIL $1"; fail=$((fail+1)); fi; }
+mkroot() {   # $1 = root
+  rm -rf $1; mkdir -p $1/etc $1/mnt/sss/general $1/mnt/efs-system/lsd $1/HBpersistence $1/dev/shmem $1/mnt/efs-persist
+  : > $1/etc/pci-3g_9308.cfg; cp "$PSS" $1/mnt/sss/general/pss.cfg; cp "$LSDF" $1/mnt/efs-system/lsd/lsd.sh
+  chmod 755 $1/mnt/efs-system/lsd/lsd.sh; echo HNav_TEST > $1/dev/shmem/sw_trainname.txt
+}
+card() {     # $1 variant, $2 root
+  rm -rf $T/sd; cp -R $OUT/$1 $T/sd
+  OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
+}
+R=$T/root; L=$R/mnt/efs-system/lsd/lsd.sh
+
+echo "1. install on factory unit"; mkroot $R; card OpenHNav-BT-install $R
+ok "exit 0"                 '[ "$(cat $T/rc)" = 0 ]'
+ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
+ok "hook installed"         'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-install/openhnav/payload/startUsrPssBss.sh'
+ok "patched pss.cfg"        'grep -q "^Bluetooth.Services=.*HSP,A2DP_SINK,AVRCP_CONTROLLER$" $R/HBpersistence/OpenHNav/pss.cfg'
+ok "pss.cfg diff = 1 line"  '[ "$(diff $PSS $R/HBpersistence/OpenHNav/pss.cfg | grep -c "^[<>]")" = 2 ]'
+ok "factory pss.cfg untouched" 'cmp -s $PSS $R/mnt/sss/general/pss.cfg'
+ok "lsd.sh +1 line, before j9" '[ "$(diff $LSDF $L | grep -c "^>")" = 1 ] && grep -B1 "^j9 " $L | head -1 | grep -q OpenHNav-BT'
+ok "lsd.sh mode kept 755"   '[ "$(stat -f %Lp $L)" = 755 ]'
+ok "lsd.sh parses"          '/bin/ksh -n $L'
+ok "flag set"               '[ -f $R/HBpersistence/OpenHNav/bt_media_on ]'
+ok "orig lsd backup"        'cmp -s $LSDF $R/HBpersistence/OpenHNav/lsd.sh.orig'
+ok "snapshot on card"       'ls $T/sd/openhnav/backup/*/pss.cfg.live >/dev/null'
+cp $L $T/lsd.installed
+
+echo "2. run install again (idempotent)"; card OpenHNav-BT-install $R
+ok "RESULT OK again"        'grep -c "RESULT: OK" $T/sd/openhnav/log.txt | grep -q 1'
+ok "lsd.sh unchanged"       'cmp -s $L $T/lsd.installed'
+
+echo "3. edited lsd.sh really passes the -D only when the flag exists"
+mkdir -p $T/bin; printf '#!/bin/sh\necho "$@" > %s/j9args\n' $T > $T/bin/j9; chmod +x $T/bin/j9
+# the flag path is absolute (/HBpersistence/...), so test a copy pointing at the fake root
+sed "s#/HBpersistence/OpenHNav/bt_media_on#$R/HBpersistence/OpenHNav/bt_media_on#" $L > $T/lsd.run
+PATH=$T/bin:$PATH TIMELOGGER=: $SH $T/lsd.run >/dev/null 2>&1
+ok "-Dmedia.config.bt=installed passed to j9" 'grep -q -- "-Dmedia.config.bt=installed" $T/j9args'
+ok "-jxe still last arg"    'grep -q -- "-jxe:/lsd/lsd.jxe$" $T/j9args'
+rm $R/HBpersistence/OpenHNav/bt_media_on; PATH=$T/bin:$PATH $SH $T/lsd.run >/dev/null 2>&1
+ok "no -D without flag"     '! grep -q -- "media.config.bt" $T/j9args'
+: > $R/HBpersistence/OpenHNav/bt_media_on
+
+echo "4. hook: patched start, then watchdog fallback"
+cat > $T/bin/PSSBSSProcess <<'X'
+#!/bin/sh
+echo "$@" >> "$PSSLOG"; [ "$PSSDIE" = 1 ] && exit 1; sleep 3
+X
+chmod +x $T/bin/PSSBSSProcess
+sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#D=/HBpersistence/OpenHNav#D=$R/HBpersistence/OpenHNav#" \
+    -e "s#sleep 30#sleep 1#" $R/HBpersistence/startUsrPssBss.sh > $T/hook
+PSSLOG=$T/pss1 PSSDIE=1 $SH $T/hook; sleep 3
+ok "patched cfg tried first" 'head -1 $T/pss1 | grep -q "OpenHNav/pss.cfg"'
+ok "stock started after crash" 'sed -n 2p $T/pss1 | grep -q "/mnt/sss/general/pss.cfg"'
+PSSLOG=$T/pss2 PSSDIE=0 $SH $T/hook; sleep 2
+ok "no fallback when healthy" '[ "$(wc -l < $T/pss2)" -eq 1 ]'
+
+echo "5. uninstall"; card OpenHNav-BT-uninstall $R
+ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
+ok "hook removed"           '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
+ok "flag removed"           '[ ! -f $R/HBpersistence/OpenHNav/bt_media_on ]'
+ok "no OpenHNav line"       '! grep -q OpenHNav $L'
+ok "lsd.sh = factory (bar final newline)" 'diff <(cat $LSDF; echo) $L >/dev/null || cmp -s $LSDF $L'
+ok "lsd.sh mode kept 755"   '[ "$(stat -f %Lp $L)" = 755 ]'
+
+echo "6. lsd.sh already carries a wifi-sta block"; mkroot $R
+{ echo '#!/bin/ksh'; echo '# BEGIN MMI WIFI-STA'; echo 'true'; echo '# END MMI WIFI-STA'; tail -n +2 $LSDF; } > $L
+cp $L $T/lsd.wifi; card OpenHNav-BT-install $R
+ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
+ok "wifi block kept"        'grep -q "BEGIN MMI WIFI-STA" $L && [ "$(diff $T/lsd.wifi $L | grep -c "^[<>]")" = 1 ]'
+
+echo "7. non-factory pss.cfg -> gate 1 refused, flag not set"; mkroot $R
+echo "# changed" >> $R/mnt/sss/general/pss.cfg; card OpenHNav-BT-install $R
+ok "FAILED reported"        'grep -q "RESULT: FAILED" $T/sd/openhnav/log.txt'
+ok "no hook"                '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
+ok "flag not set"           '[ ! -f $R/HBpersistence/OpenHNav/bt_media_on ]'
+ok "live copy saved"        'ls $T/sd/openhnav/backup/*/pss.cfg.live >/dev/null'
+
+echo "8. foreign startUsrPssBss.sh is never overwritten"; mkroot $R
+echo 'mine' > $R/HBpersistence/startUsrPssBss.sh; card OpenHNav-BT-install $R
+ok "foreign hook kept"      '[ "$(cat $R/HBpersistence/startUsrPssBss.sh)" = mine ]'
+
+echo "9. not a 9308 unit -> nothing changed"; mkroot $R; rm $R/etc/pci-3g_9308.cfg; cp $L $T/l9
+card OpenHNav-BT-install $R
+ok "refused"                'grep -q "not an MMI 3G High 9308" $T/sd/openhnav/log.txt'
+ok "lsd.sh untouched"       'cmp -s $L $T/l9 && [ ! -d $R/HBpersistence/OpenHNav ]'
+
+echo; echo "passed $pass, failed $fail"; rm -rf $T; [ $fail = 0 ]

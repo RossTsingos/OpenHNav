@@ -8,3 +8,6 @@ __pycache__/
 # to redistribute. Regenerate with tools/f3s.py and tools/qnx_ifs.py.
 analysis/efs/*/
 analysis/repos/
+
+# Built SD cards contain a factory-derived pss.cfg; rebuild with tools/build_bt_card.py
+out/
