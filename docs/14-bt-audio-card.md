@@ -47,5 +47,26 @@ this exact unit.
 | 2026-11-30 | 0.2.1 | `RESULT: OK`. **Gate 2 confirmed: a Bluetooth source appears in Media**, so `-Dmedia.config.bt=installed` does override `atip.properties`. **Gate 1 problem:** no `PSSBSSProcess` running at snapshot time, and Telephone stuck on "Please wait…". Timestamps (`bdaddr.txt` 00:02, `bss.ddb` 00:10, snapshot 00:17) show the patched stack started and ran into pairing, then exited *after* the 30 s one-shot watchdog, so nothing restarted it |
 | — | 0.3.0 | Whole-run watchdog (5 s poll) restarts stock on any exit. Failure count, with stock-only safe mode after 3. Collects `sloginfo`, cores, errlog and the hook log. Recognises and replaces the v0.2 hook. Tests run with only the tools present in the firmware on PATH (no `tr`/`tail`/`sed`/`head`/`wc`). 54 checks |
 
-Open question for 0.3.0 to answer: *why* the patched `PSSBSSProcess` exits.
-The `sloginfo` from the boot in which it died is the primary evidence.
+| 2026-11-30 | 0.3.0 | **Cause found.** The `sloginfo` shows `run fault pid 167999 tid 29 signal 11 code 1 ip 0x81ea190 .../PSSBSSProcess` at 00:00:32, **6 s after start, before any phone is involved**. That is why the Bluetooth settings are greyed out on every boot (the user's correction: pairing was never possible). The core (`dumper -m`) shows a NULL `next` pointer while walking a list whose head is in static data, i.e. a component that was never set up. The stock restart from the v0.2 watchdog (00:56) was not running at 00:14, so **a mid-boot restart does not bring Bluetooth back**; recovery has to happen on the next start |
+| — | 0.4.0 | Config-level fix attempts, **one per MMI start**, with automatic stock after all three fail (see below). 57 checks |
+
+### v0.4.0 variants (evidence from `pss.cfg`)
+
+`MediaService` defines both `MediaPlayer` (sink, `AudioSink1`) and
+`MediaHeadphone` (source, `AudioSource1`), and the FBlock lines (`2F` A2DP,
+`2C` AVRCP) register both. v0.1–0.3 enabled only the sink/controller roles.
+Harman's own development line 320 enables all six audio tokens. Separately,
+the `MediaRm1` block sets `MediaRm2.Type`/`MediaRm2.StreamingDevice` (factory
+copy-paste bug, lines 439/441), so `MediaRm1` never gets a type or streaming
+device.
+
+| Start | File | Change from factory |
+|---|---|---|
+| 1 | `pss_v1.cfg` | Line 320 (Harman's development list) on, line 322 off |
+| 2 | `pss_v2.cfg` | v1 + `MediaRm1` lines 439/441 corrected |
+| 3 | `pss_v3.cfg` | Production line + `A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP` + `MediaRm1` fix |
+| 4+ | stock | Factory `/mnt/sss/general/pss.cfg` until the card is run again |
+
+These are hypotheses ranked by evidence, not verified fixes. If all three
+crash, the next step is to identify the crashing component offline rather
+than guessing further.

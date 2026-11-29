@@ -14,7 +14,7 @@
 # run more than once. Log: openhnav/log.txt on the card.
 # Generated values (filled in by tools/build_bt_card.py):
 #   PSS_FACTORY  @@PSS_FACTORY@@
-#   PSS_PATCHED  @@PSS_PATCHED@@
+#   PSS_V1..V3   @@PSS_V1@@ / @@PSS_V2@@ / @@PSS_V3@@
 #   HOOK_SUM     @@HOOK_SUM@@
 # =============================================================================
 
@@ -29,7 +29,7 @@ STAMP=$(date +%Y%m%d-%H%M%S 2>/dev/null); [ -n "$STAMP" ] || STAMP=run$$
 BK=$CARD/backup/$STAMP
 
 PSS_FACTORY="@@PSS_FACTORY@@"
-PSS_PATCHED="@@PSS_PATCHED@@"
+PSS_V1="@@PSS_V1@@"; PSS_V2="@@PSS_V2@@"; PSS_V3="@@PSS_V3@@"
 HOOK_SUM="@@HOOK_SUM@@"
 OLD_HOOK_SUMS="@@OLD_HOOK_SUMS@@"   # earlier OpenHNav hooks, replaced on install
 
@@ -142,7 +142,12 @@ for f in $PERSIST/core/* $PERSIST/errlog/*; do
     case "$f" in *'*') continue ;; esac
     [ -f "$f" ] && cp "$f" "$BK/" 2>>"$LOG"
 done
-log "   bt log       : $( [ -f $MYDIR/pssbss.log ] && tail_last $MYDIR/pssbss.log || echo none)"
+if [ -f $MYDIR/pssbss.log ]; then
+    log "   bt log (variant history):"
+    while IFS= read -r x; do log "      $x"; done < $MYDIR/pssbss.log
+else
+    log "   bt log       : none"
+fi
 log "   bt failures  : $(cat $MYDIR/fails 2>/dev/null || echo 0)"
 log "   PSSBSSProcess: $(pidin 2>/dev/null | grep -c PSSBSS) thread(s) running now"
 log "   pss.cfg live : $(sum $PSS_LIVE)   (factory $PSS_FACTORY)"
@@ -163,11 +168,14 @@ if [ "$MODE" = "install" ]; then
     elif [ "$(sum $PSS_LIVE)" != "$PSS_FACTORY" ]; then
         bad "live pss.cfg is not the factory file this card was built for (saved to card); gate 1 left alone"
     else
-        if put "$CARD/payload/pss.cfg" $MYDIR/pss.cfg 644 "$PSS_PATCHED" &&
+        rm -f $MYDIR/pss.cfg      # single config of v0.1-v0.3
+        if put "$CARD/payload/pss_v1.cfg" $MYDIR/pss_v1.cfg 644 "$PSS_V1" &&
+           put "$CARD/payload/pss_v2.cfg" $MYDIR/pss_v2.cfg 644 "$PSS_V2" &&
+           put "$CARD/payload/pss_v3.cfg" $MYDIR/pss_v3.cfg 644 "$PSS_V3" &&
            put "$CARD/payload/startUsrPssBss.sh" $HOOK 755 "$HOOK_SUM"; then
-            log "   installed: $MYDIR/pss.cfg and $HOOK"
+            log "   installed: $MYDIR/pss_v1..v3.cfg and $HOOK (one variant per MMI start)"
         else
-            rm -f $HOOK $MYDIR/pss.cfg
+            rm -f $HOOK $MYDIR/pss_v1.cfg $MYDIR/pss_v2.cfg $MYDIR/pss_v3.cfg
             bad "copy/verify failed; gate 1 removed again"
         fi
     fi
@@ -236,7 +244,7 @@ else    # uninstall
     else
         log "   lsd.sh has no OpenHNav line"
     fi
-    rm -f $MYDIR/pss.cfg $MYDIR/pssbss.log $MYDIR/pssbss.log.old $MYDIR/fails
+    rm -f $MYDIR/pss.cfg $MYDIR/pss_v1.cfg $MYDIR/pss_v2.cfg $MYDIR/pss_v3.cfg $MYDIR/pssbss.log $MYDIR/pssbss.log.old $MYDIR/fails
     log "   kept for reference: $MYDIR/lsd.sh.orig"
     finish
 fi

@@ -18,16 +18,40 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 # cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
-OLD_HOOK_SUMS = "3816835018 968"
+OLD_HOOK_SUMS = "3816835018 968,939166359 1629"   # v0.1-0.2.1, v0.3.0
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
 DEFAULT_SS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "repos", "mmi3g-toolkit-upstream", "core", "bin", "showScreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "cards", "bt-audio")
 PSS_SHA256 = "1905fe90d01f80572b2e667f9d27ac1fde91f411f406a265cbdb2a5c014d24fa"
 OLD = b"Bluetooth.Services=RFCOMM,BTHS,FBUS_RFCOMM,FBUS_L2CAP,HFPGW,IrMC,SDAP,SIMAP,SPPCRD,SPPCRD_TERM,HSP\n"
-NEW = OLD[:-1] + b",A2DP_SINK,AVRCP_CONTROLLER\n"
+DEV = b"#Bluetooth.Services=RFCOMM,BTHS,FBUS_RFCOMM,FBUS_L2CAP,HFPGW,IrMC,OPP,SDAP,SIMAP,SPPCRD,SPPDUN,A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP,HSP\n"
+AUDIO6 = b",A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP"
+# factory copy-paste bug: the MediaRm1 block sets MediaRm2.Type / .StreamingDevice
+RM_FIX = [(b"MediaRm2.Type = MEDIA_TYPE_BT_PLAYER\n", b"MediaRm1.Type = MEDIA_TYPE_BT_PLAYER\n"),
+          (b"MediaRm2.StreamingDevice = 0\n", b"MediaRm1.StreamingDevice = 0\n")]
+
+
+def sub1(data, old, new):
+    """replace a whole line that must occur exactly once"""
+    n = data.count(b"\n" + old)
+    if n != 1:
+        sys.exit(f"expected one line {old!r}, found {n}")
+    return data.replace(b"\n" + old, b"\n" + new, 1)
+
+
+def variants(pss):
+    dev_on = sub1(sub1(pss, OLD, b"#" + OLD), DEV, DEV[1:])           # Harman's line 320, 322 off
+    v1 = dev_on
+    v2 = dev_on
+    for a, b_ in RM_FIX:
+        v2 = sub1(v2, a, b_)
+    v3 = sub1(pss, OLD, OLD[:-1] + AUDIO6 + b"\n")
+    for a, b_ in RM_FIX:
+        v3 = sub1(v3, a, b_)
+    return [v1, v2, v3]
 
 
 def posix_cksum(data: bytes) -> str:
@@ -67,8 +91,7 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
     hits = [i for i, l in enumerate(lines) if l + b"\n" == OLD]
     if len(hits) != 1:
         sys.exit(f"expected exactly one active Bluetooth.Services line, found {len(hits)}")
-    patched = pss.replace(b"\n" + OLD, b"\n" + NEW, 1)
-    assert len(patched) == len(pss) + len(NEW) - len(OLD)
+    vs = variants(pss)
 
     hook = open(os.path.join(SRC, "startUsrPssBss.sh"), "rb").read()
     launcher = open(os.path.join(SRC, "launcher.sh"), "rb").read()
@@ -76,7 +99,7 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
     for n, d in [("hook", hook), ("launcher", launcher), ("run.sh", run)]:
         check_lf(n, d)
 
-    vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_PATCHED@@": posix_cksum(patched),
+    vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_V1@@": posix_cksum(vs[0]), b"@@PSS_V2@@": posix_cksum(vs[1]), b"@@PSS_V3@@": posix_cksum(vs[2]),
             b"@@HOOK_SUM@@": posix_cksum(hook), b"@@OLD_HOOK_SUMS@@": OLD_HOOK_SUMS, b"@@VERSION@@": VERSION}
     # cross-check our cksum against the host's POSIX cksum
     host = subprocess.run(["cksum", pss_path], capture_output=True, text=True).stdout.split()
@@ -94,7 +117,8 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
         os.makedirs(os.path.join(root, "openhnav", "payload"))
         open(os.path.join(root, "copie_scr.sh"), "wb").write(xcode(launcher))
         open(os.path.join(root, "openhnav", "run.sh"), "wb").write(run)
-        open(os.path.join(root, "openhnav", "payload", "pss.cfg"), "wb").write(patched)
+        for i, v in enumerate(vs, 1):
+            open(os.path.join(root, "openhnav", "payload", f"pss_v{i}.cfg"), "wb").write(v)
         open(os.path.join(root, "openhnav", "payload", "startUsrPssBss.sh"), "wb").write(hook)
         shutil.copy(os.path.join(SRC, "README.txt"), os.path.join(root, "README.txt"))
         os.makedirs(os.path.join(root, "openhnav", "bin"))
