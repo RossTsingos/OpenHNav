@@ -132,10 +132,27 @@ held in writable persistence — confirms a locally-addressed radio.
 > the Bluetooth MAC changes and every existing pairing breaks. Add it to the
 > backup set in [`docs/06`](06-recovery-strategy.md).
 
-The chipset is not identified: no vendor strings (CSR, Broadcom, BlueCore) and no
-firmware-patch or `.psr` references appear in `libpal_bt.so`. **HYPOTHESIS:** the
-controller ships with its HCI firmware in its own ROM, since nothing in the
-update patches it.
+The chipset is not identified **from the firmware**: no vendor strings (CSR,
+Broadcom, BlueCore) and no firmware-patch or `.psr` references appear in
+`libpal_bt.so`. **HYPOTHESIS:** the controller ships with its HCI firmware in
+its own ROM, since nothing in the update patches it.
+
+> **This no longer needs disassembly to settle.** Our firmware already has a
+> green-menu screen that reads it: `AAA7VersionBt.esd` →
+> `screen VersionBt Version`, `table content per 1 0x000F0023`, label
+> `"BT HW SW info"`, 3 rows
+> ([`docs/10`](10-engineering-screen-map.md) §2.3). A dashboard read on the car
+> should give the controller's hardware and software version with no tooling,
+> no serial console and no modification. It is the first item of PoC rung −1
+> ([`docs/05`](05-poc-a2dp-plan.md) §1a-pre) precisely because a controller
+> without A2DP/SBC support in its own ROM would invalidate the plan — and this
+> is the cheapest way to find that out.
+>
+> Related free reads on the same page: `BTConnectedDevices` (`0x000F0024`),
+> `Telephony`'s `0x000F0000` / `0x000F0002` / `0x000F0022`, and the
+> `Environment` screen's `per 1 0x00050038` "Bluetooth device address" — the
+> HMI-side view of `bdaddr.txt` above, and the value to record before touching
+> persistence.
 
 ---
 

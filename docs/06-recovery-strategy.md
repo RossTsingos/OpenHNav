@@ -120,8 +120,38 @@ Take a full recursive copy of `/HBpersistence` to USB, plus:
   it. This backup is the only copy. See `docs/09` §5.
 - `/etc/version/`, `/etc/imageInfo/` — records the exact installed versions
 - green-menu coding dump (MMI3G-Toolkit `coding_dump.sh`) — **capture the
-  factory long-coding before touching anything**
+  factory long-coding before touching anything**. The firmware also has its own
+  mechanism: `AAAVersion.esd` carries three `export` blocks ("export version
+  info", "export OnOffTimer info", "export EPromFlags info", each
+  `scope "recursive"`), which dump a screen subtree's values. Factory-sanctioned
+  and read-only. See [`docs/10`](10-engineering-screen-map.md) §4.3 — destination
+  not yet determined.
+- **the Bluetooth device address as shown in the `Environment` screen**
+  (`keyValue per 1 0x00050038`) — the HMI-side view of `/HBpersistence/bdaddr.txt`
+  (§3.2 below). Photograph it. It is a dashboard read, available before any
+  shell access.
 - `pidin` process list and `/etc/mmi3g-srv-starter.cfg` as-running
+
+### 3.2a A factory dump harness, triggered by a file on a USB stick
+
+`efs-system:persistSysInfo.sh` probes `/fs/usb0..3/engdump/here` and
+`/fs/sd0,sd1/engdump/here` on startup and, **if one exists**, dumps system state
+to `<device>/engdump/logData_state_<timestamp>/`. `copyToUSB.sh` does the same
+on demand.
+
+**Create an empty `engdump/here` on a USB stick and the unit dumps to it. No
+modification to the unit at all.** Collected: `showmem -P -S`, `pidin info`,
+`pidin arg`, `/dev/shmem/*.ass`, `/dev/shmem/*.bt`,
+`/HBpersistence/core/*.core`, `/HBpersistence/errlog/*`,
+`/HBpersistence/logData_*`, `/HBpersistence/irc/*` (flushed via
+`ircCtrl /dev/irc Startoperation 0x502 1|2`), layermanager status, and a PNG
+screenshot via `echo s-shot 0 <file> >/dev/layermanager`.
+
+This is the cheapest state-capture available and it needs nothing but a USB
+stick. Do it **before** the first change, as a baseline. Both scripts were read
+in full before being recorded here, per the project rule; note that both
+*delete* what they successfully copy. Full detail in
+[`docs/10`](10-engineering-screen-map.md) §5.2.
 
 ### 3.2a Standing rule — suppress flash reclaim during writes
 
@@ -164,7 +194,32 @@ header has been located or verified** — that is bench work, not firmware work.
 | Persistence corrupted | restore `/HBpersistence` from USB | Medium — some files may be regenerated/keyed |
 | `ifs-root` bad | re-flash official DF package from SD/USB | Medium — depends on the updater still starting |
 | `ifs-root` bad **and** updater won't start | `ifs-emg` emergency path: serial console or ASIX USB-Ethernet + telnet, then re-flash | **High, pending one bench test** — contents verified (`docs/04`); what remains is locating the SCIF1 header |
+| HMI still runs but the system needs re-flashing | green-menu **"force an emergency update"** — `EmergencyUpdateAYes.esd`, `button per 1 0x0005003A`, behind a Yes/No confirmation | **Unverified** — see §4.1 |
 | `ipl`/`fpga` bad | JTAG or module replacement | None without hardware access |
+
+### 4.1 A possible fourth route: "force an emergency update"
+
+Our firmware has a green-menu screen HN+ does **not**:
+
+```
+screen Yes EmergencyUpdate
+   button
+      value  per 1 0x0005003A ""
+      label  "force an emergency update"
+```
+
+Reachable from the dashboard, behind a Yes/No confirmation, needing neither
+serial console nor USB-Ethernet. If it does what the label says, it is a
+recovery route available while the HMI still starts — the gap between "updater
+won't start" and "needs a bench harness".
+
+**Unverified, and it is a write, not an observation.** It may boot `ifs-emg`,
+set a flag the IPL reads, or demand prepared media and brick the boot if none is
+present. Unlike the read-only probes in
+[`docs/10`](10-engineering-screen-map.md) §2.2, this one cannot be tested for
+free. **Bench unit only**, with a prepared stock DF update medium already
+inserted, and not before the `ifs-emg` path has been exercised once. Added to
+the bench task list in §6.
 
 ## 5. The official update path is also a recovery path
 
@@ -206,6 +261,11 @@ where SCIF1 lands on the board. A spare bench-mounted HNav unit lets you:
 - confirm an ASIX USB-Ethernet adapter enumerates as `en5` and that telnet
   comes up — this doubles as the capability-#8 and Option-C prerequisite test
 - settle the `DeveloperMode` branch question in `docs/04` §4
+- **test "force an emergency update"** (§4.1) with stock media inserted — it is
+  a write, and the only recovery route that is still entirely unverified
+- **confirm the `sys 1 0x0100` script hook accepts a path outside `/scripts`**
+  (`docs/10` §4.2) — if it does, later experiments can be driven from the
+  dashboard with nothing in flash
 - measure the FPGA Bluetooth audio path (PoC rung 7) without a car
 - locate JTAG/BDM headers destructively if necessary
 
@@ -224,6 +284,8 @@ of concept needs.
 - [ ] Stock DF update medium prepared and test-flashed successfully
 - [ ] `ifs-emg` recovery exercised on the bench unit
 - [ ] `/HBpersistence` backed up to USB
+- [ ] USB stick with `engdump/here` prepared; baseline dump taken (§3.2a)
+- [ ] Bluetooth device address recorded from the `Environment` screen (§3.2)
 - [ ] Factory long-coding dumped and stored
 - [ ] `pss.cfg` factory hash recorded
 - [ ] Amplifier variant (Standard vs B&O) electronically confirmed

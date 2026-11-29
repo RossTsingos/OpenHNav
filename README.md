@@ -62,6 +62,9 @@ Full evidence: [`docs/02-bluetooth-subsystem-analysis.md`](docs/02-bluetooth-sub
 | [`docs/05-poc-a2dp-plan.md`](docs/05-poc-a2dp-plan.md) | Executable A2DP proof-of-concept: exact edits, 9-rung verification ladder, failure interpretation, revert, risk register |
 | [`docs/06-recovery-strategy.md`](docs/06-recovery-strategy.md) | Emergency image, backup priorities, restore procedures, pre-flight checklist |
 | [`docs/07-toolchain-and-repos.md`](docs/07-toolchain-and-repos.md) | Host tooling state, MMI3G-Toolkit assessment, **what has not been reviewed**, phased toolchain |
+| [`docs/08-efs-system-analysis.md`](docs/08-efs-system-analysis.md) | `efs-system` F3S extraction (1803 entries); `Bluetooth.esd` HNav-vs-HN+; `lsd.sh`; where `startUsrPssBss.sh` is *not* |
+| [`docs/09-bluetooth-hardware-path.md`](docs/09-bluetooth-hardware-path.md) | The radio is local to the head unit: HCI over `/dev/serfpga1`, `BtReset`, hardware **ASRC**; BTHS is a separate HFP-only ECU |
+| [`docs/10-engineering-screen-map.md`](docs/10-engineering-screen-map.md) | **GEM map for our firmware** — 155 screens, 659 widgets, 604 persistence items; the `0x000F` Bluetooth page is live; green-menu root script execution; factory dump harness |
 
 ## Tools
 
@@ -72,6 +75,8 @@ All written for this project; pure Python 3, no third-party dependencies.
 | [`tools/qnx_ifs.py`](tools/qnx_ifs.py) | QNX6 Image Filesystem parser — `startup_header`, `image_header`, dirents; `info` / `list` / `extract` |
 | [`tools/lzo1x.py`](tools/lzo1x.py) | Pure-Python LZO1X decompressor + QNX startup block-container walker (`ifs-root`) |
 | [`tools/ucl_nrv2b.py`](tools/ucl_nrv2b.py) | Pure-Python UCL/NRV2B decompressor, `_8` and `_le32` bit readers (`ifs-emg`) |
+| [`tools/f3s.py`](tools/f3s.py) | QNX F3S flash-filesystem reader (`efs-system`, `efs-persist`) — `info` / `list` / `extract`. **Output is flat and sizes are upper bounds**; see `docs/08` §1 |
+| [`tools/esd.py`](tools/esd.py) | `.esd` engineering-screen parser — `map` / `tree` / `addrs` / `diff` / `grep`. 8 widget types, 4 binding forms |
 | [`tools/fwstrings.py`](tools/fwstrings.py) | ASCII + UTF-16LE string extraction, recursive regex symbol search |
 
 ```sh
@@ -85,6 +90,12 @@ python3 tools/ucl_nrv2b.py "<pkg>/MU9308/ifs-emg/41/default/ifs-emg.ifs" \
                         analysis/ifs/DF_ifs-emg.imagefs 0xd108 8
 python3 tools/qnx_ifs.py extract analysis/ifs/DF_ifs-emg.imagefs \
                         analysis/ifs/DF_ifs-emg
+# reproduce the efs-system extraction (F3S) and the engineering-screen map
+python3 tools/f3s.py extract "<pkg>/MU9308/efs-system/41/default/efs-system.efs" \
+                        analysis/efs/DF_engdefs --filter .esd --strip-pad
+python3 tools/esd.py tree  analysis/efs/DF_engdefs
+python3 tools/esd.py addrs analysis/efs/DF_engdefs --domain 1
+python3 tools/esd.py diff  analysis/efs/DF_engdefs <hn-plus-engdefs>
 # hunt symbols
 python3 tools/fwstrings.py count "a2dp|avrcp" analysis/ifs/DF_ifs-root
 ```
@@ -136,7 +147,8 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
 - [x] `tools/f3s.py`; extract and inventory `efs-system` — **done**, see
       [`docs/08`](docs/08-efs-system-analysis.md). The HN+ engineering menu has
       an "A2DP Activation" toggle; **ours does not**. `MediaBt.esd` gives a free
-      read-only SDP-record display for the PoC.
+      read-only SDP-record display for the PoC — though `docs/10` §3 since found
+      reason to doubt that screen is reachable at all; confirm on the car.
 - [x] Establish whether Bluetooth audio is absent / disabled / proprietary /
       hardware-blocked — **done**, see
       [`docs/09`](docs/09-bluetooth-hardware-path.md). **Disabled by one
@@ -144,9 +156,19 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
       dedicated `BT-Tr` audio DMA channel and a hardware sample-rate converter
       (`BtAsrcSel`) present on our FPGA generation. The separate `BTHS` ECU has
       no A2DP and is not on the path.
+- [x] `tools/esd.py`; map all 155 engineering screens and diff against HN+'s
+      184 — **done**, see [`docs/10`](docs/10-engineering-screen-map.md).
+      659 widgets, 604 persistence items, 151/151 screens resolved. The
+      `0x000F` Bluetooth page **is live on our build** (5 items, up to
+      `0x000F0024`) — but item IDs are **not stable across builds**, so HN+
+      addresses must be probed, not reused. Also found: root script execution
+      from the green menu (`sys 1 0x0100`), a factory USB dump harness, and
+      `VersionBt`, which should identify the Bluetooth chipset from the
+      dashboard.
 - [ ] Inventory `efs-persist.efs` (ships in trees `1/`, `2/`, `3/`)
-- [ ] Mine the extracted `efs-system`: all 184 `.esd` screens, the `/etc`
-      overlay, `DSITracer.jar`, `components.cfg`, `qdb.cfg`
+- [ ] Mine the rest of the extracted `efs-system`: the `/etc` overlay,
+      `DSITracer.jar`, `components.cfg`, `qdb.cfg`, `mmelauncher.cfg`,
+      `IRCConfig.cfg`, `lsd_notrace.sh`
 - [ ] Read `run.sh` and the `gemmi_*` binaries **before** any root execution
 - [ ] Review `Speedeerq/Audi-MMI-3G-Coding-Adaptation-Datasets` for a
       Bluetooth-audio coding bit (PoC rung 8)
@@ -168,11 +190,22 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
 - [ ] Prepare and test a stock DF update medium
 - [ ] Deliberately break `ifs-root` on the bench unit and exercise `ifs-emg`
 - [ ] Back up `/HBpersistence`, `/mnt/sss/general/`; dump factory long-coding
+- [ ] Prepare a USB stick with an empty `engdump/here` and take a **baseline
+      factory state dump** — triggers `persistSysInfo.sh`, needs no
+      modification ([`docs/06`](docs/06-recovery-strategy.md) §3.2a)
+- [ ] Record the Bluetooth device address from the `Environment` screen
+      (`per 1 0x00050038`) — if `/HBpersistence` is ever wiped, this value must
+      come back or every pairing breaks
 - [ ] Electronically confirm amplifier variant (Standard vs B&O)
 
 ### Phase 3 — A2DP proof of concept
+- [ ] **Rung −1 first: read-only reconnaissance, writing nothing** —
+      identify the Bluetooth controller via the `VersionBt` screen, baseline the
+      `0x000F` page, and probe whether `0x000F0026` is backed using `keyValue`
+      widgets deployed to `/HBpersistence/engdefs`
+      ([`docs/05`](docs/05-poc-a2dp-plan.md) §1a-pre)
 - [ ] Execute [`docs/05-poc-a2dp-plan.md`](docs/05-poc-a2dp-plan.md) on the bench unit
-- [ ] Work the 9-rung verification ladder; record every rung in `notes/`
+- [ ] Work the verification ladder (rungs −1 to 9); record every rung in `notes/`
 - [ ] Then, and only then, apply to the car
 
 ### Phase 4 — extend Option A

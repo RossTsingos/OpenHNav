@@ -79,13 +79,15 @@ python3 tools/f3s.py extract <image> <outdir> --filter .esd --strip-pad
 ```
 
 Our firmware ships **155** `.esd` engineering-screen definitions; the HN+ K0942
-corpus in upstream's `research/firmware-extracted/engdefs/` has **184**. HN+ has
-29 screens we do not, which is consistent with the `Bluetooth.esd` difference in
-§2 being one instance of a broader feature gap rather than a one-off.
+corpus in upstream's `research/firmware-extracted/engdefs/` has **184**. The
+`Bluetooth.esd` difference in §2 is one instance of a broader feature gap rather
+than a one-off.
 
-A full screen-by-screen comparison has **not** been done — that is the next
-piece of work on this image, and it is the direct route to a GEM map for *our*
-firmware rather than for HN+.
+**The full screen-by-screen comparison has now been done — see
+[`docs/10`](10-engineering-screen-map.md)**, which is the GEM map for *our*
+firmware: 155 screens, 659 widgets, 604 distinct persistence items, 151/151
+screen ids resolved, plus the 4 HNav-only and 33 HN+-only screens grouped by
+feature. It revises §2 and §3 below.
 
 ## 2. `Bluetooth.esd` — HN+ has an A2DP toggle; HNav does not
 
@@ -145,9 +147,36 @@ hex-dump context showed them to be `u16` table fields, and sweeping the whole
 `0x000F0020`–`0x000F002F` range matched nearly every value. **Inconclusive.** It
 is recorded here as a failed test, not as weak positive evidence.
 
+### Update — the `0x000F` page *is* live on our build
+
+[`docs/10`](10-engineering-screen-map.md) §2 supersedes the "unknown" above.
+Correcting a parser bug that was dropping every `table` binding revealed that
+our firmware binds **five** items in this page — `0x000F0000`, `0x000F0002`,
+`0x000F0022`, `0x000F0023`, `0x000F0024` — across `Telephony`, `VersionBt` and
+`BTConnectedDevices`. The page is the Bluetooth subsystem's, it is implemented,
+and our build populates it to within one unused slot of HN+'s toggle.
+
+That raises the prior substantially. It does **not** settle it, and one finding
+pushes the other way: "handsfree activity" is `per 1 0x000F0022` on our build
+but `per 1 0x0006003B` on HN+ — **item IDs are not stable between builds**, so
+an HN+ address cannot be assumed valid here. `docs/10` §2.2 sets out the
+read-only probe (`keyValue` widgets, not `choice`, swept across
+`0x000F0025`–`0x000F002A` from writable persistence) that answers it without
+writing anything.
+
 ---
 
-## 3. `MediaBt.esd` — a free, read-only instrument for the PoC
+## 3. `MediaBt.esd` — a free, read-only instrument for the PoC — **provisional**
+
+> **Caveat added after [`docs/10`](10-engineering-screen-map.md) §3.** This
+> screen declares `screen MediaBluetooth Media`, and `Media.esd` in turn
+> declares its parent as lowercase **`main`** — while the root screen declares
+> itself **`Main`**. No screen named `main` exists in either corpus. Either the
+> parser resolves parents case-insensitively, or `Media`/`MediaBluetooth`/
+> `MediaPlayer`/`OnOff` are **orphaned and unreachable from the live green
+> menu**. Until that is settled on the car, treat the instrument below as
+> provisional and do not let rung 4 depend on it alone.
+
 
 `efs-system:MediaBt.esd` (416 bytes, content `@0xc10a14`) is **byte-identical
 between HNav and HN+**:

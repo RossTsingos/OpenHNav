@@ -84,6 +84,73 @@ integrity records, which the project forbids.
 
 ---
 
+## 1a-pre. Rung −1 — read-only reconnaissance, before any file is written
+
+Added after [`docs/10`](10-engineering-screen-map.md). Four things can be
+learned from the dashboard and a USB stick, **writing nothing to the unit and
+changing no behaviour**. Do all of them first; two of them could change the
+plan below.
+
+**1. Identify the Bluetooth controller.** The `VersionBt` screen already on our
+firmware (`AAA7VersionBt.esd`, `table content per 1 0x000F0023`, "BT HW SW
+info", 3 rows) reads the controller's hardware and software version.
+[`docs/09`](09-bluetooth-hardware-path.md) leaves the chipset unidentified; this
+settles it from the menu. If it turns out to be a controller with no A2DP/SBC
+support in its own firmware, the whole plan changes — so this is the single
+highest-information free read available.
+
+**2. Baseline the Bluetooth state.** `Telephony` (`0x000F0000` BT connection
+state, `0x000F0002` connected devices, `0x000F0022` handsfree activity),
+`BTConnectedDevices` (`0x000F0024`), `Bths` (`0x0000100A`/`0x0000100B`), and the
+`Environment` screen's `0x00050038` Bluetooth device address — which should also
+be recorded for recovery (`docs/06` §3.2).
+
+**3. Take a factory state dump.** Put an empty `engdump/here` on a USB stick;
+`persistSysInfo.sh` dumps `pidin`, `showmem`, `/dev/shmem/*.bt`,
+`/dev/shmem/*.ass`, cores, errlogs and a PNG screenshot to it (`docs/06` §3.2a).
+This also pre-answers a rung-0 question: **whether any `/dev/shmem/*.bt` files
+exist before HCI tracing is enabled.** If none do now and some appear after, `.bt`
+is the BSS trace sink and rung 0's retrieval path is confirmed.
+
+**4. Probe whether `0x000F0026` is backed.** `docs/10` §2 establishes the
+`0x000F` page is live on our build up to `0x000F0024`; HN+'s A2DP toggle is at
+`0x000F0026`. Deploy a custom screen into `/HBpersistence/engdefs` binding
+**`keyValue`** widgets — *not* `choice`, so there is no settable control and no
+write path — across `0x000F0025`–`0x000F002A`, plus the known-live
+`0x000F0000`–`0x000F0024` as a control group:
+
+```
+screen OpenHNavProbe Main
+
+keyValue
+   value   int per 1 0x000F0000
+   label   "ctrl 0000 (known live)"
+   poll    1000
+keyValue
+   value   int per 1 0x000F0026
+   label   "probe 0026 (HN+ A2DP)"
+   poll    1000
+...
+```
+
+A backed item returns a value; an unbacked one returns an error or invalid
+marker, and the control group shows what each looks like on this HMI. Costs one
+text file in writable persistence, reverts with `rm`, and reads nothing it
+could damage. **Caveat from `docs/10` §2.1:** item IDs are *not* stable across
+builds — "handsfree activity" is `0x000F0022` here and `0x0006003B` on HN+ — so
+a negative result means "not at this ID", not "feature absent".
+
+Two further addresses are worth including in the same sweep, both HN+-only and
+both cheap to add: `per 1 0x0003001a` (`DB_VERSION_INFO`, the open nav-database
+regression in `docs/03`) and `per 1 0x00050040` ("kind lsd", bearing on
+capability #11 — read its value and range only).
+
+If `/HBpersistence/engdefs` is currently a symlink into flash, repoint it at a
+real directory on the persist partition first; `docs/08` §4.1 covers that, and
+it is itself reversible.
+
+---
+
 ## 1a. Rung 0 — prove the hook and the instruments before changing behaviour
 
 **Do this first.** It was added after finding that Harman ships a ready-made
@@ -266,6 +333,7 @@ result of each in `notes/`.
 
 | # | Check | How | Means |
 |---|---|---|---|
+| −1 | Controller identified; state baselined; `0x000F0026` probed | §1a-pre | read-only; nothing written to the unit |
 | 0 | Hook fires; baseline trace captured | §1a | the mechanism works, with no functional change |
 | 1 | Process alive with our config | `pidin` as above | hook fired |
 | 2 | HFP still works | place a call | **no regression — abort if this fails** |
@@ -274,6 +342,7 @@ result of each in `notes/`.
 | 5 | Phone connects A2DP | pair/connect from the phone | AVDTP signalling works |
 | 6 | Codec negotiated | `pss_hci.cfg` HCI trace, already proven at rung 0 | SBC config accepted; check the sample rate landed on 44100 |
 | 7 | **Audio audible** | play music | FPGA `BT-Tr` DMA + `BtAsrcSel` path carries stereo 44.1 kHz |
+| 7a | Level correct | `VolumeRangers` → **"MU BT Device"** input-gain offset slider (`per 1 0x000b002a`) | a per-source gain trim for a Bluetooth device source already exists — see below |
 | 8 | Menu entry appears | MMI → Media | HMI surfaced the Bluetooth audio source |
 | 9 | AVRCP transport + metadata | skip/play/pause, track title | `AVRCP_CONTROLLER` functional |
 
@@ -295,6 +364,30 @@ typo for SDP), and `lsd.jxe` has a matching `updateCurrentSDPRecord` method.
 Read it at rung 0 and again after the change: a differing value is direct
 evidence the SDP record moved, needing **no external Bluetooth sniffer and no
 modification**. Details in [`docs/08`](08-efs-system-analysis.md) §3.
+
+> **But confirm it is reachable first.** [`docs/10`](10-engineering-screen-map.md)
+> §3 found that `Media.esd` declares its parent as lowercase `main` while the
+> root screen declares itself `Main`, and no `main` screen exists. If the HMI's
+> parent lookup is case-sensitive, `MediaBluetooth` is orphaned and this
+> instrument is unavailable. Check for a Media entry in the green menu during
+> rung −1. **Fallback if absent:** the screen definition is plain text in
+> writable persistence, so re-declaring the same widget under a parent that is
+> known reachable (e.g. `Main`) restores the readout — cheap, reversible, and
+> the same mechanism as the §1a-pre probe.
+
+### 3b. Rung 7a — the Bluetooth gain trim already exists
+
+Our firmware ships a **per-source input-gain offset for a Bluetooth device**:
+`slider per 1 0x000b002a`, labelled `MU BT Device`, in the set alongside `MW`,
+`FM`, `MUCD`, `CDC`, `DAB`, `MU AUX`, `MU DVD` and others.
+
+One trap: on our build this set lives in **`AudioManagementVolumeRanger.esd`**,
+not in `AudioManagementInputGainOffset.esd` — the two screens' contents are
+transposed relative to HN+, so the file name is misleading (`docs/10` §8.2).
+Look for it under the `VolumeRangers` screen.
+
+If rung 7 produces audio that is present but wrong in level, this is the
+intended adjustment and it needs no modification at all.
 
 ### Expected failure points, and what each would mean
 
