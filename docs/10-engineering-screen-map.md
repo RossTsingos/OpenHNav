@@ -272,6 +272,100 @@ directly useful for [`docs/06`](06-recovery-strategy.md) §3.2's requirement to
 *"dump factory long-coding before touching anything"*. Destination not yet
 determined — see §5.
 
+### 4.4 The `job` widget runs Java classes off an SD card — a second code-execution hook
+
+The `job` widget type was catalogued in `tools/esd.py` but unexplained. It is
+now characterised, and it is the most interesting thing on this page after the
+`script` hook.
+
+It occurs **exactly once** in our 155 screens, with no address and no argument:
+
+```
+# Aevtest.esd
+screen	AEVTest	Main
+
+job
+	label "scan for jobs"
+```
+
+Two things matter immediately. First, `AEVTest`'s parent is **`Main`** — the
+menu root — so this screen is reachable, and so is its child `Scripts` (recall
+`screen Scripts AEVTest` from §4.1). **The root-script hook and the job scanner
+sit on the same reachable branch**, which removes the reachability doubt §3
+raises about `MediaBluetooth` from both of them. Four other screens also parent
+to `AEVTest`: `FakeAudio`, `Fcttest`, `Numlisttest`, `slidertest` — a factory
+function-test branch.
+
+Second, the widget takes no path because it **scans**. The backing machinery is
+in `lsd.jxe`, and the string evidence is unusually complete:
+
+| Evidence in `lsd.jxe` | Meaning |
+|---|---|
+| `de/audi/tghu/development/jobs/JobManifestScanJob` | the built-in job behind "scan for jobs" |
+| `sdcard*/jobs/job.mf` | **the scan glob** |
+| `job.mf`, `Jobmanifest: `, `Parsing Jobmanifest: ` | manifest file name and parse path |
+| `Main-Class`, `K01c6=No Main-Class specified in manifest\: {0}` | entry point comes from the manifest |
+| `de.audi.tghu.development.jobs.JobClassLoader`, `loaded from job loader (parentFirst)` | a dedicated class loader, with parent-first/child-first control |
+| `JobRunner`, `JobThread`, `jobFinished`, `Thread: job failed with uncaught exception!` | jobs run on their own thread inside the live HMI JVM |
+| `initBuildInJobs`, `jobTypeTable`, `jobClassDefinitions` | built-in vs. loaded job registry |
+
+The glob resolves against the SD mounts, which `mmi3g-srv-starter.cfg` names
+`sdcard1` and `sdcard2` (two slots — matching the HMI's
+`updateSdCardLeftInserted` / `updateSdCardRightInserted`), and `lsd.jxe` carries
+the literals `/mnt/sdcard1` and `/mnt/sdcard2`. So the scanner looks for:
+
+```
+/mnt/sdcard1/jobs/job.mf
+/mnt/sdcard2/jobs/job.mf
+```
+
+**What this is: a factory mechanism for loading and running arbitrary Java
+classes inside the production HMI JVM, from removable media, triggered by a
+menu button, writing nothing to the unit at all.** For capability #11 (custom
+native MMI applications) that is a better route than anything previously
+identified — it beats editing `lsd.sh` inside the flash `efs-system` image
+(`docs/08` §4.2), which was the only Java route known before and the risky one.
+Reverting is removing the SD card.
+
+**The gate, stated honestly: there is JAR-signing machinery in the same code
+path, and whether it is enforced is NOT established.** Present in `lsd.jxe`:
+`de/audi/tghu/development/jobs/SignerInfo`, `SignedContent`,
+`com/ibm/oti/security/provider/PKCS7$SignerInfo`, `X509Certificate`,
+`java.security.cert.Certificate`, `MessageDigest`, `-Digest-Manifest`,
+`RSA Signature (`, `DSA Signature (`, `-----BEGIN CERTIFICATE-----`, and
+`<no certificates>)`. That is a complete standard signed-JAR verification kit.
+
+Three possibilities, and strings cannot distinguish them:
+
+1. Signature required and verified against an Audi/Harman certificate — the
+   route is closed to us without that key.
+2. Signature parsed and recorded but not enforced (the `<no certificates>` and
+   `(parentFirst)` strings hint at a permissive loader).
+3. Enforced only for some job types.
+
+**Resolving this needs either Ghidra on `lsd.jxe` or a bench test** — and the
+bench test is nearly free: author a trivial unsigned job (`job.mf` with a
+`Main-Class` that writes a file to `/fs/usb0`), put it on an SD card, press
+"scan for jobs", and read the result. Add to the Phase-3 ladder *after* the
+A2DP work; it is a capability-#11 experiment, not an A2DP one, and it must not
+be allowed to displace the PoC.
+
+> Contrast with §4.2 worth keeping in view: the **`script` widget has no signing
+> at all** — `sys 1 0x0100` takes a path and runs it as root, and the path is
+> ours to choose because `.esd` files load from writable
+> `/HBpersistence/engdefs`. The script hook is unconditionally weaker-gated than
+> the job hook. For getting *code* running, use the script hook; the job hook
+> matters only because it runs *inside the JVM*, with access to the HMI's own
+> object graph, which a shell script cannot reach.
+
+A sibling glob confirms the pattern is a general factory convention rather than
+a one-off: `lsd.jxe` also contains **`sdcard*/slideshow/*.png`**, matching the
+`/HBpersistence/xSlideshow.hmi` path in the same binary, plus development
+leftovers `/mnt/sdcard10t6/testbild.png` and `/mnt/sdcard10t6/fonttest.txt`
+(image and font load tests from SD partition 6). Loading custom assets from
+removable media is something this HMI was built to do — relevant to capability
+#12 and a zero-risk first experiment.
+
 ---
 
 ## 5. Factory diagnostic scripts worth knowing about

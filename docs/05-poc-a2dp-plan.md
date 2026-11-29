@@ -482,8 +482,9 @@ Confirm the factory file was never altered:
 | A2DP source role confuses phone pairing | Medium | omit `A2DP_SOURCE`/`AVRCP_TARGET` on attempt 1 |
 | FPGA BT audio channel is mono/8 kHz in practice | Medium | bench-test rung 7; no software fix if the DMA channel is narrow — would become the strongest argument for Option C |
 | Future official firmware update overwrites `sss` | Low | hook lives in `/HBpersistence`, not `sss`; re-verify after any update |
-| Writing to `/HBpersistence` corrupts persistence | Low | back up `/HBpersistence` first; `oadb.dbf`, `PDL.dat`, `bss.ddb`, `addressbook.db` are the files the factory scripts themselves preserve |
-| Running unreviewed toolkit scripts as root | Medium | read before executing — project requirement |
+| Writing to `/HBpersistence` corrupts persistence | Low | back up `/HBpersistence` first; `oadb.dbf`, `PDL.dat`, `bss.ddb`, `addressbook.db` are the files the factory scripts themselves preserve, and `docs/06` §3.2b now has the full 34-path inventory |
+| Stale `BTPriorityList.txt` confuses device/profile selection at rungs 5–7 | Medium | capture it in the pre-PoC backup so a baseline exists; read it as diagnostic data, not damage (`docs/06` §3.2b) |
+| Running unreviewed toolkit scripts as root | **Discharged for shell** | all 45 scripts audited — `docs/07` §3a. No raw-flash writes anywhere in the toolkit; read-only introspection modules are safe. **Do not run `run.sh`** (§3a.2). Compiled binaries remain unreviewed and are not needed (§3a.5) |
 
 ---
 

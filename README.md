@@ -64,7 +64,7 @@ Full evidence: [`docs/02-bluetooth-subsystem-analysis.md`](docs/02-bluetooth-sub
 | [`docs/07-toolchain-and-repos.md`](docs/07-toolchain-and-repos.md) | Host tooling state, MMI3G-Toolkit assessment, **what has not been reviewed**, phased toolchain |
 | [`docs/08-efs-system-analysis.md`](docs/08-efs-system-analysis.md) | `efs-system` F3S extraction (1803 entries); `Bluetooth.esd` HNav-vs-HN+; `lsd.sh`; where `startUsrPssBss.sh` is *not* |
 | [`docs/09-bluetooth-hardware-path.md`](docs/09-bluetooth-hardware-path.md) | The radio is local to the head unit: HCI over `/dev/serfpga1`, `BtReset`, hardware **ASRC**; BTHS is a separate HFP-only ECU |
-| [`docs/10-engineering-screen-map.md`](docs/10-engineering-screen-map.md) | **GEM map for our firmware** — 155 screens, 659 widgets, 604 persistence items; the `0x000F` Bluetooth page is live; green-menu root script execution; factory dump harness |
+| [`docs/10-engineering-screen-map.md`](docs/10-engineering-screen-map.md) | **GEM map for our firmware** — 155 screens, 659 widgets, 604 persistence items; the `0x000F` Bluetooth page is live; green-menu root script execution; the `job` Java class loader; factory dump harness |
 
 ## Tools
 
@@ -122,10 +122,13 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
   the output is **flat** (paths are not recoverable without resolving extents)
   and file sizes are **upper bounds** (`stat_s` has no size field, so trailing
   flash padding is included). No extraction gaps remain on this platform.
-- `dspl1236/MMI3G-Toolkit` **has** been fetched and reviewed (`docs/07` §1–1a).
-  The other repositories in the brief have **not** been assessed yet, and
-  `run.sh` / the `gemmi_*` binaries in the local toolkit are **still unread** —
-  the "review before root execution" rule is not yet satisfied for them.
+- `dspl1236/MMI3G-Toolkit` **has** been fetched and reviewed (`docs/07` §1–1b,
+  §3–3a). All 45 of its shell scripts (~290 KB) have now been audited, so the
+  "review before root execution" rule is satisfied for the shell layer; it is
+  **not** satisfied for its ten compiled SH-4 binaries, which are Google
+  Earth / splash tooling with nothing on this build to attach to and are
+  therefore not needed. The other repositories in the brief have **not** been
+  assessed yet.
 - Everything taken from upstream's `research/` tree derives from **HN+ K0942**,
   not our HNav K0257_5. It is comparative evidence, and it has already diverged
   from our firmware once (`docs/08` §2).
@@ -169,7 +172,16 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
 - [ ] Mine the rest of the extracted `efs-system`: the `/etc` overlay,
       `DSITracer.jar`, `components.cfg`, `qdb.cfg`, `mmelauncher.cfg`,
       `IRCConfig.cfg`, `lsd_notrace.sh`
-- [ ] Read `run.sh` and the `gemmi_*` binaries **before** any root execution
+- [x] Audit the toolkit's 45 shell scripts **before** any root execution —
+      **done**, see [`docs/07`](docs/07-toolchain-and-repos.md) §3a. Nothing in
+      it writes raw flash (no `dd of=`, `flashctl`, `mkefs`, `devf-*`), so its
+      read-only introspection modules are safe. But **`run.sh` must not be
+      run**: 8 × `mount -uw /mnt/efs-system`, **0** remounts back to read-only,
+      **0** `sync`, **0** reclaim hold, ~191 KB into a 96 %-full flash volume —
+      and it sources the library providing all three safeguards and calls none
+      of them. Separately **verified non-applicable**: the `gem-activator`
+      module's `/HBpersistence/DBGModeActive` marker appears **nowhere** in our
+      firmware (it is a Porsche PCM3 / 3G+ mechanism).
 - [ ] Review `Speedeerq/Audi-MMI-3G-Coding-Adaptation-Datasets` for a
       Bluetooth-audio coding bit (PoC rung 8)
 - [ ] Review the remaining repositories from the brief; resolve "DrGER2"
@@ -213,7 +225,14 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
 - [ ] 48 kHz in `SRC_Config1_frequencies`; SBC bitpool tuning
 - [ ] USB networking via `devn-asix.so` — prerequisite for Phase 5
 - [ ] Read-only telemetry/diagnostics (`diagnosis.cfg`, `dev-irc`)
-- [ ] Custom apps via J9 / `lsd.jxe`; OEM-style screens via `.esd`
+- [ ] Custom apps via J9 / `lsd.jxe`; OEM-style screens via `.esd`. Two factory
+      hooks now identified, both needing **no flash write**: the `script` widget
+      (`sys 1 0x0100`, unsigned root shell) and the **`job` widget**, which
+      scans `/mnt/sdcard{1,2}/jobs/job.mf`, reads `Main-Class` and loads it via
+      `JobClassLoader` inside the live HMI JVM. Signed-JAR machinery sits in
+      that path and **enforcement is unverified** — settle it with a trivial
+      unsigned job on an SD card, after the A2DP work
+      ([`docs/10`](docs/10-engineering-screen-map.md) §4.4)
 - [ ] Diagnose the blank nav-DB version regression introduced at K0206
 
 ### Phase 5 — Option C hybrid coprocessor

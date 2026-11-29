@@ -24,9 +24,12 @@ not established that all referenced modules support this exact HNav firmware"*:
   It is comparative material. Where this project has checked an HN+ claim
   against our own firmware, the two have already diverged once — see
   [`docs/08`](08-efs-system-analysis.md) §2.
-- `run.sh` (20.8 KB) and the `gemmi_*` binaries in the local toolkit are **still
-  unreviewed**. The project rule is to read third-party code before granting it
-  root on the MMI; that rule has not yet been satisfied for these.
+- The toolkit's 45 shell scripts (~290 KB) have **now been audited** — see §3a.
+  The project rule ("read third-party code before granting it root on the MMI")
+  is satisfied for the shell layer. It is **not** satisfied for the eight
+  `gemmi/` binaries and `bin/mmi_splash` / `bin/showScreen`, which are compiled
+  SH-4 ELF and would need disassembly; §3a.5 explains why they do not matter for
+  this project anyway.
 
 ### 1a. What the toolkit was actually worth
 
@@ -60,6 +63,29 @@ made the comparison in `docs/08` §2–3 possible) and `research/live-system-dum
 `/fs/avrcp0 type iofsmediabt`).
 
 MIT licensed. Attribution is given wherever its material is used.
+
+### 1b. A methodology rule, learned twice
+
+Upstream's `research/firmware-extracted/` holds HN+ files with **the same names
+as ours** — `lsd.sh`, 184 `.esd` screens. Having both corpora on one disk makes
+`find . -name lsd.sh` return two files that look interchangeable and are not.
+This has now produced a near-miss twice:
+
+1. `AudioManagementInputGainOffset.esd` / `AudioManagementVolumeRanger.esd` have
+   their contents **transposed** between builds, which nearly became a reported
+   finding that HN+ "added" 14 input-gain sliders including `MU BT Device`
+   (`docs/10` §8.2). It is present on ours, under a different screen.
+2. A grep across both trees interleaved HN+'s `lsd.sh` with ours and appeared to
+   show our firmware configuring `onlineservices.url`, a myAudi properties file
+   and an IMSI. **It does not** — those are HN+ lines, and checking resolved the
+   question in the *opposite* direction, adding three confirmations that online
+   services are absent from our build (`docs/03` capability #10).
+
+**Rule: never grep a pattern across both corpora in one command.** Name the file
+and its tree explicitly, and when a finding concerns a difference between builds,
+print the per-file counts side by side rather than a merged match list. Both
+near-misses were caught by reading output carefully rather than by any tooling
+safeguard, which is not a reliable control.
 
 ## 2. Host tooling — current state
 
@@ -169,10 +195,9 @@ Declared modules: `system-info`, `wifi-sta`, `google-earth`,
 ### Caveats — not yet discharged
 
 - **No module has been verified against `HNav_EU_K0257_5_D1`.** The toolkit is
-  generic MMI3G; some modules may target MMI3G+ or other variants.
-- `run.sh` is 20.8 KB of root-executed shell and the `gemmi_*` binaries are
-  unreviewed. Project rule applies: **read before root execution.** This has
-  not been done.
+  generic MMI3G; some modules target MMI3G+ specifically. §3a.4 now has a
+  *verified* instance of this: the `gem-activator` module's mechanism does not
+  exist in our firmware.
 - No toolkit module addresses A2DP. The A2DP route found here
   (`startUsrPssBss.sh`) is independent of the toolkit.
 
@@ -180,7 +205,204 @@ Declared modules: `system-info`, `wifi-sta`, `google-earth`,
 
 Use the toolkit for **introspection, coding capture and recovery** (its
 strongest, lowest-risk functions) and as the **reference pattern for `.esd`
-authoring**. Do not use it as the A2DP mechanism.
+authoring**. Do not use it as the A2DP mechanism. Do not run `run.sh` — §3a.2.
+
+## 3a. Third-party script audit (project rule: read before root execution)
+
+45 shell scripts, ~290 KB, read and mechanically audited. The headline is
+mixed and the split is clean: **the shared library and most module scripts are
+careful; the top-level installer is not.**
+
+### 3a.1 What the toolkit never does — the reassuring part
+
+Audited across all 45 scripts for raw-flash and partition operations:
+`dd of=`, `mmi3g-flashctl`, `mkefs`, `mkifs`, `devf-*`, `mkdosfs`, destructive
+`fdisk`. **Zero hits for every one.** The only `fdisk` uses are
+`fdisk /dev/hd0 info` / `show` (read-only), the only `dd` is
+`dd if=<logfile> bs=200 count=1` (reading a log head), and every `rm -rf`
+targets the toolkit's own lock files, its own install directories, or the Google
+Earth tile caches under `/mnt/img-cache/gemmi/` — never a system path.
+
+Nothing in this toolkit can brick a unit by writing flash directly. That is a
+real finding and it materially lowers the risk of using its *introspection*
+modules. It never writes below `0x00780000`, so our own hard rule on `ipl` /
+`fpga` / `ifs-emg` is not at risk from it.
+
+### 3a.2 `run.sh` — do not run it
+
+`run.sh` is the entry point the toolkit's own card instructions tell you to
+execute. It is the one script in the set that is careless, and these are counts,
+not impressions:
+
+| Property | `run.sh` | What it should be |
+|---|---|---|
+| `mount -uw /mnt/efs-system` | **8** | — |
+| `mount -ur` (back to read-only) | **0** | 8 |
+| `sync` | **0** | ≥1 |
+| `/tmp/disableReclaim` hold | **0** | 1 |
+| Bytes written into flash `efs-system` | **~191 KB** (195,537) | — |
+
+So it leaves the flash filesystem **mounted read-write at exit**. On a unit
+whose power is removed by turning off the car — which is the normal case — that
+is an unnecessary corruption exposure on the partition holding the HMI's screen
+definitions and scripts. It also writes ~191 KB into a 20 MB F3S volume that
+`docs/08` measured at **96% full**, with no reclaim interlock held, while
+`mmi3g-flashctl` runs F3S garbage collection against it every 5 minutes.
+
+The sharpest part: **`run.sh` sources the library that would fix all of this and
+then calls none of it.** Line 13 is
+`. "${SDPATH}/scripts/common/platform.sh"`, and `platform.sh` provides
+`mmi_reclaim_hold` (with an EXIT trap that releases the flag even if the script
+dies), `MMI_VARIANT_ID`, `MMI_VARIANT` and `MMI_TRAIN`. Grepping `run.sh` for
+`MMI_VARIANT`, `MMI_TRAIN`, `mmi_reclaim_hold` and `mmi_at_exit` returns
+**zero hits for all four**. The platform detection and the write interlock both
+exist, in a file the installer has already sourced, and the installer ignores
+them.
+
+Two lesser problems, both cosmetic but both misleading:
+
+- It installs `.esd` files to `${EFSDIR}/engdefs` = **`/mnt/efs-system/engdefs`**
+  — the flash partition — where our own route uses writable
+  `/HBpersistence/engdefs` (`docs/08` §4.1). Same screens, no flash write,
+  reverts with `rm`. Ours is strictly better and it is the one the firmware's
+  own JVM property points at.
+- Its closing message is `Open GEM (CAR + BACK) to access new screens`. That is
+  the **MMI 3G+** combination. Ours is **CAR + SETUP**, per the toolkit's own
+  `gem_enable.sh` comments.
+
+**Verdict: do not execute `run.sh`.** Nothing it does is needed. Copy the
+individual module scripts that are useful, or lift their technique.
+
+### 3a.3 Correction to an earlier reading of mine
+
+An earlier pass over `run.sh` alone concluded the toolkit had "no compatibility
+gating whatsoever", on the basis that its only platform test is
+`/etc/pci-3g_9411.cfg` (line 28). **That was wrong and is withdrawn.** Line 28
+selects a splash image and is cosmetic, but `scripts/common/platform.sh` carries
+full variant detection that explicitly includes our hardware:
+
+```sh
+elif [ -f /etc/pci-3g_9308.cfg ]; then
+    MMI_VARIANT_ID="9308"            #  ->  MMI_VARIANT="MMI3G_HIGH"
+```
+
+with `9411|9436|9478` mapping to `MMI3GP`, and RNS-850 distinguished by the
+`_VW_` infix in the train name. It also documents why `run.sh` can only *echo*
+`sw_trainname.txt` rather than test it: *"sw_trainname.txt is only populated on
+3G+."* Our unit will report no train name there, which is expected, not a fault.
+
+The accurate criticism is narrower and stands: the gating exists in the library
+and **`run.sh` does not use it**.
+
+`platform.sh` is also honest about its own provenance, in a comment worth
+quoting because it is exactly the brief's concern:
+
+```
+# What a real unit has (probed on an A6 MMI 3G+, K0942_3, 2026-11-27):
+```
+
+Upstream's live validation was done on **3G+ / K0942** — the same platform as
+all its `research/` material, and not ours. `platform.sh` is the best-written
+file in the toolkit and should be read before writing any on-unit script here;
+it is still not evidence about HNav.
+
+### 3a.4 The `gem-activator` module — verified non-applicable
+
+`scripts/gem_enable.sh` is well-behaved (it `sync`s, it remounts read-only, and
+its only persistent change is one empty marker file). But its mechanism does not
+apply to us. Its own comment states the claim:
+
+```
+# Creates /HBpersistence/DBGModeActive — the same file marker
+# checked by both Audi MMI3GApplication and Porsche PCM3Root.
+# Confirmed working on Cayenne 958 PCM 3.1 (dspl1236).
+```
+
+Checked directly against our extracted firmware — `ifs-root` (309 files),
+`ifs-emg` (165 files) and `efs-system` (1766 files):
+
+| Token | Hits in our firmware |
+|---|---|
+| `DBGModeActive` | **0** |
+| `PagSWAct` | **0** |
+| `/HBpersistence/DeveloperMode` | 2 — `MMI3GEmergencyApp` only |
+
+**`DBGModeActive` does not appear anywhere in our firmware.** Neither does
+`PagSWAct`. The marker is a Porsche PCM3 / 3G+ mechanism, and the author's note
+says as much — it was confirmed on a Cayenne 958, a different platform. This is
+the brief's warning (*"previous research has not established that all referenced
+modules support this exact HNav firmware"*) instantiated with evidence:
+**independently verified, and it does not.**
+
+Creating that file on our unit should be harmless — nothing reads it — but it
+will not do anything either. The green menu is already enabled on this car, so
+nothing is lost.
+
+Two near-misses to flag, because a careless substring search makes them look
+like confirmations. Counting `DeveloperMode` and `DBGMode` as substrings returns
+3 hits in `lsd.jxe` and 2 in `usr/bin/SSSProcess`. Both are **false positives**:
+
+- `lsd.jxe` → `developerModeChoice`, `navDeveloperModeChoice`,
+  `adrDeveloperModeChoice` — HMI *widget identifiers*, not a filesystem path.
+- `SSSProcess` → `SAIP_ResetDbgModes`, `SAIP_SetDebugModes` — SAIP audio debug
+  mode calls, unrelated to any marker file.
+
+So [`docs/04`](04-emergency-image-analysis.md)'s statement that
+`/HBpersistence/DeveloperMode` is referenced by the emergency app **and nothing
+else in the entire firmware** survives the check, now on the stronger basis of
+an exact-path search rather than a token search. The Phase-2 plan to create that
+file first still holds.
+
+### 3a.5 The compiled binaries — unreviewed, and irrelevant
+
+Not audited, because they are SH-4 ELF and we have no disassembler installed
+(§2): `gemmi/gemmi_proxy`, `gemmi_proxy_v6`, `gemmi_proxy_v7`, `gemmi_final`,
+`mapStylesWrite`, `libembeddedearth_oncar.so`, `libmessaging.so`,
+`libthirdparty_icu_3_5.so`, plus `bin/mmi_splash` and `bin/showScreen`.
+
+They do not need auditing, because they are not usable here.
+`libembeddedearth_oncar.so` identifies the whole `gemmi/` tree as **Google
+Earth** support, and `docs/10` §7 established that `GoogleEarth` — along with
+`OnlineTraffic`, `NavTrafficOnline`, `NavPSD` and four `Tvtpeg*` screens — is an
+**HN+-only** engineering screen with no counterpart on our build. There is
+nothing on this firmware for the Google Earth proxy to attach to, exactly as
+with the `wifi-sta` module (`docs/03` capability #7).
+
+**Rule going forward: no compiled third-party binary gets executed on the MMI,
+bench or car, until it is disassembled.** None is currently needed, so this
+costs nothing.
+
+### 3a.6 Flash-hygiene scorecard
+
+Useful both as a safety filter and as a model for our own scripts. `rw`/`ro` are
+`mount -uw` / `mount -u -r` counts; `recl` is `/tmp/disableReclaim` handling.
+
+| Script | rw | ro | sync | recl | Verdict |
+|---|---|---|---|---|---|
+| `scripts/common/platform.sh` | 0 | 0 | 0 | **4** | Best file in the toolkit — read it |
+| `scripts/coding_install.sh` | 1 | 1 | 1 | 2 | Correct; the model to copy |
+| `scripts/nav_restore.sh` | 1 | 0 | 1 | 2 | Holds reclaim, no ro remount |
+| `scripts/nav_unblocker.sh` | 1 | 0 | 1 | 2 | Holds reclaim, no ro remount |
+| `scripts/scanner_install.sh` | 1 | 0 | 1 | 2 | Holds reclaim, no ro remount |
+| `uninstall.sh` | 1 | 1 | 1 | 0 | Balanced; no reclaim hold |
+| `scripts/gem_enable.sh` | 2 | 1 | 0 | 0 | One unbalanced remount, no sync |
+| `scripts/gem_disable.sh` | 1 | 0 | 0 | 0 | Unbalanced |
+| `scripts/wifi_sta_run.sh` | 2 | 0 | 0 | 0 | Unbalanced; module N/A here anyway |
+| `wifi-sta/sta-install.sh` | 2 | 0 | 0 | 0 | Unbalanced; module N/A here anyway |
+| **`run.sh`** | **8** | **0** | **0** | **0** | **Do not run** |
+
+The read-only introspection scripts (`proclist.sh`, `syslog.sh`,
+`scan_shmem.sh`, `scan_log.sh`, `diskinfo.sh`, `netstatus.sh`, `snapshot.sh`,
+`fullreport.sh`, `sysinfo_dump.sh`, `coding_dump.sh`, `jvm_extract.sh`,
+`coding_changelog.sh`) perform **no `mount -uw` at all**. These are the modules
+§3 recommends, and the audit supports that recommendation: they are safe to run
+as-is.
+
+> Worth noting for our own work: our factory-harness route needs none of them
+> for a first capture. An empty `engdump/here` on a USB stick triggers the
+> firmware's own `persistSysInfo.sh` (`docs/10` §5.2) — no third-party code on
+> the unit at all. Prefer it for the Phase-2 baseline, and use the toolkit's
+> scripts for targeted follow-ups.
 
 ## 4. Comparative upstream projects — relevance (from the brief, unverified)
 

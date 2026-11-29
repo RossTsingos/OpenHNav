@@ -99,11 +99,12 @@ ones Harman considers critical:
 /HBpersistence/addressbook.db
 ```
 
-Add one more that the factory script does **not** list, found in
-`libpal_bt.so` ([`docs/09`](09-bluetooth-hardware-path.md) §2):
+Add two more that the factory script does **not** list, found by searching
+`MMI3GApplication` for every literal `/HBpersistence/*` path (see §3.2b):
 
 ```
 /HBpersistence/bdaddr.txt        # the head unit's own Bluetooth MAC
+/HBpersistence/BTPriorityList.txt   # Bluetooth device priority/reconnect order
 ```
 
 The Bluetooth controller is local to the head unit and its BD_ADDR is held here,
@@ -111,6 +112,14 @@ in writable persistence rather than in a chip ROM. If `/HBpersistence` is wiped,
 or restored from a *different* unit, the car's Bluetooth address changes and
 **every existing pairing breaks** — including pairings on phones you do not
 control. Back it up separately and never cross-restore it between units.
+
+`BTPriorityList.txt` is new here and directly relevant to the A2DP PoC: it is
+the unit's record of which paired device to prefer and in what order. Once A2DP
+is enabled, the set of connectable profiles per device changes, and this file is
+a plausible place for stale state to cause a confusing result at PoC rungs 5–7
+(device connects, wrong profile, or wrong device preferred). Capture it *before*
+the PoC so a baseline exists, and treat an unexpected change in it as diagnostic
+information rather than damage.
 
 Take a full recursive copy of `/HBpersistence` to USB, plus:
 
@@ -131,6 +140,70 @@ Take a full recursive copy of `/HBpersistence` to USB, plus:
   (§3.2 below). Photograph it. It is a dashboard read, available before any
   shell access.
 - `pidin` process list and `/etc/mmi3g-srv-starter.cfg` as-running
+
+### 3.2b The complete `/HBpersistence` path inventory, from the binaries
+
+Rather than guess what lives on the persist partition, every literal
+`/HBpersistence/<name>` string was extracted from the two binaries that use it.
+This is the definitive list of what the firmware *expects* to find there, which
+is both a backup checklist and a map of available hooks.
+
+From `usr/apps/MMI3GApplication` (34 paths):
+
+| Path | What it is | Backup? |
+|---|---|---|
+| `bdaddr.txt` | head unit's own BD_ADDR | **critical** |
+| `BTPriorityList.txt` | BT device priority / reconnect order | **critical** |
+| `oadb.dbf`, `oadb.dbf-journal` | object/address DB (+ WAL) | **critical** |
+| `oadb_sms.dbf`, `oadb_sms.dbf-journal` | SMS store | yes |
+| `oadb_simuCS.dbf`, `oadb_simuCS.dbf-journal` | simulated-call-stack DB | yes |
+| `DataPST.db`, `DataPST.copy`, `DataPST_backup` | persistent-settings DB **plus the firmware's own two backups** | **critical** |
+| `PDL.dat` | (in the factory preserve list) | **critical** |
+| `audiofiles`, `boardbook`, `navi` | user content dirs | yes |
+| `CVALUE0002032d.CVA` | a single coding value file | yes |
+| `EarlyPersistencyFiles`, `NormalPersistencyFiles`, `persistencyFiles` | the persistence-item stores backing `per 1`/`per 3` | **critical** |
+| `FSC` | feature-enable container — see below | **critical** |
+| `Splashscreen.png` | **custom boot splash, from persistence** | hook |
+| `startUsrPssBss.sh` | **the A2DP override hook** | hook |
+| `diagnosis.cfg`, `diagdebug.cfg` | **persistence overrides of the 275 KB factory diag config** | hook |
+| `sqlite.xml` | SQLite tuning | — |
+| `TraceScopes`, `trace.txt`, `persistTrace*.bin` (×3) | trace config and persisted trace rings | — |
+| `proper_shutdown`, `rm_qdb_backup_flag` | shutdown/QDB state flags | — |
+| `core`, `stdin`, `stdout` | crash dumps, redirected stdio | — |
+| `SWDL` | software-download staging | — |
+
+From `lsd/lsd.jxe` (6 paths): `bundledata`, `customerUpdate`, `FSC`,
+`persistTrace`, `SWDL`, `xSlideshow.hmi`.
+
+Four observations with consequences beyond backup:
+
+1. **`startUsrPssBss.sh` is referenced by `MMI3GApplication` too**, not only by
+   `PSSBSSProcess.sh` as [`docs/02`](02-bluetooth-subsystem-analysis.md)
+   recorded. Independent corroboration of the central A2DP hook, from a second
+   binary. It strengthens the finding.
+2. **`diagnosis.cfg` and `diagdebug.cfg` can be overridden from
+   `/HBpersistence`.** The factory `diagnosis.cfg` is 275 KB in `ifs-root`
+   (`docs/03` capability #13). A persistence-level override means
+   diagnostics/telemetry configuration is reachable **without touching flash** —
+   the same pattern as `startUsrPssBss.sh`. This is a new, clean hook for
+   capability #13 and it should be used read-only first, per project rule.
+3. **`Splashscreen.png` loads from persistence.** The toolkit's `mmi_splash`
+   module writes a splash into *flash* `efs-system`; the firmware will take one
+   from the persist partition instead. If a custom splash is ever wanted, use
+   this path and write no flash.
+4. **`FSC`** appears in *both* binaries. In VW/Audi usage FSC is a
+   Feature-Service-Code / feature-enable container. **HYPOTHESIS, flagged and
+   not relied upon:** if HNav gates optional features through FSC, that is a
+   second possible mechanism behind a disabled capability, parallel to the
+   `pss.cfg` services line. Not investigated; do **not** modify it. Back it up,
+   and note it as a thing to read (never write) during Phase 2. Nothing in the
+   A2DP plan depends on it.
+
+`DataPST.copy` / `DataPST_backup` are worth calling out separately: the firmware
+already keeps two generations of its own settings database. If settings become
+corrupted, those are the first restore candidates and they are already on the
+unit — but only until the next write cycle overwrites them, which is exactly why
+an off-unit copy is taken first.
 
 ### 3.2a A factory dump harness, triggered by a file on a USB stick
 
