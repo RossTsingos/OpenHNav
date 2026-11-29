@@ -1,0 +1,5 @@
+analysis/ifs/*/
+analysis/ifs/*.imagefs
+*.pyc
+__pycache__/
+.DS_Store
