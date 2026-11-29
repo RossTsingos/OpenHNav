@@ -60,6 +60,23 @@ put() {
     [ "$(sum "$2")" = "$4" ]
 }
 
+# --- Status screen ------------------------------------------------------------
+# showScreen is the MMI3G-Toolkit / green-menu-activator binary already run on
+# this car (sha256 033174eb..., pinned by the builder). It only draws a PNG
+# and waits for a key; it is copied to /tmp because FAT has no exec bit.
+SS=${OPENHNAV_TEST_SS:-/tmp/openhnav_showScreen}
+SSPID=""
+if [ -z "$OPENHNAV_TEST_SS" ] && [ -f "$CARD/bin/showScreen" ]; then
+    cp "$CARD/bin/showScreen" $SS 2>/dev/null && chmod 755 $SS 2>/dev/null
+fi
+screen() {   # screen NAME: replace whatever status screen is up
+    if [ -n "$SSPID" ]; then kill $SSPID 2>/dev/null; sleep 1; fi
+    SSPID=""
+    [ -x "$SS" ] && [ -f "$CARD/screens/$1.png" ] || return 0
+    "$SS" "$CARD/screens/$1.png" >/dev/null 2>&1 &
+    SSPID=$!
+}
+
 efs_rw() { mount -uw $R/mnt/efs-system 2>>"$LOG" || [ -n "$R" ]; }
 efs_ro() { sync 2>/dev/null; mount -ur $R/mnt/efs-system 2>/dev/null; :; }
 
@@ -68,6 +85,8 @@ finish() {
     if [ $ERR -eq 0 ]; then log "RESULT: OK"; else log "RESULT: FAILED ($ERR error(s))"; fi
     log "Remove the card, then restart the MMI: hold MENU + rotary knob + top-right soft key."
     log "======================================================================"
+    sync 2>/dev/null
+    if [ $ERR -eq 0 ]; then screen ${MODE:-install}_done; else screen failed; fi
     exit $ERR
 }
 
@@ -84,6 +103,8 @@ log "Unit    : 9308 (MMI 3G High)"
 log "Train   : $(cat $R/dev/shmem/sw_trainname.txt 2>/dev/null)"
 MODE=install; [ -f "$SD/UNINSTALL" ] || [ -f "$SD/UNINSTALL.txt" ] && MODE=uninstall
 log "Mode    : $MODE"
+screen ${MODE}_running
+sleep 3                     # long enough to read, even on a fast run
 
 # --- Baseline snapshot to the card (read-only) ----------------------------
 log ""; log ">> snapshot -> $BK"

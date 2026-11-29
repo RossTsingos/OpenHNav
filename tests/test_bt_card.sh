@@ -3,6 +3,8 @@
 OUT=$1; PSS=$2; LSDF=$3; SH=${SH:-/bin/ksh}
 T=$(mktemp -d /tmp/ohn.XXXX); pass=0; fail=0
 export LC_ALL=C
+printf '#!/bin/sh\nn=${1##*/}; echo ${n%%.png} >> %s/screens.log; sleep 5\n' $T > $T/ss; chmod +x $T/ss
+seq() { tr '\n' ' ' < $T/screens.log 2>/dev/null | sed 's/ $//'; }
 cp "$PSS" $T/pss.factory; PSS=$T/pss.factory; cp "$LSDF" $T/lsd.factory; LSDF=$T/lsd.factory
 ok() { if eval "$2"; then echo "  PASS $1"; pass=$((pass+1)); else echo "  FAIL $1"; fail=$((fail+1)); fi; }
 mkroot() {   # $1 = root
@@ -11,8 +13,8 @@ mkroot() {   # $1 = root
   chmod 755 $1/mnt/efs-system/lsd/lsd.sh; echo HNav_TEST > $1/dev/shmem/sw_trainname.txt
 }
 card() {     # $1 variant, $2 root
-  rm -rf $T/sd; cp -R $OUT/$1 $T/sd
-  OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
+  rm -rf $T/sd $T/screens.log; cp -R $OUT/$1 $T/sd
+  OPENHNAV_TEST_SS=$T/ss OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
 }
 R=$T/root; L=$R/mnt/efs-system/lsd/lsd.sh
 
@@ -29,6 +31,7 @@ ok "lsd.sh parses"          '/bin/ksh -n $L'
 ok "flag set"               '[ -f $R/HBpersistence/OpenHNav/bt_media_on ]'
 ok "orig lsd backup"        'cmp -s $LSDF $R/HBpersistence/OpenHNav/lsd.sh.orig'
 ok "snapshot on card"       'ls $T/sd/openhnav/backup/*/pss.cfg.live >/dev/null'
+ok "screens: running, done" '[ "$(seq)" = "install_running install_done" ]'
 cp $L $T/lsd.installed
 
 echo "2. run install again (idempotent)"; card OpenHNav-BT-install $R
@@ -64,6 +67,7 @@ echo "5. uninstall"; card OpenHNav-BT-uninstall $R
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
 ok "hook removed"           '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
 ok "flag removed"           '[ ! -f $R/HBpersistence/OpenHNav/bt_media_on ]'
+ok "screens: uninstall"     '[ "$(seq)" = "uninstall_running uninstall_done" ]'
 ok "no OpenHNav line"       '! grep -q OpenHNav $L'
 ok "lsd.sh = factory (bar final newline)" 'diff <(cat $LSDF; echo) $L >/dev/null || cmp -s $LSDF $L'
 ok "lsd.sh mode kept 755"   '[ "$(stat -f %Lp $L)" = 755 ]'
@@ -80,6 +84,7 @@ ok "FAILED reported"        'grep -q "RESULT: FAILED" $T/sd/openhnav/log.txt'
 ok "no hook"                '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
 ok "flag not set"           '[ ! -f $R/HBpersistence/OpenHNav/bt_media_on ]'
 ok "live copy saved"        'ls $T/sd/openhnav/backup/*/pss.cfg.live >/dev/null'
+ok "screens: running, failed" '[ "$(seq)" = "install_running failed" ]'
 
 echo "8. foreign startUsrPssBss.sh is never overwritten"; mkroot $R
 echo 'mine' > $R/HBpersistence/startUsrPssBss.sh; card OpenHNav-BT-install $R
@@ -88,6 +93,7 @@ ok "foreign hook kept"      '[ "$(cat $R/HBpersistence/startUsrPssBss.sh)" = min
 echo "9. not a 9308 unit -> nothing changed"; mkroot $R; rm $R/etc/pci-3g_9308.cfg; cp $L $T/l9
 card OpenHNav-BT-install $R
 ok "refused"                'grep -q "not an MMI 3G High 9308" $T/sd/openhnav/log.txt'
+ok "screen: failed only"    '[ "$(seq)" = "failed" ]'
 ok "lsd.sh untouched"       'cmp -s $L $T/l9 && [ ! -d $R/HBpersistence/OpenHNav ]'
 
 echo; echo "passed $pass, failed $fail"; rm -rf $T; [ $fail = 0 ]

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Build the OpenHNav Bluetooth-audio SD cards (install + uninstall).
 
-usage: build_bt_card.py FACTORY_PSS_CFG OUTDIR
+usage: build_bt_card.py FACTORY_PSS_CFG OUTDIR [SHOWSCREEN]
+
+SHOWSCREEN defaults to the MMI3G-Toolkit copy (core/bin/showScreen); it must
+match SHOWSCREEN_SHA256, the binary already run on the target car.
 
 FACTORY_PSS_CFG is sss/general/0/default/pss.cfg from the 8R0 906 961 DF
 package; it is checked by SHA-256 before anything is built.
@@ -15,7 +18,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
+DEFAULT_SS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "repos", "mmi3g-toolkit-upstream", "core", "bin", "showScreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "cards", "bt-audio")
 PSS_SHA256 = "1905fe90d01f80572b2e667f9d27ac1fde91f411f406a265cbdb2a5c014d24fa"
@@ -46,7 +51,13 @@ def check_lf(name, data):
         sys.exit(f"{name}: contains CR; the MMI ksh needs LF-only")
 
 
-def main(pss_path, out):
+def main(pss_path, out, ss_path=DEFAULT_SS):
+    ss = open(ss_path, "rb").read()
+    if hashlib.sha256(ss).hexdigest() != SHOWSCREEN_SHA256:
+        sys.exit("showScreen SHA-256 mismatch: not the binary already run on the car")
+    scr = os.path.join(out, ".screens")
+    subprocess.run(["python3", os.path.join(HERE, "make_screens.py"), scr], check=True, cwd="/tmp",
+                   stdout=subprocess.DEVNULL)
     pss = open(pss_path, "rb").read()
     if hashlib.sha256(pss).hexdigest() != PSS_SHA256:
         sys.exit("factory pss.cfg SHA-256 mismatch: wrong file")
@@ -84,17 +95,21 @@ def main(pss_path, out):
         open(os.path.join(root, "openhnav", "payload", "pss.cfg"), "wb").write(patched)
         open(os.path.join(root, "openhnav", "payload", "startUsrPssBss.sh"), "wb").write(hook)
         shutil.copy(os.path.join(SRC, "README.txt"), os.path.join(root, "README.txt"))
+        os.makedirs(os.path.join(root, "openhnav", "bin"))
+        open(os.path.join(root, "openhnav", "bin", "showScreen"), "wb").write(ss)
+        shutil.copytree(scr, os.path.join(root, "openhnav", "screens"))
         if variant.endswith("uninstall"):
             open(os.path.join(root, "UNINSTALL"), "wb").close()
         for p in ("copie_scr.sh", "openhnav/run.sh", "openhnav/payload/startUsrPssBss.sh"):
             os.chmod(os.path.join(root, p), 0o755)
         assert xcode(open(os.path.join(root, "copie_scr.sh"), "rb").read()) == launcher
         print(f"built {root}")
+    shutil.rmtree(scr)
     for k, v in vals.items():
         print(f"  {k.decode().strip('@')}: {v}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

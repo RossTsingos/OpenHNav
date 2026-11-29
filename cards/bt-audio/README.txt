@@ -7,7 +7,8 @@ INSTALL card (folder OpenHNav-BT-install)
      copie_scr.sh / toolkit files on the card.
   2. Ignition on, MMI fully booted (wait ~3 min), battery charger or engine
      running. Insert the card in SD slot 1; nothing in slot 2.
-  3. There is no on-screen message. Wait 2 minutes, then remove the card.
+  3. Status screens show progress: WORKING, then DONE or NOT COMPLETED.
+     Press any key to dismiss the final screen, then remove the card.
   4. On a computer, open openhnav/log.txt. The last block must say RESULT: OK.
   5. Restart the MMI: hold MENU + rotary knob + top-right soft key.
   6. On the phone: "Forget" the car, then pair again (the phone caches the
@@ -18,7 +19,8 @@ file named UNINSTALL). Same steps. Puts back the stock Bluetooth start and
 removes the one OpenHNav line from lsd.sh.
 
 If the MMI screen does not come back after the restart, insert the UNINSTALL
-card, wait 2 minutes, remove it and restart the MMI again.
+card, wait 2 minutes (the screen may not show anything), remove it and
+restart the MMI again.
 
 Keep the openhnav/ folder from every run: it holds the log and a backup
 snapshot (live pss.cfg, lsd.sh, process list) taken before any change.
