@@ -1,0 +1,13 @@
+startup_header: ABSENT (raw imagefs, not bootable)
+image_header at file offset 0 (0x0)
+  flags            0x00000004 (4)
+  image_size       0x00b07a24 (11565604)
+  hdr_dir_size     0x00002a10 (10768)
+  dir_offset       0x0000005c (92)
+  script_ino       0x00000003 (3)
+  chain_paddr      0x00000000 (0)
+  mountflags       0x00000000 (0)
+  boot_ino         (3758096386, 0, 0, 0)
+  mountpoint       '/'
+entries: 201 {'dir': 13, 'file': 163, 'symlink': 25}
+total file bytes: 11203395

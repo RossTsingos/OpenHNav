@@ -146,7 +146,45 @@ compiled in.
 | `/usr/bin/adb_prep.sh` | persistence staging |
 | `/j9/bin/*`, `/java/resources` | IBM J9 JVM — custom-app surface |
 
+## 4b. Verified extraction — `ifs-emg`
+
+Also a genuine QNX boot image, not encrypted, but **UCL/NRV2B-compressed**
+rather than LZO1X: `flags1 = 0x0d` = `VIRTUAL | COMPRESS_UCL`,
+`machine = 42`, `startup_size = 0xd108`, `stored_size = 4,666,284` (the file
+size), `imagefs_size = 0x00b07a24` (11,565,604).
+
+**177 NRV2B blocks → 11,565,604 bytes, byte-exact against `imagefs_size`**,
+with every block's input consumed exactly. **201 entries extracted: 163 files,
+13 directories, 25 symlinks** (11,203,395 bytes).
+Listing: `analysis/inventory/DF_ifs-emg_listing.txt`.
+
+This pins the OS version precisely, from `/proc/boot/.script`:
+**QNX Neutrino 6.3.2 (`RL_qnx_os_632_PSP3_08124A`), "MMI3G Audi EMERGENCY
+SETUP 9308 D1 09431A"**. Previously only "QNX 6.x" was established.
+
+Full analysis: [`docs/04-emergency-image-analysis.md`](04-emergency-image-analysis.md).
+In brief, it is Harman's engineering bring-up environment left in the shipping
+firmware — interactive shell, 115200-baud serial console that *is*
+`/dev/console`, ASIX USB-Ethernet + telnet as root with no password, `qconn`,
+and the flash-write tools.
+
+New hardware facts obtained from it: display GPU is NVIDIA **`0x10de:0x0187`**;
+the SH-4 has a working PCI bus (`pci-sh7785`, `/etc/pci-3g_9308.cfg`); serial
+is **SCIF1** via `devc-sersci -b115200 -c44000000/16` (implying a 44 MHz
+peripheral clock).
+
 ## 5. Comparative analysis across releases
+
+### `ifs-emg.ifs` — identical in all four
+
+```
+c1444994fc4078b924de5bdf3575236d75d27f7cc21c9df9a710e53758938272
+```
+
+12 copies across T, AS, CC and DF; a single hash. The upgrade chain never
+touches the emergency partition — consistent with `metainfo2.txt` giving
+`ifs-emg` version **30** against `ifs-root` version **1076**. One analysis
+therefore covers every release on hand.
 
 ### `pss.cfg` — identical in all four
 
@@ -200,7 +238,7 @@ These were **not** extracted. The reason is technical, not a guess.
 
 | Target | Format | Blocker |
 |---|---|---|
-| `ifs-emg.ifs` | QNX IFS, `flags1=0x0d` = `VIRTUAL`\|**`COMPRESS_UCL`** | UCL/NRV2B is a different algorithm from LZO1X; `tools/lzo1x.py` correctly refuses it. Needs an NRV2B decompressor (~60 lines) — see roadmap. |
+| ~~`ifs-emg.ifs`~~ | QNX IFS, `COMPRESS_UCL` | **CLOSED** — `tools/ucl_nrv2b.py` written; extracted byte-exact. See §4b and `docs/04`. |
 | `efs-system.efs` | magic `QSSL_F3S` at offset `0x2c` — QNX **F3S flash filesystem** | needs an F3S reader; no off-the-shelf parser available here |
 | `efs-extended`, `efs-persist` | — | no payload ships in this package |
 | `.rar` archives | RAR | no `unrar`/`unar`/`7z` on this machine. Not needed for DF (already extracted) but required to re-verify T/AS/CC from source rather than from the Trash copies. |
@@ -212,7 +250,8 @@ These were **not** extracted. The reason is technical, not a guess.
 | Tool | Purpose |
 |---|---|
 | `tools/qnx_ifs.py` | QNX6 IFS `startup_header` / `image_header` / dirent parser, lister and extractor |
-| `tools/lzo1x.py` | pure-Python LZO1X decompressor + QNX block-container walker |
+| `tools/lzo1x.py` | pure-Python LZO1X decompressor + QNX block-container walker (`ifs-root`) |
+| `tools/ucl_nrv2b.py` | pure-Python UCL/NRV2B decompressor, both bit-reader variants (`ifs-emg`) |
 | `tools/fwstrings.py` | ASCII + UTF-16LE string extraction and recursive regex symbol search |
 
 No firmware binary was executed on the host. All analysis was static.

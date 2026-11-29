@@ -28,6 +28,12 @@ requirements.
    this car; the MMI3G-Toolkit modules present locally (`gemmi`, `scripts/`)
    are the practical route. **Read every third-party script before running it
    as root** — project requirement, and these are community scripts.
+6. **`echo dummy > /HBpersistence/DeveloperMode`**, before anything else.
+   This does nothing in normal operation — the path is referenced by
+   `MMI3GEmergencyApp` and by no other file in the firmware — but without it a
+   fallback into the emergency image shuts the unit down on a countdown instead
+   of giving you a shell. See [`docs/04`](04-emergency-image-analysis.md) §4.
+   It is the cheapest insurance in the whole programme; take it first.
 
 ---
 

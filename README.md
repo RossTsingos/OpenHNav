@@ -58,6 +58,7 @@ Full evidence: [`docs/02-bluetooth-subsystem-analysis.md`](docs/02-bluetooth-sub
 | [`docs/01-firmware-inventory.md`](docs/01-firmware-inventory.md) | Archive hashes, release IDs, flash layout, verified IFS extraction, cross-release comparison, HNav vs HN+, **extraction gaps** |
 | [`docs/02-bluetooth-subsystem-analysis.md`](docs/02-bluetooth-subsystem-analysis.md) | The A2DP finding, stack location, radio hardware, HMI support, the override hook |
 | [`docs/03-architecture-and-capability-matrix.md`](docs/03-architecture-and-capability-matrix.md) | Platform architecture, Option A/B/C assessment, 17-capability feasibility matrix |
+| [`docs/04-emergency-image-analysis.md`](docs/04-emergency-image-analysis.md) | `ifs-emg` extracted: shell, serial console, telnet root, flash tools — and the `DeveloperMode` shutdown trap |
 | [`docs/05-poc-a2dp-plan.md`](docs/05-poc-a2dp-plan.md) | Executable A2DP proof-of-concept: exact edits, 9-rung verification ladder, failure interpretation, revert, risk register |
 | [`docs/06-recovery-strategy.md`](docs/06-recovery-strategy.md) | Emergency image, backup priorities, restore procedures, pre-flight checklist |
 | [`docs/07-toolchain-and-repos.md`](docs/07-toolchain-and-repos.md) | Host tooling state, MMI3G-Toolkit assessment, **what has not been reviewed**, phased toolchain |
@@ -69,15 +70,21 @@ All written for this project; pure Python 3, no third-party dependencies.
 | Tool | Purpose |
 |---|---|
 | [`tools/qnx_ifs.py`](tools/qnx_ifs.py) | QNX6 Image Filesystem parser — `startup_header`, `image_header`, dirents; `info` / `list` / `extract` |
-| [`tools/lzo1x.py`](tools/lzo1x.py) | Pure-Python LZO1X decompressor + QNX startup block-container walker |
+| [`tools/lzo1x.py`](tools/lzo1x.py) | Pure-Python LZO1X decompressor + QNX startup block-container walker (`ifs-root`) |
+| [`tools/ucl_nrv2b.py`](tools/ucl_nrv2b.py) | Pure-Python UCL/NRV2B decompressor, `_8` and `_le32` bit readers (`ifs-emg`) |
 | [`tools/fwstrings.py`](tools/fwstrings.py) | ASCII + UTF-16LE string extraction, recursive regex symbol search |
 
 ```sh
-# reproduce the ifs-root extraction
+# reproduce the ifs-root extraction (LZO1X)
 python3 tools/lzo1x.py  "<pkg>/MU9308/ifs-root/41/default/ifs-root.ifs" \
                         analysis/ifs/DF_ifs-root.imagefs 0xd108
 python3 tools/qnx_ifs.py extract analysis/ifs/DF_ifs-root.imagefs \
                         analysis/ifs/DF_ifs-root
+# reproduce the ifs-emg extraction (UCL/NRV2B)
+python3 tools/ucl_nrv2b.py "<pkg>/MU9308/ifs-emg/41/default/ifs-emg.ifs" \
+                        analysis/ifs/DF_ifs-emg.imagefs 0xd108 8
+python3 tools/qnx_ifs.py extract analysis/ifs/DF_ifs-emg.imagefs \
+                        analysis/ifs/DF_ifs-emg
 # hunt symbols
 python3 tools/fwstrings.py count "a2dp|avrcp" analysis/ifs/DF_ifs-root
 ```
@@ -92,12 +99,15 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
 - `ifs-root` extraction is real: 1,311 LZO1X blocks decompressing to
   **85,860,092 bytes, byte-exact against the header's `imagefs_size`**;
   387/387 directory entries parsed; 308 files written.
+- `ifs-emg` extraction is real: 177 UCL/NRV2B blocks → **11,565,604 bytes,
+  byte-exact against `imagefs_size`**, every block's input fully consumed;
+  201/201 entries parsed; 163 files written.
 - All binary-level claims are **string and symbol evidence only.** No
   disassembly was performed — Ghidra/radare2 are not installed. Nothing here
   is sourced from decompilation.
 - No firmware binary was executed on the host. All analysis was static.
-- `ifs-emg` (UCL-compressed) and `efs-system` (QNX F3S) were **not**
-  extracted. Reasons in `docs/01` §6.
+- `efs-system` (QNX F3S) is the one remaining extraction gap. Reason in
+  `docs/01` §6.
 - The GitHub repositories in the project brief were **not fetched or
   reviewed.** Only the local `MMI3G-Toolkit` copy was examined.
 
@@ -112,9 +122,10 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
       only a partial `.part` exists
 
 ### Phase 1 — close the analysis gaps
-- [ ] `tools/ucl_nrv2b.py`; extract and inventory `ifs-emg` — **gates recovery
-      confidence, therefore gates all on-car work**
-- [ ] F3S reader for `efs-system.efs`
+- [x] `tools/ucl_nrv2b.py`; extract and inventory `ifs-emg` — **done**, see
+      [`docs/04`](docs/04-emergency-image-analysis.md). Recovery is far stronger
+      than assumed: shell, serial console, telnet root, flash tools.
+- [ ] F3S reader for `efs-system.efs` — the last extraction gap
 - [ ] Review `Speedeerq/Audi-MMI-3G-Coding-Adaptation-Datasets` for a
       Bluetooth-audio coding bit (PoC rung 8)
 - [ ] Review the remaining repositories from the brief
@@ -122,7 +133,16 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
       `A2DP_GcfInit`, replacing the two open hypotheses in `docs/02`
 
 ### Phase 2 — recovery, proven *(before touching the car)*
+- [ ] **`echo dummy > /HBpersistence/DeveloperMode`** — the single highest
+      value/lowest risk action available. Without it the emergency system shuts
+      the unit down on a countdown; the path is referenced by the emergency app
+      and **nothing else in the firmware**, so it is inert in normal use.
+      Do this *before* the A2DP PoC. See [`docs/04`](docs/04-emergency-image-analysis.md) §4.
+- [ ] Buy an **ASIX**-chipset USB-Ethernet adapter — the only network driver in
+      `ifs-emg`; also capability #8 and the Option-C link
 - [ ] Acquire a bench HNav unit
+- [ ] Locate the **SCIF1** serial header (115200 8N1, RTS/CTS) — `/dev/console`
+      is `/dev/ser1`, so this is the recovery console
 - [ ] Prepare and test a stock DF update medium
 - [ ] Deliberately break `ifs-root` on the bench unit and exercise `ifs-emg`
 - [ ] Back up `/HBpersistence`, `/mnt/sss/general/`; dump factory long-coding

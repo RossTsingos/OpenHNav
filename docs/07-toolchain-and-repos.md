@@ -38,9 +38,19 @@ heavyweight RE tooling before exhausting the config surface.
 
 | Tool | Purpose | State |
 |---|---|---|
-| `tools/qnx_ifs.py` | QNX6 IFS parser/lister/extractor | working; `ifs-root` extracted, 387/387 entries |
+| `tools/qnx_ifs.py` | QNX6 IFS parser/lister/extractor | working; `ifs-root` 387/387 and `ifs-emg` 201/201 entries |
 | `tools/lzo1x.py` | pure-Python LZO1X + QNX block container | working; byte-exact against `imagefs_size` |
+| `tools/ucl_nrv2b.py` | pure-Python UCL/NRV2B (`_8` and `_le32` bit readers) | working; `ifs-emg` byte-exact, all 177 blocks fully consumed |
 | `tools/fwstrings.py` | ASCII/UTF-16LE strings + recursive regex search | working |
+
+Lesson recorded from writing `ucl_nrv2b.py`: the first version was reconstructed
+from memory of the UCL algorithm and silently conflated NRV2B with NRV2D/2E.
+It decoded 23 correct bytes and then desynchronised — *plausible* output
+followed by failure, which is precisely the failure mode that puts wrong
+findings into documents. It was fixed against the actual UCL reference sources
+(`n2b_d.c`, `getbit.h`). **Fetch the reference, don't reconstruct the
+algorithm**, and build in a structural check: here, the block container's
+176 × 65536 + 31,268 = `imagefs_size` identity made correctness unambiguous.
 
 ### Install priority
 
@@ -64,11 +74,19 @@ heavyweight RE tooling before exhausting the config surface.
 
 ### Tool to write next
 
-`tools/ucl_nrv2b.py` — UCL/NRV2B decompressor. Blocks the `ifs-emg` emergency
-image (`flags1=0x0d`), which blocks full confidence in the recovery chain.
-~60 lines; reuses `lzo1x.decompress_blocks` for the container. **This is the
-highest-priority remaining tool**, because recovery confidence gates on-car
-work.
+An **F3S reader** for `efs-system.efs` (magic `QSSL_F3S`), now the only
+remaining extraction gap. Lower stakes than `ucl_nrv2b.py` was: `efs-system`
+holds application data and resources rather than the recovery path, and the
+A2DP route does not depend on it.
+
+### Hardware to acquire (new, from `docs/04`)
+
+- **A USB-Ethernet adapter with an ASIX chipset** — `0x0b95:0x7720` (AX88772),
+  `0x0b95:0x1720` (AX88172), `0x0846:0x1040` or `0x2001:0x3c05`. `devn-asix.so`
+  is the **only** network driver in the emergency image, and `/etc/umass-enum.cfg`
+  auto-configures these four IDs as `en5`. One adapter serves three purposes:
+  emergency network recovery, capability #8, and the Option-C link.
+- **A 3.3 V USB-serial adapter** for SCIF1, 115200 8N1 with RTS/CTS.
 
 ## 3. MMI3G-Toolkit (local copy) — assessment
 

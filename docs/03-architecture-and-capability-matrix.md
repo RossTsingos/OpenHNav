@@ -5,11 +5,12 @@
 | Layer | Finding | Status |
 |---|---|---|
 | CPU | **Renesas SH-4, 32-bit little-endian.** ELF `e_machine` = 42 (`EM_SH`) on every binary; QNX `startup_header.machine` = 42 | VERIFIED |
-| OS | **QNX Neutrino 6.x.** Kernel `proc/boot/procnto-instr` (*instrumented* variant — tracing compiled in), `ldqnx.so.2` interpreter, `/dev` resource-manager model | VERIFIED |
+| OS | **QNX Neutrino 6.3.2** (`RL_qnx_os_632_PSP3_08124A`, from the `ifs-emg` boot banner). Kernel `proc/boot/procnto-instr` (*instrumented* variant — tracing compiled in), `ldqnx.so.2` interpreter, `/dev` resource-manager model | VERIFIED |
 | Memory map | image loaded at `0x08010000`, `paddr_bias 0x80000000`, `ram_size 0x051ef004` (~85 MB) | VERIFIED |
 | Boot chain | `ipl` → `fpga` → `ifs-root` (LZO) → `/etc/mmi3g-srv-starter.cfg` (93 processes, 106 interfaces, 27 packages) | VERIFIED |
 | FPGA | Xilinx (`vid=0x10ee`), device id `0x9308`. Hosts the **audio DMA fabric**: channels `ent3`, `navi`, `SDS`, `BT-Tr`, `NAD`, `tones1`, `MicINRefBTNad` | VERIFIED |
-| Graphics | NVIDIA (`devg-nv.so`, `devg-NVMiniRM`, `io-media-nvidia`, `layermanager_nvidia.cfg`), OpenGL ES 1.x (`libGLES_CM.so.6`) | VERIFIED |
+| Graphics | NVIDIA **`0x10de:0x0187`** (`io-display -dvid=0x10de,did=0x187` in the `ifs-emg` boot script), drivers `devg-nv.so`, `devg-NVMiniRM`, `devg-NVTIRM`, `io-media-nvidia`, `layermanager_nvidia.cfg`; OpenGL ES 1.x (`libGLES_CM.so.6`) | VERIFIED |
+| Debug / console | **SCIF1 serial console at 115200 8N1 RTS/CTS** (`devc-sersci -b115200 -c44000000/16 scif1` → `/dev/ser1`, and `/dev/console` → `/dev/ser1`). PCI bus via `pci-sh7785` + `/etc/pci-3g_9308.cfg`. `qconn` (Momentics target agent) ships in `ifs-emg` | VERIFIED |
 | Vehicle bus | MOST (`MuINIC`, `*_MOST` service components, FBlock IDs e.g. `0x2F` A2DP / `0x2C` AVRCP), CAN via gateway | VERIFIED |
 | Application layer | **IBM J9 JVM** (`/j9/bin/libj9vm23.so`, `libj9jit23.so`, `libj9gc23.so`) running `/lsd/lsd.jxe` (14.3 MB JXE) | VERIFIED |
 | Network | full TCP/IP (`npm-tcpip-v4.so`), `inetd`, FTP, **ASIX USB-Ethernet driver** (`devn-asix.so`) | VERIFIED |
@@ -110,7 +111,7 @@ already contains from what must be added.
 | 5 | **Android Auto** | C only | Medium | Same shape as CarPlay, no MFi gate. AAOS/OpenAuto on the SBC. |
 | 6 | AirPlay audio | C | **High** | `shairport-sync` on the SBC → AMI/aux. Audio-only, so no video problem. Good early Option-C win. |
 | 7 | Wi-Fi connectivity | A(partial) + C | Medium (A) / High (C) | Engineering menu reports `no WLAN`. No Wi-Fi driver in `ifs-root`. MMI3G-Toolkit ships a `wifi-sta` module — **unverified against this firmware**. Via C: native. |
-| 8 | **USB networking** | A | **High** | `devn-asix.so` + `npm-tcpip-v4.so` + `start_network.sh` all present. Needs an ASIX-based adapter and an `io-net`/`io-pkt` mount. Prerequisite for C. |
+| 8 | **USB networking** | A | **Very high** | `devn-asix.so` + `npm-tcpip-v4.so` + `start_network.sh`. Upgraded from *High*: `ifs-emg`'s `/etc/umass-enum.cfg` shows `vdev-medialaunch` **auto-mounts** `devn-asix.so` as `en5` on enumeration for four specific VID:PIDs (`0b95:1720`, `0b95:7720`, `0846:1040`, `2001:3c05`) with a static 172.16.250.248/16 — so this is a factory-supported path, not an improvisation. Prerequisite for C. |
 | 9 | Internet radio | C | High | Needs IP + modern TLS; QNX side has no usable TLS stack. Do it on the SBC. |
 | 10 | Modern navigation services | A(partial) + C | Low (A) / High (C) | Nav DB is `8R0060884D_AN 5.1.3`, proprietary format. Live services/traffic belong on the SBC. **Open issue: nav DB version shows blank since K0206 — diagnose before any further firmware work.** |
 | 11 | **Custom native MMI applications** | A | Medium–High | **IBM J9 JVM + `lsd.jxe`** is the realistic surface; `.esd` engineering-screen definitions are a second. Native SH-4 needs a QNX 6 SH-4 toolchain. |
