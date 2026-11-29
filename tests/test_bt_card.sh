@@ -3,6 +3,12 @@
 OUT=$1; PSS=$2; LSDF=$3; SH=${SH:-/bin/ksh}
 T=$(mktemp -d /tmp/ohn.XXXX); pass=0; fail=0
 export LC_ALL=C
+# QNX-strict tools, as seen on the car 2026-11-30: grep rejects an empty
+# pattern; mkdir -p failed on the SD card.
+mkdir $T/qnx
+printf '#!/bin/sh\nfor a in "$@"; do [ -z "$a" ] && { echo "grep: must specify a pattern" >&2; exit 2; }; done\nexec /usr/bin/grep "$@"\n' > $T/qnx/grep
+printf '#!/bin/sh\nfor a in "$@"; do [ "$a" = -p ] && { echo "mkdir: -p not used on the car" >&2; exit 1; }; done\nexec /bin/mkdir "$@"\n' > $T/qnx/mkdir
+chmod +x $T/qnx/grep $T/qnx/mkdir
 printf '#!/bin/sh\nn=${1##*/}; echo ${n%%.png} >> %s/screens.log; sleep 5\n' $T > $T/ss; chmod +x $T/ss
 seq() { tr '\n' ' ' < $T/screens.log 2>/dev/null | sed 's/ $//'; }
 cp "$PSS" $T/pss.factory; PSS=$T/pss.factory; cp "$LSDF" $T/lsd.factory; LSDF=$T/lsd.factory
@@ -14,7 +20,7 @@ mkroot() {   # $1 = root
 }
 card() {     # $1 variant, $2 root
   rm -rf $T/sd $T/screens.log; cp -R $OUT/$1 $T/sd
-  OPENHNAV_TEST_SS=$T/ss OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
+  PATH=$T/qnx:$PATH OPENHNAV_TEST_SS=$T/ss OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
 }
 R=$T/root; L=$R/mnt/efs-system/lsd/lsd.sh
 
@@ -30,7 +36,8 @@ ok "lsd.sh mode kept 755"   '[ "$(stat -f %Lp $L)" = 755 ]'
 ok "lsd.sh parses"          '/bin/ksh -n $L'
 ok "flag set"               '[ -f $R/HBpersistence/OpenHNav/bt_media_on ]'
 ok "orig lsd backup"        'cmp -s $LSDF $R/HBpersistence/OpenHNav/lsd.sh.orig'
-ok "snapshot on card"       'ls $T/sd/openhnav/backup/*/pss.cfg.live >/dev/null'
+ok "snapshot on card"       'ls $T/sd/openhnav/backup/*/pss.cfg.live $T/sd/openhnav/backup/*/df.txt >/dev/null'
+ok "line counts logged"     'grep -q "lines=88 ours=0" $T/sd/openhnav/log.txt'
 ok "screens: running, done" '[ "$(seq)" = "install_running install_done" ]'
 cp $L $T/lsd.installed
 
@@ -95,5 +102,14 @@ card OpenHNav-BT-install $R
 ok "refused"                'grep -q "not an MMI 3G High 9308" $T/sd/openhnav/log.txt'
 ok "screen: failed only"    '[ "$(seq)" = "failed" ]'
 ok "lsd.sh untouched"       'cmp -s $L $T/l9 && [ ! -d $R/HBpersistence/OpenHNav ]'
+
+echo "10. car state 2026-11-30: gate 1 already in, gate 2 not"; mkroot $R
+mkdir $R/HBpersistence/OpenHNav
+cp $OUT/OpenHNav-BT-install/openhnav/payload/pss.cfg $R/HBpersistence/OpenHNav/pss.cfg
+cp $OUT/OpenHNav-BT-install/openhnav/payload/startUsrPssBss.sh $R/HBpersistence/startUsrPssBss.sh
+card OpenHNav-BT-install $R
+ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
+ok "gate 2 now applied"     '[ "$(grep -c OpenHNav-BT $L)" = 1 ] && [ -f $R/HBpersistence/OpenHNav/bt_media_on ]'
+ok "no stderr noise"        '! grep -q -e "must specify" -e "No such file" -e "not used on the car" $T/out.txt'
 
 echo; echo "passed $pass, failed $fail"; rm -rf $T; [ $fail = 0 ]

@@ -46,7 +46,9 @@ ERR=0
 log()  { echo "$*" >> "$LOG"; echo "$*"; }
 bad()  { log "   ERROR: $*"; ERR=$((ERR + 1)); }
 sum()  { cksum "$1" 2>/dev/null | { read -r a b c && echo "$a $b"; }; }
-nlines() { grep -c '' "$1" 2>/dev/null; }
+# QNX grep rejects an empty pattern, so count every line as "lines without
+# a string that never occurs" (car run 2026-11-30: grep -c '' printed nothing)
+nlines() { grep -c -v 'x9q#OpenHNav#none' "$1" 2>/dev/null; }
 nmark()  { grep -c "$MARK" "$1" 2>/dev/null; }
 
 # put SRC DST MODE EXPECTED-SUM: copy beside DST, verify, rename into place.
@@ -90,7 +92,10 @@ finish() {
     exit $ERR
 }
 
-mkdir -p "$BK" 2>/dev/null
+# mkdir -p failed on the car's SD card (2026-11-30): create one level at a time
+[ -d "$CARD/backup" ] || mkdir "$CARD/backup" 2>>"$LOG"
+[ -d "$BK" ] || mkdir "$BK" 2>>"$LOG"
+[ -d "$BK" ] || BK=$CARD
 log "======================================================================"
 log " OpenHNav Bluetooth audio card $VERSION   $(date)"
 log "======================================================================"
@@ -124,7 +129,7 @@ mount -uw $R/mnt/efs-persist 2>/dev/null
 # =============================================================================
 if [ "$MODE" = "install" ]; then
 # =============================================================================
-    mkdir -p $MYDIR || { bad "cannot create $MYDIR"; finish; }
+    [ -d $MYDIR ] || mkdir $MYDIR 2>>"$LOG" || { bad "cannot create $MYDIR"; finish; }
 
     # --- Gate 1: Bluetooth profiles (pss.cfg via the factory hook) --------
     log ""; log ">> gate 1: A2DP_SINK + AVRCP_CONTROLLER (startUsrPssBss.sh hook)"

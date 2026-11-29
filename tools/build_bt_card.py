@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
 DEFAULT_SS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "repos", "mmi3g-toolkit-upstream", "core", "bin", "showScreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
