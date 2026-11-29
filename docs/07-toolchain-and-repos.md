@@ -2,17 +2,64 @@
 
 ## 1. Scope statement — read this first
 
-**The GitHub repositories listed in the project brief have NOT been fetched or
-reviewed.** This session was spent on the firmware archives, per the brief's
-closing instruction ("Begin by inspecting the supplied firmware archives").
-No claim is made here about the availability, functionality or firmware
-compatibility of any remote repository.
+`dspl1236/MMI3G-Toolkit` **has** now been fetched and reviewed, in two forms:
+the local copy `~/Downloads/MMI3G-Toolkit-2026-11-29/` (11.8 MB, built
+2026-11-29 04:57 UTC, "manifest 2026-11-28, main") and the upstream repository,
+cloned to `analysis/repos/mmi3g-toolkit-upstream/`. §4a below records what it
+contains and what it was worth.
 
-What **was** reviewed is the one copy already on this machine:
-`~/Downloads/MMI3G-Toolkit-2026-11-29/` (11.8 MB, built 2026-11-29 04:57 UTC,
-"manifest 2026-11-28, main"). Findings on it below are from the local files.
+The remaining repositories in the brief — `50bvd/mmi3g-green-menu-activator`,
+`dspl1236/PCM-Forge`, `Speedeerq/Audi-MMI-3G-Coding-Adaptation-Datasets`,
+`Mr-MIBonk/M.I.B._More-Incredible-Bash`, `f-io/LIVI`, `bluez/bluez`,
+`mikebrady/shairport-sync` — **have not yet been assessed**, and the "DrGER2"
+reference in the brief remains unresolved (no repository of that name was
+located). No claim is made about their availability, functionality or
+compatibility with this firmware.
 
-Repository review is the first outstanding task in the roadmap.
+Two caveats carry over from the brief's own warning that *"previous research has
+not established that all referenced modules support this exact HNav firmware"*:
+
+- Everything in the upstream `research/` tree that concerns engineering screens
+  and persistence addresses was derived from **HN+ K0942**, not HNav K0257_5.
+  It is comparative material. Where this project has checked an HN+ claim
+  against our own firmware, the two have already diverged once — see
+  [`docs/08`](08-efs-system-analysis.md) §2.
+- `run.sh` (20.8 KB) and the `gemmi_*` binaries in the local toolkit are **still
+  unreviewed**. The project rule is to read third-party code before granting it
+  root on the MMI; that rule has not yet been satisfied for these.
+
+### 1a. What the toolkit was actually worth
+
+The single most valuable external asset found so far is
+`research/F3S_FORMAT.md` (352 lines). It documents the QNX F3S structures
+(`unit_info_s`, `unit_logi_s`, `boot_info_s`, variable dirents, `stat_s`), the
+`iwlyfmbp` QNX-deflate container, the `inflator` resource manager, the
+`/tmp/disableReclaim` write interlock, and it explicitly covers the
+**MU9308 / variant 41, 20 MB, uncompressed** case — ours.
+
+Its structures were verified byte-for-byte against our own image header before
+being trusted, and they held. `tools/f3s.py` is an independent implementation
+built on that reference, credited in its docstring and in
+[`docs/08`](08-efs-system-analysis.md) §7. Closing the last extraction gap
+is directly attributable to this document.
+
+Upstream's two F3S tools were read in full (read-only; no firmware code
+executed) before being used as a guide:
+
+| Upstream tool | Verdict on our image |
+|---|---|
+| `tools/walk_f3s_efs.py` | **Does not work here** — recovers only 3 dirents (`/mnt/efs-system`, `bin`, `mmecli`), because it walks the dirent chain assuming contiguity and ours is not contiguous. |
+| `tools/extract_f3s_efs.py` | **Correct strategy** — scan for every `stat_s`, walk back to the dirent header. Also handles `iwlyfmbp`-wrapped content and false positives inside large compressed blobs, which our uncompressed image does not need. |
+
+The other high-value items are `research/PER3_ADDRESS_MAP.md` (247 lines) and
+`research/GEM_COMPLETE_MAP.md` (1624 lines, 183 screens) — both from HN+, so
+useful as a map of *what to look for* rather than as a description of our unit —
+plus `research/firmware-extracted/` (HN+ `lsd.sh` and 184 `.esd` screens, which
+made the comparison in `docs/08` §2–3 possible) and `research/live-system-dump/`
+(a running HN+ unit: mount table, `df`, the live `PSSBSSProcess` command line,
+`/fs/avrcp0 type iofsmediabt`).
+
+MIT licensed. Attribution is given wherever its material is used.
 
 ## 2. Host tooling — current state
 

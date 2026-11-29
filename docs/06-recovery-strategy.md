@@ -99,13 +99,54 @@ ones Harman considers critical:
 /HBpersistence/addressbook.db
 ```
 
+Add one more that the factory script does **not** list, found in
+`libpal_bt.so` ([`docs/09`](09-bluetooth-hardware-path.md) §2):
+
+```
+/HBpersistence/bdaddr.txt        # the head unit's own Bluetooth MAC
+```
+
+The Bluetooth controller is local to the head unit and its BD_ADDR is held here,
+in writable persistence rather than in a chip ROM. If `/HBpersistence` is wiped,
+or restored from a *different* unit, the car's Bluetooth address changes and
+**every existing pairing breaks** — including pairings on phones you do not
+control. Back it up separately and never cross-restore it between units.
+
 Take a full recursive copy of `/HBpersistence` to USB, plus:
 
-- `/mnt/sss/general/` (the whole directory, not just `pss.cfg`)
+- `/mnt/sss/general/` (the whole directory, not just `pss.cfg`) — note this is
+  a pass-through mount of `/mnt/efs-extended/sss/general`, and **no
+  `efs-extended.efs` ships in the DF package**, so a re-flash will *not* restore
+  it. This backup is the only copy. See `docs/09` §5.
 - `/etc/version/`, `/etc/imageInfo/` — records the exact installed versions
 - green-menu coding dump (MMI3G-Toolkit `coding_dump.sh`) — **capture the
   factory long-coding before touching anything**
 - `pidin` process list and `/etc/mmi3g-srv-starter.cfg` as-running
+
+### 3.2a Standing rule — suppress flash reclaim during writes
+
+`/HBpersistence` is managed by `mmi3g-flashctl`, started from
+`/etc/mmi3g-srv-starter.cfg:1137` with arguments confirmed in our own config:
+
+```
+-f /HBpersistence -r 4096 -t 2048 -p 100 -c 16 -s 300
+```
+
+It runs background **reclaim** (flash garbage collection). A reclaim interleaving
+with a multi-file write is the documented route to corrupting persistence. Wrap
+every write — including taking backups, creating `DeveloperMode`, and reverting:
+
+```sh
+touch /tmp/disableReclaim
+trap 'rm -f /tmp/disableReclaim' EXIT INT TERM
+# ... writes ...
+sync
+rm -f /tmp/disableReclaim
+```
+
+The `trap` is not optional. A sentinel left in place suppresses reclaim
+indefinitely and will exhaust the partition — the HN+ live dump shows
+`/mnt/efs-system` at 96% full with 1817 KB free, so the margins are thin.
 
 ### 3.3 Ideal, not yet available
 
@@ -118,8 +159,8 @@ header has been located or verified** — that is bench work, not firmware work.
 
 | Scenario | Restore | Confidence |
 |---|---|---|
-| A2DP config change misbehaves | `rm /HBpersistence/startUsrPssBss.sh`, reboot | **High** — stock script falls through to the factory config |
-| `/mnt/sss/pss.cfg` edited in place and wrong | remount rw, restore from backup | High, if backup exists |
+| A2DP config change misbehaves | `rm /HBpersistence/startUsrPssBss.sh`, reboot | **High** — the override path ships empty (confirmed from `efs_symlinks.cfg`), so stock falls through to the factory config |
+| `pss.cfg` edited in place and wrong | remount `efs-extended` rw, restore from backup | **Medium — downgraded.** Only as good as your backup: a DF re-flash does *not* restore `pss.cfg`, because the `sss` tree ships as plain files and no `efs-extended.efs` exists in the package (`docs/09` §5) |
 | Persistence corrupted | restore `/HBpersistence` from USB | Medium — some files may be regenerated/keyed |
 | `ifs-root` bad | re-flash official DF package from SD/USB | Medium — depends on the updater still starting |
 | `ifs-root` bad **and** updater won't start | `ifs-emg` emergency path: serial console or ASIX USB-Ethernet + telnet, then re-flash | **High, pending one bench test** — contents verified (`docs/04`); what remains is locating the SCIF1 header |

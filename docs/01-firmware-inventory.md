@@ -47,6 +47,47 @@ subdirectories `1/`, `2/`, `3/`, each with its own `metainfo2.txt` covering
 different component sets. `3/metainfo2.txt` is the large one (92,291 bytes) and
 carries the peripheral components.
 
+### 2.1 What the peripheral trees actually contain
+
+The four trees are **not** duplicates of each other. Top-level deliverables:
+
+| Tree | Deliverables |
+|---|---|
+| root | `metainfo2.txt`, `MU9307`, `MU9308` (main unit only) |
+| `1/` | `ARU9331/9332/9333/9438/9469`, `DVD`, `MU9307/9308`, `MUConsistency`, `MuIOC`, `MuTnrRef` |
+| `2/` | as `1/` plus `ARU9440`, `IT` |
+| `3/` | **34 entries** — the full set (below) |
+
+Tree `3/` is the one of interest:
+
+```
+AMP_LC_P  AMPLCPKO                      amplifier (ST10 + DSP firmware)
+BO_D3  BO_Q7  BoseG3_Q7                 Bang & Olufsen / Bose amplifier variants
+DSP_716_G3  DSP_D3_G3  DSP_G3_C6        audio DSP firmware
+BTHS                                    Bluetooth Handset ECU  -> docs/09 §1
+sss                                     pss.cfg / pss_hci.cfg  -> docs/09 §4,§5
+ARU9331…9469                            radio tuner variants
+DU9356  DU9357  DU9466  DUA130          optical drive units
+MuGPS  MuINIC  MuIOC  MuTnrRef          main-unit GPS, MOST INIC, IOC, tuner ref
+IDC_3G  IDC_APN  IDC_UDF                (unidentified)
+DVD  IT  MapStyles  TVhybrid  MUConsistency  MU9307  MU9308
+```
+
+Three of these matter to this project:
+
+- **`BTHS`** — a separate Bluetooth ECU. Analysed in
+  [`docs/09`](09-bluetooth-hardware-path.md) §1; it has **no** A2DP capability,
+  and is not the path to Bluetooth audio.
+- **`sss`** — ships `pss.cfg` and `pss_hci.cfg` as plain files, not inside an
+  `.efs`. See `docs/09` §4–5.
+- **`AMP_LC_P` / `AMPLCPKO` / `BO_*` / `BoseG3_Q7` / `DSP_*`** — amplifier and
+  DSP firmware. The project requirement is to **avoid modifying amplifier
+  firmware unnecessarily**; these directory names are also a lead on the open
+  question of which amplifier variant this car has, since the updater selects by
+  variant. Not yet analysed.
+
+`efs-persist.efs` ships in trees `1/`, `2/` and `3/` but not the root tree.
+
 ## 3. Main-unit flash layout (`MU9307` / `MU9308`)
 
 `MU9307` is a pure link farm onto `MU9308` — both variants flash identical
@@ -234,13 +275,15 @@ vehicle**, consistent with the project constraint.
 
 ## 6. Extraction gaps — honest statement
 
-These were **not** extracted. The reason is technical, not a guess.
+**No firmware image on this platform remains unextracted.** All five are parsed
+by project-local tooling. What remains are analysis gaps, not extraction gaps.
 
-| Target | Format | Blocker |
+| Target | Format | Status |
 |---|---|---|
 | ~~`ifs-emg.ifs`~~ | QNX IFS, `COMPRESS_UCL` | **CLOSED** — `tools/ucl_nrv2b.py` written; extracted byte-exact. See §4b and `docs/04`. |
-| `efs-system.efs` | magic `QSSL_F3S` at offset `0x2c` — QNX **F3S flash filesystem** | needs an F3S reader; no off-the-shelf parser available here |
-| `efs-extended`, `efs-persist` | — | no payload ships in this package |
+| ~~`efs-system.efs`~~ | QNX **F3S** flash filesystem (`QSSL_F3S` at `0x2c`) | **CLOSED** — `tools/f3s.py` written; 1803 entries (37 dirs, 1766 files) extracted. See [`docs/08`](08-efs-system-analysis.md). Two caveats apply to its output: paths are **not** recoverable and sizes are **upper bounds** — `docs/08` §1. |
+| ~~`efs-extended`~~ | — | **Not an image.** The `sss` tree (incl. `pss.cfg`, `pss_hci.cfg`) ships as a plain directory deliverable at `3/sss/general/0/default/`, which the updater writes into the `efs-extended` partition. No `efs-extended.efs` exists in this package. See [`docs/09`](09-bluetooth-hardware-path.md) §5. |
+| `efs-persist.efs` | QNX F3S | ships in update trees `1/`, `2/`, `3/` (not the root tree). Readable with `tools/f3s.py`; **not yet inventoried**. |
 | `.rar` archives | RAR | no `unrar`/`unar`/`7z` on this machine. Not needed for DF (already extracted) but required to re-verify T/AS/CC from source rather than from the Trash copies. |
 | `SystemFPGA.hbbin` | Harman FPGA bitstream container | not analysed |
 | `MMI3GApplication`, `PSSBSSProcess` | SH-4 ELF | **strings-level analysis only.** No disassembly performed — Ghidra/radare2 are not installed. All binary claims in these documents are string/symbol evidence, never decompilation. |
@@ -252,6 +295,27 @@ These were **not** extracted. The reason is technical, not a guess.
 | `tools/qnx_ifs.py` | QNX6 IFS `startup_header` / `image_header` / dirent parser, lister and extractor |
 | `tools/lzo1x.py` | pure-Python LZO1X decompressor + QNX block-container walker (`ifs-root`) |
 | `tools/ucl_nrv2b.py` | pure-Python UCL/NRV2B decompressor, both bit-reader variants (`ifs-emg`) |
+| `tools/f3s.py` | QNX F3S flash-filesystem reader for the uncompressed (`align_pow2=2`) variant — `efs-system`, `efs-persist`. **Flat output; sizes are upper bounds.** See [`docs/08`](08-efs-system-analysis.md) §1 |
 | `tools/fwstrings.py` | ASCII + UTF-16LE string extraction and recursive regex symbol search |
 
 No firmware binary was executed on the host. All analysis was static.
+
+## 8. Authoritative image versions
+
+`efs-system:/etc/version/MainUnit-version.txt`, extracted from our own image,
+is the authoritative source and supersedes any figure quoted elsewhere:
+
+```
+# MainUnit
+version = 0187
+[expected_versions]
+ipl-version = 1451            fpga-version = 2020
+fpga-emg-version = 1642       ifs-emg-version = 30
+ifs-root-version = 1076       efs-extended-version = 117
+efs-system-version = 1076     efs-persist-version = 325
+```
+
+`fpga-version = 2020` matters beyond bookkeeping: it places this unit in the
+newest FPGA register-map block, which is one of the nine (of fourteen) blocks
+carrying the Bluetooth sample-rate converter `BtAsrcSel`. See
+[`docs/09`](09-bluetooth-hardware-path.md) §3.1.

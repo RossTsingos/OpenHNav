@@ -3,3 +3,8 @@ analysis/ifs/*.imagefs
 *.pyc
 __pycache__/
 .DS_Store
+
+# Extracted firmware contents and cloned third-party repos — large, and not ours
+# to redistribute. Regenerate with tools/f3s.py and tools/qnx_ifs.py.
+analysis/efs/*/
+analysis/repos/

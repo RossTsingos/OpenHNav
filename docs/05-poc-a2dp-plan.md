@@ -44,11 +44,34 @@ Three routes exist. They are not equivalent.
 | Route | Mechanism | Reversibility | Verdict |
 |---|---|---|---|
 | **A** | `/HBpersistence/startUsrPssBss.sh` override hook + private `pss.cfg` copy | `rm` one file, reboot | **Chosen** |
-| B | Remount `/mnt/sss` rw, edit factory `pss.cfg` in place | restore from backup; survives reboot but not a re-flash | fallback only |
+| B | Remount `sss` rw, edit factory `pss.cfg` in place | restore from backup; **survives a DF re-flash** — see below | fallback only |
 | C | Patch `ifs-root.ifs`, recompute 71 CRC32 fields, re-flash | full re-flash to undo | **rejected** |
 
+Two corrections to the earlier reasoning, both from
+[`docs/09`](09-bluetooth-hardware-path.md) §5:
+
+- Route B targets the **`efs-extended`** partition, not `efs-system`.
+  `/mnt/sss/general` is a pass-through mount of `/mnt/efs-extended/sss/general`
+  (`mmi3g-srv-starter.cfg:799`), and `/HBpersistence/sss` is the same directory
+  again.
+- Route B is **less reversible than it looks.** No `efs-extended.efs` ships in
+  the DF package — the `sss` tree arrives as plain files — so re-flashing this
+  same firmware would **not** restore a modified `pss.cfg`. "Reinstall the
+  firmware" is not a recovery path for Route B. This strengthens the case for
+  Route A considerably.
+
 Route A is the mechanism **Harman shipped for this purpose**. `PSSBSSProcess.sh`
-tests for the override file and defers to it. Using it:
+tests for the override file and defers to it.
+
+It is also confirmed **unoccupied**: `efs_symlinks.cfg` maps
+`/mnt/efs-persist,/,/HBpersistence`, and the only file-level `efs-system` →
+`/HBpersistence` mapping in the whole table is `CVALUE000203b3.CVA`. So nothing
+ships at `/HBpersistence/startUsrPssBss.sh`, production takes the `else` branch,
+and creating that file cannot collide with a factory one. (A copy of
+`startUsrPssBss.sh` *does* exist inside `efs-system`, but it is inert — see
+[`docs/08`](08-efs-system-analysis.md) §5.)
+
+Using Route A:
 
 - modifies no firmware image and no factory file
 - bypasses no compatibility or integrity check (project requirement)
@@ -61,7 +84,83 @@ integrity records, which the project forbids.
 
 ---
 
+## 1a. Rung 0 — prove the hook and the instruments before changing behaviour
+
+**Do this first.** It was added after finding that Harman ships a ready-made
+observability config in our own firmware ([`docs/09`](09-bluetooth-hardware-path.md)
+§4), which makes a zero-risk dry run possible.
+
+`pss_hci.cfg` sits in the same directory as `pss.cfg`
+(`3/sss/general/0/default/`, sha256 `7097986e…b805c`). Diffing the two shows it
+enables `BSS_Debug debug_mode=BSS_HCI_DEBUG_ON`, `MonitorService.LogMode = 3`,
+`ReceiveEnable = 1` and `MonitoringEnable = 1` — and **leaves the A2DP services
+line commented out**. It changes what the stack reports, never what it does.
+
+```sh
+cat > /HBpersistence/startUsrPssBss.sh <<'EOF'
+#!/bin/ksh
+# OpenHNav rung 0: factory HCI tracing, no functional change.
+/usr/bin/PSSBSSProcess -f /HBpersistence/sss/general/pss_hci.cfg &
+EOF
+chmod a+x /HBpersistence/startUsrPssBss.sh
+# reboot, then confirm:
+pidin -F "%a %n %A" | grep PSSBSS
+ls -l /tmp/logfile
+```
+
+This is near-identical to the factory developer script in `efs-system`
+(`docs/08` §5), which is itself evidence that the path is supported.
+
+What rung 0 buys, before anything is at risk:
+
+1. **Proves the override hook fires** — the single assumption the whole plan
+   rests on — using a config Harman wrote.
+2. **Captures a known-good baseline HCI trace** of the stock stack. Without a
+   baseline, a post-change trace is hard to interpret.
+3. **Validates `MediaBt.esd`** (§3a) as an instrument while the system is still
+   unmodified.
+4. **Exercises the revert procedure** (`rm` + reboot) with nothing to lose.
+
+Expect audio glitching while tracing is on. The production config says why:
+
+```
+# 16.10.08 AParmakovic
+# Disable Monitoring at startup. Aktivation will be done after startup.
+# Problem occured while playing DVD Tracks with audio breaks during PSSBSSProcess startup.
+# To many GCF-Traces decrease performance.
+```
+
+It is a diagnostic mode, not a mode to leave enabled. Revert before proceeding.
+
+---
+
 ## 2. The change
+
+### 2.0 Write safety — wrap every `/HBpersistence` write
+
+`/HBpersistence` is managed by `mmi3g-flashctl`, started from
+`/etc/mmi3g-srv-starter.cfg:1137` with arguments confirmed in our own config:
+
+```
+-f /HBpersistence -r 4096 -t 2048 -p 100 -c 16 -s 300
+```
+
+It performs background **reclaim** (flash garbage collection). A reclaim that
+interleaves with a multi-file write is the documented way to corrupt
+persistence, and the interlock is a sentinel file:
+
+```sh
+touch /tmp/disableReclaim
+trap 'rm -f /tmp/disableReclaim' EXIT INT TERM
+# ... all writes to /HBpersistence here ...
+sync
+rm -f /tmp/disableReclaim
+```
+
+Use this around every procedure below, including rung 0 and the revert. The
+`trap` matters: leaving the sentinel in place indefinitely suppresses reclaim and
+will eventually exhaust the partition, which the HN+ live dump shows running at
+96% full.
 
 ### 2.1 Stage a private copy of the config
 
@@ -167,15 +266,35 @@ result of each in `notes/`.
 
 | # | Check | How | Means |
 |---|---|---|---|
+| 0 | Hook fires; baseline trace captured | §1a | the mechanism works, with no functional change |
 | 1 | Process alive with our config | `pidin` as above | hook fired |
 | 2 | HFP still works | place a call | **no regression — abort if this fails** |
 | 3 | A2DP resource managers exist | `ls /dev/bt/a2dpdev/ /dev/bt/avrcpdev/` | stack instantiated the profiles |
-| 4 | SDP record published | phone's BT settings show the car offering an audio/media service; or `sdptool`-equivalent from another host | the actual change took effect |
+| 4 | SDP record published | **green menu → `MediaBluetooth` → "SPD record (hex)"** (§3a); and the phone's BT settings showing an audio/media service | the actual change took effect |
 | 5 | Phone connects A2DP | pair/connect from the phone | AVDTP signalling works |
-| 6 | Codec negotiated | monitor via `pss_hci.cfg` HCI debug (`BSS_HCI_DEBUG_ON`) + `MonitorService` trace | SBC config accepted; check sample rate landed on 44100 |
+| 6 | Codec negotiated | `pss_hci.cfg` HCI trace, already proven at rung 0 | SBC config accepted; check the sample rate landed on 44100 |
 | 7 | **Audio audible** | play music | FPGA `BT-Tr` DMA + `BtAsrcSel` path carries stereo 44.1 kHz |
-| 8 | Menu entry appears | MMI → Media | HMI surfaced `STORAGETYPE_A2DP` without a coding change |
+| 8 | Menu entry appears | MMI → Media | HMI surfaced the Bluetooth audio source |
 | 9 | AVRCP transport + metadata | skip/play/pause, track title | `AVRCP_CONTROLLER` functional |
+
+### 3a. Rung 4 has a free instrument — use it
+
+`efs-system:MediaBt.esd` is **byte-identical on HNav and HN+** and already
+present on our firmware:
+
+```
+screen	MediaBluetooth Media
+   keyValue
+   	value		int per 4 0x00020000
+      format          8 hex
+   	label 	"SPD record (hex)"
+```
+
+It displays the current SDP record as 8 hex digits ("SPD" is near-certainly a
+typo for SDP), and `lsd.jxe` has a matching `updateCurrentSDPRecord` method.
+Read it at rung 0 and again after the change: a differing value is direct
+evidence the SDP record moved, needing **no external Bluetooth sniffer and no
+modification**. Details in [`docs/08`](08-efs-system-analysis.md) §3.
 
 ### Expected failure points, and what each would mean
 
@@ -186,13 +305,58 @@ result of each in `notes/`.
   single-line follow-up fix.
 - **Fails at 7 (connects, no sound)** — audio routing, not Bluetooth. The
   `BSS_A2DP.AudioSink1` first field is a device identifier (`0`); the FPGA map
-  in `/etc/mmi3g-srv-starter.cfg` and `BtAsrcSel` are the levers. This is the
-  hardest rung and the one most likely to need real investigation.
-- **Succeeds at 7, fails at 8** — audio streams but no menu entry. Confirms
-  the §5 hypothesis in the Bluetooth analysis: the HMI gates the source on a
-  car-coding byte. Pursue via long-coding (MMI3G-Toolkit `long-coding` /
-  `coding_dump.sh`) and the `SC_A2DP` service-capability bit. Audio may still
-  be usable by selecting a Bluetooth source another way.
+  in `/etc/mmi3g-srv-starter.cfg` and `BtAsrcSel` are the levers.
+
+  This rung is **materially less risky than first assessed**
+  ([`docs/09`](09-bluetooth-hardware-path.md) §3). The hardware path is not
+  speculative: `PSSBSSProcess` links `libpal_audio.so`, the FPGA has a dedicated
+  `BT-Tr` DMA channel at base `0x140000` plus `MicINRefBTNad` for echo
+  cancellation, and `BtAsrcSel` — a hardware **asynchronous sample-rate
+  converter** in the Bluetooth path — is present on our FPGA generation (9 of the
+  14 register-map blocks have it; only pre-2006 FPGAs lack it). That channel is
+  in production use today for hands-free call audio.
+
+  The open question is now narrow and specific: whether `BT-Tr` and its FPGA
+  routing carry **stereo 44.1 kHz**, or are provisioned only for the mono
+  narrowband audio HFP needs. A hardware resampler sitting in that path argues
+  it was not designed as telephony-only. Measure it; don't assume either way.
+
+  One standing negative: our `PSSBSSProcess` has no `AudioMatrixService`
+  component (HN+ does), so any routing change must be achieved through the
+  services we do have.
+- **Succeeds at 7, fails at 8** — audio streams but no menu entry. Two things
+  are now known here, and they point in opposite directions:
+
+  *Against:* the HN+ engineering menu has an `[RW]` choice **"A2DP Activation"**
+  bound to `per 1 0x000F0026`, and our `Bluetooth.esd` **does not have it** —
+  376 bytes vs 449, with the 73-byte delta being exactly that block
+  ([`docs/08`](08-efs-system-analysis.md) §2). There is no toggle to flip.
+
+  *For:* the HMI genuinely models phone→car Bluetooth audio. `lsd.jxe` contains
+  `MT_BT` and `MT_RCP` ("remote player"), an `audiostream/AudioStreamContent`
+  path, `ConnectAudioSourceCommand` / `isAudioSourceConnected` /
+  `supportsDiscoveredDeviceAudioSource` / `supportsDiscoveredDeviceAvrcpTarget`,
+  dedicated audio-accessory device filters and search buttons, and fully
+  localised user-facing strings ("Find new BT audio device", "Neues
+  BT-Audiogerät suchen"). The native `MMI3GApplication` carries
+  `STORAGETYPE_A2DP`, `SC_A2DP` and `ST_AVRCP_CONTROLLER`.
+
+  So the UI exists; only the engineering toggle was removed. Because `.esd`
+  files are plain text and our own `lsd.sh` reads them from
+  `/HBpersistence/engdefs` (verified), the HN+ block can be **added back
+  cheaply and reversibly** — but a `.esd` is only a *view*, and whether
+  `per 1 0x000F0026` is backed by anything in our build is **unknown**. An
+  attempt to settle it by searching `MMI3GApplication` for that address was
+  **inconclusive** and is recorded as a failed test, not as weak support.
+  Long-coding (`Speedeerq` datasets, `coding_dump.sh`) remains the other lead.
+- **Fails at 9 (metadata/browsing)** — distinguish the two halves. The HN+ live
+  unit mounts `/dev/blk/file-4-iofsmediabt-…` on `/fs/avrcp0` with filesystem
+  type `iofsmediabt`; **`iofsmediabt` appears nowhere in our firmware**, and
+  there is no `iofs-mediabt.so` among our six `iofs*` drivers. So AVRCP
+  *browsing* (filesystem-backed track-list enumeration) is likely unavailable on
+  HNav. Transport control and current-track metadata go through the `MT_RCP`
+  "remote player" path and should not depend on it. Expect play/pause/skip and a
+  track title; do not expect a browsable library.
 - **Fails at 2 at any point** — revert immediately (§4).
 
 ---

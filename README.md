@@ -106,10 +106,18 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
   disassembly was performed — Ghidra/radare2 are not installed. Nothing here
   is sourced from decompilation.
 - No firmware binary was executed on the host. All analysis was static.
-- `efs-system` (QNX F3S) is the one remaining extraction gap. Reason in
-  `docs/01` §6.
-- The GitHub repositories in the project brief were **not fetched or
-  reviewed.** Only the local `MMI3G-Toolkit` copy was examined.
+- `efs-system` extraction is real: QNX F3S, 1803 entries → **37 directories and
+  1766 files**. Two caveats stated at `docs/08` §1 and in the tool's docstring:
+  the output is **flat** (paths are not recoverable without resolving extents)
+  and file sizes are **upper bounds** (`stat_s` has no size field, so trailing
+  flash padding is included). No extraction gaps remain on this platform.
+- `dspl1236/MMI3G-Toolkit` **has** been fetched and reviewed (`docs/07` §1–1a).
+  The other repositories in the brief have **not** been assessed yet, and
+  `run.sh` / the `gemmi_*` binaries in the local toolkit are **still unread** —
+  the "review before root execution" rule is not yet satisfied for them.
+- Everything taken from upstream's `research/` tree derives from **HN+ K0942**,
+  not our HNav K0257_5. It is comparative evidence, and it has already diverged
+  from our firmware once (`docs/08` §2).
 
 ## Roadmap
 
@@ -125,10 +133,24 @@ firmware on disk) or **HYPOTHESIS** (inference). Specifically:
 - [x] `tools/ucl_nrv2b.py`; extract and inventory `ifs-emg` — **done**, see
       [`docs/04`](docs/04-emergency-image-analysis.md). Recovery is far stronger
       than assumed: shell, serial console, telnet root, flash tools.
-- [ ] F3S reader for `efs-system.efs` — the last extraction gap
+- [x] `tools/f3s.py`; extract and inventory `efs-system` — **done**, see
+      [`docs/08`](docs/08-efs-system-analysis.md). The HN+ engineering menu has
+      an "A2DP Activation" toggle; **ours does not**. `MediaBt.esd` gives a free
+      read-only SDP-record display for the PoC.
+- [x] Establish whether Bluetooth audio is absent / disabled / proprietary /
+      hardware-blocked — **done**, see
+      [`docs/09`](docs/09-bluetooth-hardware-path.md). **Disabled by one
+      commented config line.** The head unit has its own HCI-over-UART radio, a
+      dedicated `BT-Tr` audio DMA channel and a hardware sample-rate converter
+      (`BtAsrcSel`) present on our FPGA generation. The separate `BTHS` ECU has
+      no A2DP and is not on the path.
+- [ ] Inventory `efs-persist.efs` (ships in trees `1/`, `2/`, `3/`)
+- [ ] Mine the extracted `efs-system`: all 184 `.esd` screens, the `/etc`
+      overlay, `DSITracer.jar`, `components.cfg`, `qdb.cfg`
+- [ ] Read `run.sh` and the `gemmi_*` binaries **before** any root execution
 - [ ] Review `Speedeerq/Audi-MMI-3G-Coding-Adaptation-Datasets` for a
       Bluetooth-audio coding bit (PoC rung 8)
-- [ ] Review the remaining repositories from the brief
+- [ ] Review the remaining repositories from the brief; resolve "DrGER2"
 - [ ] Ghidra + SH-4: confirm the `Bluetooth.Services` token parser and
       `A2DP_GcfInit`, replacing the two open hypotheses in `docs/02`
 
