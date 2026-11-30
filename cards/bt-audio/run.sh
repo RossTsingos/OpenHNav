@@ -141,6 +141,7 @@ sloginfo > "$BK/sloginfo.txt" 2>&1
 for f in $R/fs/tmpfs/pss_trace*; do
     [ -f "$f" ] && cp "$f" "$BK/" 2>>"$LOG"
 done
+ls -la $R/fs/tmpfs/ $R/tmp/ > "$BK/tmpfs.ls" 2>&1   # where trace files really landed
 log "   bt trace     : $(ls $R/fs/tmpfs/ 2>/dev/null | grep -c pss_trace) file(s) on /fs/tmpfs"
 ls -la $PERSIST/core/ $PERSIST/errlog/ > "$BK/core_errlog.ls" 2>&1
 for f in $PERSIST/core/* $PERSIST/errlog/*; do

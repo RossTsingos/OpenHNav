@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 # cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
 OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
@@ -30,7 +30,10 @@ OLD = b"Bluetooth.Services=RFCOMM,BTHS,FBUS_RFCOMM,FBUS_L2CAP,HFPGW,IrMC,SDAP,SI
 DEV = b"#Bluetooth.Services=RFCOMM,BTHS,FBUS_RFCOMM,FBUS_L2CAP,HFPGW,IrMC,OPP,SDAP,SIMAP,SPPCRD,SPPDUN,A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP,HSP\n"
 AUDIO6 = b",A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP"
 # factory copy-paste bug: the MediaRm1 block sets MediaRm2.Type / .StreamingDevice
-TRACE = [(b"MonitorService.LogMode = 1\n", b"MonitorService.LogMode = 2\nMonitorService.ReceiveEnable = 1\n"),
+# libscp_core.so: LogMode:[LogToFile, LogToCom, LogToBoth]; production uses 1 with a
+# file name, so 1 = LogToFile (2 = serial console: v0.6.0 wrote nothing to /fs/tmpfs).
+# Files are named "%s_%d" (pss_trace_0, pss_trace_1, ...).
+TRACE = [(b"MonitorService.LogMode = 1\n", b"MonitorService.LogMode = 1\nMonitorService.ReceiveEnable = 1\n"),
          (b"MonitorService.LogFileSize = -1\n", b"MonitorService.LogFileSize = 100000\nMonitorService.LogFileCount = 5\n"),
          (b"MonitorService.LogFileName = /hbsystem/multicore/temic/0\n", b"MonitorService.LogFileName = /fs/tmpfs/pss_trace\n"),
          (b"MonitorService.MonitoringEnable = 0\n", b"MonitorService.MonitoringEnable = 1\n")]
@@ -55,8 +58,8 @@ def variants(pss):
     v3 = sub1(pss, OLD, OLD[:-1] + AUDIO6 + b"\n")
     for a, b_ in RM_FIX:
         v3 = sub1(v3, a, b_)
-    # v3 = car-proven v2 + Harman's own file-trace settings (commented block at
-    # pss.cfg lines 17-28), written to the RAM disk /fs/tmpfs. Diagnostic only.
+    # v3 = car-proven v2 + monitor file trace (LogToFile, as production, but
+    # enabled and written to the RAM disk /fs/tmpfs). Diagnostic only.
     v3 = v2
     for a, b_ in TRACE:
         v3 = sub1(v3, a, b_)

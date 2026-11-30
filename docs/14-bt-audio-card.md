@@ -53,6 +53,8 @@ this exact unit.
 | — | 0.5.0 | Tests v2 (v1 + `MediaRm1` copy-paste fix: the player's `Type = MEDIA_TYPE_BT_PLAYER` / `StreamingDevice = 0` were being written to `MediaRm2`) first; on a crash, falls back to the car-proven v1, then to stock. 56 checks |
 | 2026-11-30 | 0.5.0 | **v2 also stable** (past 120 s, 71 threads); streaming still works. Media still shows "No device connected", and **Setup > Bluetooth > phone > Audio player > connect hangs on "Connecting. Please wait..."**. So the `MediaRm1` fix is harmless but not the missing link. Diagnosis: the phone-to-stack side works, the stack-to-HMI side does not. Telephony reaches the HMI through `*_MOST` / `*MOCCADevice` components registered in `pss.cfg`; media has only the two static "FBlock Dummy" `BSS_SEND_DATA` lines and no such component |
 | — | 0.6.0 | **Capture run.** v3 = v2 + Harman's own file-trace settings (`pss.cfg` lines 17-28: `LogMode 2`, `ReceiveEnable 1`, `LogFileSize 100000`, `LogFileCount 5`, `MonitoringEnable 1`), written to the RAM disk `/fs/tmpfs/pss_trace`. The card collects the trace files. Order: v3, v2, v1, stock. 59 checks |
+| 2026-11-30 | 0.6.0 | v3 ran stably, but **0 trace files** were written. Cause, found in `libscp_core.so`: `LogMode:[LogToFile, LogToCom, LogToBoth]`. Production uses `LogMode = 1` with a file name, so 1 = LogToFile; the value 2 copied from Harman's commented-out block means LogToCom (serial console). Trace files are named `%s_%d` |
+| — | 0.6.1 | v3 keeps `LogMode = 1` (file) and adds `ReceiveEnable 1`, `LogFileSize 100000`, `LogFileCount 5`, `LogFileName /fs/tmpfs/pss_trace`, `MonitoringEnable 1`. The snapshot also lists `/fs/tmpfs` and `/tmp`. 59 checks |
 
 ### v0.4.0 variants (evidence from `pss.cfg`)
 
