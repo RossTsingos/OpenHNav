@@ -31,6 +31,7 @@ mkroot() {   # $1 = root
 }
 card() {     # $1 variant, $2 root
   rm -rf $T/sd $T/screens.log; cp -R $OUT/$1 $T/sd
+  [ -n "$CARD_ADD" ] && : > $T/sd/$CARD_ADD
   PATH=$QPATH OPENHNAV_TEST_SS=$T/ss OPENHNAV_TEST_ROOT=$2 $SH $T/sd/openhnav/run.sh $T/sd > $T/out.txt 2>&1; echo $? > $T/rc
 }
 R=$T/root; L=$R/mnt/efs-system/lsd/lsd.sh
@@ -39,8 +40,10 @@ echo "1. install on factory unit"; mkroot $R; card OpenHNav-BT-install $R
 ok "exit 0"                 '[ "$(cat $T/rc)" = 0 ]'
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
 ok "hook installed"         'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-install/openhnav/payload/startUsrPssBss.sh'
-ok "3 variants installed"   'for v in 1 2 3; do cmp -s $OUT/OpenHNav-BT-install/openhnav/payload/pss_v$v.cfg $R/HBpersistence/OpenHNav/pss_v$v.cfg || exit 1; done'
+ok "4 variants installed"   'for v in 1 2 3 4; do cmp -s $OUT/OpenHNav-BT-install/openhnav/payload/pss_v$v.cfg $R/HBpersistence/OpenHNav/pss_v$v.cfg || exit 1; done'
 ok "v1 = Harman dev line 320 on, 322 off" '[ "$(diff $PSS $R/HBpersistence/OpenHNav/pss_v1.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^Bluetooth.Services=.*A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP,HSP$" $R/HBpersistence/OpenHNav/pss_v1.cfg'
+ok "v4 = v3 + AVRCP fix (2 lines)" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v3.cfg $R/HBpersistence/OpenHNav/pss_v4.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^Media1.ControllerAutoConnect = 1$" $R/HBpersistence/OpenHNav/pss_v4.cfg && grep -q "^BSS_AVRCP.MaxControllerConnections = 2$" $R/HBpersistence/OpenHNav/pss_v4.cfg && grep -q "^Media2.ControllerAutoConnect = 0$" $R/HBpersistence/OpenHNav/pss_v4.cfg'
+ok "no RESET file shipped"  '[ ! -f $OUT/OpenHNav-BT-install/RESET_BT_HISTORY ]'
 ok "v3 = v2 + file trace to RAM" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v2.cfg $R/HBpersistence/OpenHNav/pss_v3.cfg | grep -c "^[<>]")" = 8 ] && grep -q "^MonitorService.LogFileName = /fs/tmpfs/pss_trace$" $R/HBpersistence/OpenHNav/pss_v3.cfg && grep -q "^MonitorService.MonitoringEnable = 1$" $R/HBpersistence/OpenHNav/pss_v3.cfg && grep -q "^MonitorService.LogMode = 1$" $R/HBpersistence/OpenHNav/pss_v3.cfg && ! grep -q "^MonitorService.LogMode = 2" $R/HBpersistence/OpenHNav/pss_v3.cfg'
 ok "v2 = v1 + MediaRm1 fix" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v1.cfg $R/HBpersistence/OpenHNav/pss_v2.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^MediaRm1.Type = MEDIA_TYPE_BT_PLAYER$" $R/HBpersistence/OpenHNav/pss_v2.cfg'
 ok "factory pss.cfg untouched" 'cmp -s $PSS $R/mnt/sss/general/pss.cfg'
@@ -80,10 +83,10 @@ mkhook() { sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#D=/HBp
     -e "s#sleep 5#sleep 1#" $R/HBpersistence/startUsrPssBss.sh > $T/hook; }
 mkhook; rm -f $H/fails $H/pssbss.log
 run_hook() { PATH=$QPATH:$T/bin PSSLOG=$1 PSSLIFE=$2 $SH $T/hook; }
-# boot 1: traced v3 crashes after 3 s -> stock now, count 1
+# boot 1: traced v4 (AVRCP fix) crashes after 3 s -> stock now, count 1
 run_hook $T/pss1 3; sleep 6
-ok "boot 1 runs traced v3"     'head -1 $T/pss1 | grep -q "OpenHNav/pss_v3.cfg"'
-ok "stock after v3 crash"      'sed -n 2p $T/pss1 | grep -q "/mnt/sss/general/pss.cfg"'
+ok "boot 1 runs traced v4"     'head -1 $T/pss1 | grep -q "OpenHNav/pss_v4.cfg"'
+ok "stock after v4 crash"      'sed -n 2p $T/pss1 | grep -q "/mnt/sss/general/pss.cfg"'
 ok "failure counted (1)"       '[ "$(cat $H/fails)" = 1 ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 # boot 2: car-proven v2 (untraced), boot 3: car-proven v1
@@ -98,7 +101,7 @@ run_hook $T/pss4 30; sleep 2
 ok "boot 4: stock only"        '[ "$(cat $T/pss4)" = "-f /mnt/sss/general/pss.cfg" ]'
 ok "stock start logged"        'grep -q "start: stock pss.cfg (failures: 3 of 3" $H/pssbss.log'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 1
-# v2 stays in use while it keeps running (count 1 = traced v3 failed once)
+# v2 stays in use while it keeps running (count 1 = traced v4 failed once)
 echo 1 > $H/fails; run_hook $T/pss6 30; sleep 3
 ok "v2 kept while healthy"     'head -1 $T/pss6 | grep -q pss_v2.cfg && [ "$(cat $H/fails)" = 1 ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
@@ -107,7 +110,7 @@ echo ddb > $R/HBpersistence/bss.ddb; echo bak > $R/HBpersistence/bss.bak; : > $H
 run_hook $T/pss7 30; sleep 2
 ok "device list moved aside"   '[ ! -f $R/HBpersistence/bss.ddb ] && [ ! -f $R/HBpersistence/bss.bak ] && [ "$(cat $H/bss_removed/bss.ddb.*)" = ddb ] && [ "$(cat $H/bss_removed/bss.bak.*)" = bak ]'
 ok "reset is one-shot, logged" '[ ! -f $H/reset_bt_history ] && grep -q "Bluetooth device list cleared" $H/pssbss.log'
-ok "stack still started"       'head -1 $T/pss7 | grep -q pss_v3.cfg'
+ok "stack still started"       'head -1 $T/pss7 | grep -q pss_v4.cfg'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 echo new > $R/HBpersistence/bss.ddb; run_hook $T/pss8 30; sleep 2
 ok "no reset without request"  '[ "$(cat $R/HBpersistence/bss.ddb)" = new ]'
@@ -115,13 +118,13 @@ pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 rm -f $R/HBpersistence/bss.ddb; rm -rf $H/bss_removed
 # a healthy variant is left alone
 rm -f $H/fails; run_hook $T/pss5 30; sleep 3
-ok "healthy v3 left running"   'head -1 $T/pss5 | grep -q pss_v3.cfg && [ "$(grep -c . $T/pss5)" -eq 1 ] && [ ! -f $H/fails ]'
+ok "healthy v4 left running"   'head -1 $T/pss5 | grep -q pss_v4.cfg && [ "$(grep -c . $T/pss5)" -eq 1 ] && [ ! -f $H/fails ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 echo 3 > $H/fails
 echo "   (diagnostics) run the card now: failure count must be collected, then cleared"
 mkdir -p $R/fs/tmpfs; echo "trace data" > $R/fs/tmpfs/pss_trace_0; echo more > $R/fs/tmpfs/pss_trace_1
 echo ddbdata > $R/HBpersistence/bss.ddb
-FAKE_PSS=1; export FAKE_PSS; card OpenHNav-BT-install $R; unset FAKE_PSS
+FAKE_PSS=1; export FAKE_PSS; CARD_ADD=RESET_BT_HISTORY card OpenHNav-BT-install $R; unset FAKE_PSS
 ok "device list copied to card" 'grep -q ddbdata $T/sd/openhnav/backup/*/bss.ddb'
 rm -f $R/HBpersistence/bss.ddb
 ok "trace files collected"   'ls $T/sd/openhnav/backup/*/pss_trace_0 $T/sd/openhnav/backup/*/pss_trace_1 >/dev/null && grep -q "bt trace     : 2 file(s)" $T/sd/openhnav/log.txt'

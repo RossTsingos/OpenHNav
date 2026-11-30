@@ -18,9 +18,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 # cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
-OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790,2635454293 1879"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.6.x
+OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790,2635454293 1879,2078068311 2478"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.6.x, v0.7.0
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
 DEFAULT_SS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "repos", "mmi3g-toolkit-upstream", "core", "bin", "showScreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +38,12 @@ TRACE = [(b"MonitorService.LogMode = 1\n", b"MonitorService.LogMode = 1\nMonitor
          (b"MonitorService.LogFileSize = -1\n", b"MonitorService.LogFileSize = 1000000\nMonitorService.LogFileCount = 5\n"),
          (b"MonitorService.LogFileName = /hbsystem/multicore/temic/0\n", b"MonitorService.LogFileName = /fs/tmpfs/pss_trace\n"),
          (b"MonitorService.MonitoringEnable = 0\n", b"MonitorService.MonitoringEnable = 1\n")]
+# AVRCP fix (car trace 2026-11-30, v0.7.0): the iPhone opens AVRCP itself; with
+# ControllerAutoConnect = 0 the stack rejects it, the reject fails ("error when
+# parsing localChannelRole"), the half-open channel holds the only controller
+# slot, and the HMI's own AVRCP connect then gets NO_RESOURCES and drops A2DP.
+AVRCP_FIX = [(b"Media1.ControllerAutoConnect = 0\n", b"Media1.ControllerAutoConnect = 1\n"),
+             (b"BSS_AVRCP.MaxControllerConnections = 1\n", b"BSS_AVRCP.MaxControllerConnections = 2\n")]
 RM_FIX = [(b"MediaRm2.Type = MEDIA_TYPE_BT_PLAYER\n", b"MediaRm1.Type = MEDIA_TYPE_BT_PLAYER\n"),
           (b"MediaRm2.StreamingDevice = 0\n", b"MediaRm1.StreamingDevice = 0\n")]
 
@@ -64,7 +70,10 @@ def variants(pss):
     v3 = v2
     for a, b_ in TRACE:
         v3 = sub1(v3, a, b_)
-    return [v1, v2, v3]
+    v4 = v3                   # v4 = traced v3 + AVRCP fix
+    for a, b_ in AVRCP_FIX:
+        v4 = sub1(v4, a, b_)
+    return [v1, v2, v3, v4]
 
 
 def posix_cksum(data: bytes) -> str:
@@ -112,7 +121,7 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
     for n, d in [("hook", hook), ("launcher", launcher), ("run.sh", run)]:
         check_lf(n, d)
 
-    vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_V1@@": posix_cksum(vs[0]), b"@@PSS_V2@@": posix_cksum(vs[1]), b"@@PSS_V3@@": posix_cksum(vs[2]),
+    vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_V1@@": posix_cksum(vs[0]), b"@@PSS_V2@@": posix_cksum(vs[1]), b"@@PSS_V3@@": posix_cksum(vs[2]), b"@@PSS_V4@@": posix_cksum(vs[3]),
             b"@@HOOK_SUM@@": posix_cksum(hook), b"@@OLD_HOOK_SUMS@@": OLD_HOOK_SUMS, b"@@VERSION@@": VERSION}
     # cross-check our cksum against the host's POSIX cksum
     host = subprocess.run(["cksum", pss_path], capture_output=True, text=True).stdout.split()
@@ -137,8 +146,9 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
         os.makedirs(os.path.join(root, "openhnav", "bin"))
         open(os.path.join(root, "openhnav", "bin", "showScreen"), "wb").write(ss)
         shutil.copytree(scr, os.path.join(root, "openhnav", "screens"))
-        if variant.endswith("install") and not variant.endswith("uninstall"):
-            open(os.path.join(root, "RESET_BT_HISTORY"), "wb").close()   # v0.7: one-shot
+        # RESET_BT_HISTORY (one-shot device-list reset) is no longer shipped by
+        # default: v0.7.0 cleared the corrupted list. Add the empty file to the
+        # card by hand to request another reset.
         if variant.endswith("uninstall"):
             open(os.path.join(root, "UNINSTALL"), "wb").close()
         for p in ("copie_scr.sh", "openhnav/run.sh", "openhnav/payload/startUsrPssBss.sh"):

@@ -11,17 +11,17 @@ INSTALL card (folder OpenHNav-BT-install)
      Press any key to dismiss the final screen, then remove the card.
   4. On a computer, open openhnav/log.txt. The last block must say RESULT: OK.
   5. Restart the MMI: hold MENU + rotary knob + top-right soft key.
-  6. v0.7 - DEVICE LIST RESET + CAPTURE. The empty RESET_BT_HISTORY file on
-     this card asks for a one-time reset of the Bluetooth device list at the
-     next MMI start (the old list is kept in /HBpersistence/OpenHNav/
-     bss_removed). Then, after restarting the MMI:
-       a. On the phone: Settings > Bluetooth > "Audi MMI ..." > Forget.
-       b. Pair the phone again from the MMI (Setup > Bluetooth).
-       c. Play music; Setup > Bluetooth > phone > Audio player > connect.
-       d. Media > select the Bluetooth entry.
-       e. Without restarting: insert this card again, wait for DONE.
-     The card deletes RESET_BT_HISTORY from itself after the first run, so
-     step (e) does not reset the list a second time.
+  6. v0.8 - AVRCP FIX (+ trace). After installing, restart the MMI. Then:
+       a. let the phone connect by itself (no re-pairing needed);
+       b. play music on the phone;
+       c. MMI > Media > select the Bluetooth entry - does it show the phone
+          and play through the car speakers?
+       d. if not: Setup > Bluetooth > phone > Audio player > connect;
+       e. without restarting: insert this card again, wait for DONE.
+     If Bluetooth settings are greyed out after the restart, restart once
+     more: it falls back to the car-proven configuration.
+     To reset the Bluetooth device list again, put an empty file named
+     RESET_BT_HISTORY on the card (it is no longer included by default).
 
 UNINSTALL card (folder OpenHNav-BT-uninstall: the same plus an empty
 file named UNINSTALL). Same steps. Puts back the stock Bluetooth start and

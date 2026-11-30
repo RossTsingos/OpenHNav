@@ -1,22 +1,23 @@
 #!/bin/ksh
-# OpenHNav-BT v0.7: started by the factory /usr/bin/PSSBSSProcess.sh in place
+# OpenHNav-BT v0.8: started by the factory /usr/bin/PSSBSSProcess.sh in place
 # of the stock launch.
 #
 # Tries pss.cfg variants in the order of SEQ, one per MMI start. If the
 # Bluetooth process exits, the failure is counted and the NEXT start uses the
 # next variant. When every variant has failed, the stock configuration is used
 # at every start (telephony as from the factory) until the card is run again.
-#   v3 = v2 + Harman's file trace to /fs/tmpfs (RAM)    (diagnostic)
+#   v4 = v3 + AVRCP fix (accept the phone's AVRCP; 2 controller slots)
+#   v3 = v2 + monitor file trace to /fs/tmpfs (RAM)      (diagnostic)
 #   v2 = Harman development service list + MediaRm1 fix  (car-proven 2026-11-30)
 #   v1 = Harman development service list                  (car-proven 2026-11-30)
-#   failures 0 -> v3, 1 -> v2, 2 -> v1, 3+ -> stock
+#   failures 0 -> v4, 1 -> v2, 2 -> v1, 3+ -> stock
 # To go back to stock at once: run the OpenHNav card with UNINSTALL, or delete
 # this file.
 D=/HBpersistence/OpenHNav
 STOCK=/mnt/sss/general/pss.cfg
 L=$D/pssbss.log
 P=/HBpersistence
-SEQ="3 2 1"
+SEQ="4 2 1"
 
 [ -f $L ] && [ "$(grep -c -v 'x9q#OpenHNav#none' $L 2>/dev/null)" -gt 200 ] 2>/dev/null && mv -f $L $L.old
 
