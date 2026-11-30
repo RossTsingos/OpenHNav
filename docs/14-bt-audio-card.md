@@ -64,6 +64,8 @@ this exact unit.
 | 2026-11-30 | 0.8.1 | **The clean-session test fails too.** Even in the first session after a reset, `bss.ddb` held 5 history records within 49 s of start, **two of them already corrupted** (address terminator `0x74`), and the HMI remove loop restarted (2,647 failed removes). With `ControllerAutoConnect = 1`, the phone's profiles connect automatically, so the firmware updates its A2DP history sooner and corrupts it sooner. A2DP's own connect then failed (`REASON_UNKNOWN`) inside the loop. The unit's `grep` reported 0 corrupt records, so it cannot detect them in the binary file. **Conclusion: the remaining blocker is a firmware defect in the A2DP connection-history code (`PSSBSSProcess`, `ifs-root`); no configuration setting reaches it** |
 | — | 0.9.0 | **Clean uninstall.** The firmware's corrupt A2DP history records would keep the HMI loop running even on the factory configuration, so UNINSTALL now installs a one-shot cleanup hook (`cleanupUsrPssBss.sh`): at the next start it moves `bss.ddb`/`bss.bak` aside (kept), deletes itself and starts the factory configuration. Install recognises the cleanup hook as ours. 76 checks |
 
+| — | 0.10.0 | **Audio-only variant, at the user's request** (telephony through the car is not needed). v5 = v4 without `HFPGW` in `Bluetooth.Services`, which removes the handsfree / audio-player competition seen in the v0.8.0 trace (HMI `HFPGW` reject failing; "PIN: null" re-pair). Ships the one-shot device-list reset. Order: v5, v2, v1, stock. 77 checks. Expectation stated to the user: it removes the competition, but the A2DP history corruption may still occur |
+
 ## Status and options (2026-11-30)
 
 Verified on the car: gate 2 (Media menu entry), a stable A2DP-capable stack

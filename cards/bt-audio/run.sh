@@ -14,7 +14,7 @@
 # run more than once. Log: openhnav/log.txt on the card.
 # Generated values (filled in by tools/build_bt_card.py):
 #   PSS_FACTORY  @@PSS_FACTORY@@
-#   PSS_V1..V4   @@PSS_V1@@ / @@PSS_V2@@ / @@PSS_V3@@ / @@PSS_V4@@
+#   PSS_V1..V5   @@PSS_V1@@ / @@PSS_V2@@ / @@PSS_V3@@ / @@PSS_V4@@ / @@PSS_V5@@
 #   HOOK_SUM     @@HOOK_SUM@@
 # =============================================================================
 
@@ -29,7 +29,7 @@ STAMP=$(date +%Y%m%d-%H%M%S 2>/dev/null); [ -n "$STAMP" ] || STAMP=run$$
 BK=$CARD/backup/$STAMP
 
 PSS_FACTORY="@@PSS_FACTORY@@"
-PSS_V1="@@PSS_V1@@"; PSS_V2="@@PSS_V2@@"; PSS_V3="@@PSS_V3@@"; PSS_V4="@@PSS_V4@@"
+PSS_V1="@@PSS_V1@@"; PSS_V2="@@PSS_V2@@"; PSS_V3="@@PSS_V3@@"; PSS_V4="@@PSS_V4@@"; PSS_V5="@@PSS_V5@@"
 HOOK_SUM="@@HOOK_SUM@@"
 CLEAN_SUM="@@CLEAN_SUM@@"   # one-shot cleanup hook installed by UNINSTALL
 OLD_HOOK_SUMS="@@OLD_HOOK_SUMS@@"   # earlier OpenHNav hooks, replaced on install
@@ -188,10 +188,11 @@ if [ "$MODE" = "install" ]; then
            put "$CARD/payload/pss_v2.cfg" $MYDIR/pss_v2.cfg 644 "$PSS_V2" &&
            put "$CARD/payload/pss_v3.cfg" $MYDIR/pss_v3.cfg 644 "$PSS_V3" &&
            put "$CARD/payload/pss_v4.cfg" $MYDIR/pss_v4.cfg 644 "$PSS_V4" &&
+           put "$CARD/payload/pss_v5.cfg" $MYDIR/pss_v5.cfg 644 "$PSS_V5" &&
            put "$CARD/payload/startUsrPssBss.sh" $HOOK 755 "$HOOK_SUM"; then
-            log "   installed: $MYDIR/pss_v1..v3.cfg and $HOOK (traced v4 = AVRCP fix first, then v2, then v1, then stock)"
+            log "   installed: $MYDIR/pss_v1..v3.cfg and $HOOK (v5 = audio only, no handsfree, first; then v2, v1, stock)"
         else
-            rm -f $HOOK $MYDIR/pss_v1.cfg $MYDIR/pss_v2.cfg $MYDIR/pss_v3.cfg $MYDIR/pss_v4.cfg
+            rm -f $HOOK $MYDIR/pss_v1.cfg $MYDIR/pss_v2.cfg $MYDIR/pss_v3.cfg $MYDIR/pss_v4.cfg $MYDIR/pss_v5.cfg
             bad "copy/verify failed; gate 1 removed again"
         fi
     fi
@@ -279,7 +280,7 @@ else    # uninstall
     else
         log "   lsd.sh has no OpenHNav line"
     fi
-    rm -f $MYDIR/pss.cfg $MYDIR/pss_v1.cfg $MYDIR/pss_v2.cfg $MYDIR/pss_v3.cfg $MYDIR/pss_v4.cfg $MYDIR/pssbss.log $MYDIR/pssbss.log.old $MYDIR/fails
+    rm -f $MYDIR/pss.cfg $MYDIR/pss_v1.cfg $MYDIR/pss_v2.cfg $MYDIR/pss_v3.cfg $MYDIR/pss_v4.cfg $MYDIR/pss_v5.cfg $MYDIR/pssbss.log $MYDIR/pssbss.log.old $MYDIR/fails
     log "   kept for reference: $MYDIR/lsd.sh.orig"
     finish
 fi

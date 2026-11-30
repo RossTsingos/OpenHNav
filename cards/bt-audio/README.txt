@@ -11,18 +11,17 @@ INSTALL card (folder OpenHNav-BT-install)
      Press any key to dismiss the final screen, then remove the card.
   4. On a computer, open openhnav/log.txt. The last block must say RESULT: OK.
   5. Restart the MMI: hold MENU + rotary knob + top-right soft key.
-  6. v0.8.1 - CLEAN-SESSION TEST of the AVRCP fix. The card asks for a
-     one-time Bluetooth device-list reset (RESET_BT_HISTORY; the card deletes
-     it from itself after the first run). After installing:
+  6. v0.10 - AUDIO ONLY (no handsfree / phone calls through the car).
+     The card asks for a one-time Bluetooth device-list reset. After
+     installing:
        a. restart the MMI;
        b. on the phone: Settings > Bluetooth > "Audi MMI ..." > Forget;
-       c. pair again from the MMI (Setup > Bluetooth);
-       d. play music; MMI > Media > select the Bluetooth entry - does it show
-          the phone, and does sound come from the car speakers?
-       e. if not: Setup > Bluetooth > phone > Audio player > connect;
-       f. without restarting: insert this card again, wait for DONE.
-     Do all of this in ONE session: the firmware corrupts its own A2DP history
-     records on a later reconnect, which is what the test avoids.
+       c. pair again from the MMI (Setup > Bluetooth). The car will not
+          offer handsfree any more - that is expected;
+       d. play music; MMI > Media > select the Bluetooth entry;
+       e. without restarting: insert this card again, wait for DONE.
+     If Bluetooth settings are greyed out after the restart, restart once
+     more: it falls back to v2 (phone calls work again, no car audio).
 
 UNINSTALL card (folder OpenHNav-BT-uninstall: the same plus an empty
 file named UNINSTALL). Same steps. It removes the OpenHNav line from lsd.sh

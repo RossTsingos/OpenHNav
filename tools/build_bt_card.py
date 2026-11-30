@@ -18,9 +18,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 # cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
-OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790,2635454293 1879,2078068311 2478"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.6.x, v0.7.0
+OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790,2635454293 1879,2078068311 2478,1836313794 2550"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.6.x, v0.7.0, v0.8.x-0.9.0
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
 DEFAULT_SS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "repos", "mmi3g-toolkit-upstream", "core", "bin", "showScreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -73,7 +73,11 @@ def variants(pss):
     v4 = v3                   # v4 = traced v3 + AVRCP fix
     for a, b_ in AVRCP_FIX:
         v4 = sub1(v4, a, b_)
-    return [v1, v2, v3, v4]
+    # v5 = v4 without the handsfree profile (HFPGW): audio only, at the user's
+    # request - telephony is not needed, and HFP competes with the audio player.
+    dev_line = DEV[1:]
+    v5 = sub1(v4, dev_line, dev_line.replace(b",HFPGW,", b","))
+    return [v1, v2, v3, v4, v5]
 
 
 def posix_cksum(data: bytes) -> str:
@@ -122,7 +126,7 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
     for n, d in [("cleanup", clean), ("hook", hook), ("launcher", launcher), ("run.sh", run)]:
         check_lf(n, d)
 
-    vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_V1@@": posix_cksum(vs[0]), b"@@PSS_V2@@": posix_cksum(vs[1]), b"@@PSS_V3@@": posix_cksum(vs[2]), b"@@PSS_V4@@": posix_cksum(vs[3]),
+    vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_V1@@": posix_cksum(vs[0]), b"@@PSS_V2@@": posix_cksum(vs[1]), b"@@PSS_V3@@": posix_cksum(vs[2]), b"@@PSS_V4@@": posix_cksum(vs[3]), b"@@PSS_V5@@": posix_cksum(vs[4]),
             b"@@HOOK_SUM@@": posix_cksum(hook), b"@@CLEAN_SUM@@": posix_cksum(clean), b"@@OLD_HOOK_SUMS@@": OLD_HOOK_SUMS, b"@@VERSION@@": VERSION}
     # cross-check our cksum against the host's POSIX cksum
     host = subprocess.run(["cksum", pss_path], capture_output=True, text=True).stdout.split()
