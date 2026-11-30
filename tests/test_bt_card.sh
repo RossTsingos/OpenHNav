@@ -39,8 +39,9 @@ echo "1. install on factory unit"; mkroot $R; card OpenHNav-BT-install $R
 ok "exit 0"                 '[ "$(cat $T/rc)" = 0 ]'
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
 ok "hook installed"         'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-install/openhnav/payload/startUsrPssBss.sh'
-ok "3 variants installed"   'for v in 1 2; do cmp -s $OUT/OpenHNav-BT-install/openhnav/payload/pss_v$v.cfg $R/HBpersistence/OpenHNav/pss_v$v.cfg || exit 1; done'
+ok "3 variants installed"   'for v in 1 2 3; do cmp -s $OUT/OpenHNav-BT-install/openhnav/payload/pss_v$v.cfg $R/HBpersistence/OpenHNav/pss_v$v.cfg || exit 1; done'
 ok "v1 = Harman dev line 320 on, 322 off" '[ "$(diff $PSS $R/HBpersistence/OpenHNav/pss_v1.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^Bluetooth.Services=.*A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP,HSP$" $R/HBpersistence/OpenHNav/pss_v1.cfg'
+ok "v3 = v2 + file trace to RAM" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v2.cfg $R/HBpersistence/OpenHNav/pss_v3.cfg | grep -c "^[<>]")" = 10 ] && grep -q "^MonitorService.LogFileName = /fs/tmpfs/pss_trace$" $R/HBpersistence/OpenHNav/pss_v3.cfg && grep -q "^MonitorService.MonitoringEnable = 1$" $R/HBpersistence/OpenHNav/pss_v3.cfg'
 ok "v2 = v1 + MediaRm1 fix" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v1.cfg $R/HBpersistence/OpenHNav/pss_v2.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^MediaRm1.Type = MEDIA_TYPE_BT_PLAYER$" $R/HBpersistence/OpenHNav/pss_v2.cfg'
 ok "factory pss.cfg untouched" 'cmp -s $PSS $R/mnt/sss/general/pss.cfg'
 ok "lsd.sh +1 line, before j9" '[ "$(diff $LSDF $L | grep -c "^>")" = 1 ] && grep -B1 "^j9 " $L | head -1 | grep -q OpenHNav-BT'
@@ -79,32 +80,37 @@ mkhook() { sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#D=/HBp
     -e "s#sleep 5#sleep 1#" $R/HBpersistence/startUsrPssBss.sh > $T/hook; }
 mkhook; rm -f $H/fails $H/pssbss.log
 run_hook() { PATH=$QPATH:$T/bin PSSLOG=$1 PSSLIFE=$2 $SH $T/hook; }
-# boot 1: v2 (under test) crashes after 3 s -> stock now, count 1
+# boot 1: traced v3 crashes after 3 s -> stock now, count 1
 run_hook $T/pss1 3; sleep 6
-ok "boot 1 runs v2 first"      'head -1 $T/pss1 | grep -q "OpenHNav/pss_v2.cfg"'
-ok "stock after v2 crash"      'sed -n 2p $T/pss1 | grep -q "/mnt/sss/general/pss.cfg"'
+ok "boot 1 runs traced v3"     'head -1 $T/pss1 | grep -q "OpenHNav/pss_v3.cfg"'
+ok "stock after v3 crash"      'sed -n 2p $T/pss1 | grep -q "/mnt/sss/general/pss.cfg"'
 ok "failure counted (1)"       '[ "$(cat $H/fails)" = 1 ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
-# boot 2: falls back to the car-proven v1
+# boot 2: car-proven v2 (untraced), boot 3: car-proven v1
 run_hook $T/pss2 1; sleep 4
-ok "boot 2 runs proven v1"     'head -1 $T/pss2 | grep -q "OpenHNav/pss_v1.cfg" && [ "$(cat $H/fails)" = 2 ]'
+ok "boot 2 runs proven v2"     'head -1 $T/pss2 | grep -q "OpenHNav/pss_v2.cfg" && [ "$(cat $H/fails)" = 2 ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
-# boot 3: both failed -> stock only, nothing else started
+run_hook $T/pss3 1; sleep 4
+ok "boot 3 runs proven v1"     'head -1 $T/pss3 | grep -q "OpenHNav/pss_v1.cfg" && [ "$(cat $H/fails)" = 3 ]'
+pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
+# boot 4: all failed -> stock only, nothing else started
 run_hook $T/pss4 30; sleep 2
-ok "boot 3: stock only"        '[ "$(cat $T/pss4)" = "-f /mnt/sss/general/pss.cfg" ]'
-ok "stock start logged"        'grep -q "start: stock pss.cfg (failures: 2 of 2" $H/pssbss.log'
+ok "boot 4: stock only"        '[ "$(cat $T/pss4)" = "-f /mnt/sss/general/pss.cfg" ]'
+ok "stock start logged"        'grep -q "start: stock pss.cfg (failures: 3 of 3" $H/pssbss.log'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 1
-# v1 stays in use while it keeps running (count 1 = v2 failed once)
+# v2 stays in use while it keeps running (count 1 = traced v3 failed once)
 echo 1 > $H/fails; run_hook $T/pss6 30; sleep 3
-ok "v1 kept while healthy"     'head -1 $T/pss6 | grep -q pss_v1.cfg && [ "$(cat $H/fails)" = 1 ]'
+ok "v2 kept while healthy"     'head -1 $T/pss6 | grep -q pss_v2.cfg && [ "$(cat $H/fails)" = 1 ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 # a healthy variant is left alone
 rm -f $H/fails; run_hook $T/pss5 30; sleep 3
-ok "healthy v2 left running"   'head -1 $T/pss5 | grep -q pss_v2.cfg && [ "$(grep -c . $T/pss5)" -eq 1 ] && [ ! -f $H/fails ]'
+ok "healthy v3 left running"   'head -1 $T/pss5 | grep -q pss_v3.cfg && [ "$(grep -c . $T/pss5)" -eq 1 ] && [ ! -f $H/fails ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 echo 3 > $H/fails
 echo "   (diagnostics) run the card now: failure count must be collected, then cleared"
+mkdir -p $R/fs/tmpfs; echo "trace data" > $R/fs/tmpfs/pss_trace; echo more > $R/fs/tmpfs/pss_trace.1
 FAKE_PSS=1; export FAKE_PSS; card OpenHNav-BT-install $R; unset FAKE_PSS
+ok "trace files collected"   'ls $T/sd/openhnav/backup/*/pss_trace $T/sd/openhnav/backup/*/pss_trace.1 >/dev/null && grep -q "bt trace     : 2 file(s)" $T/sd/openhnav/log.txt'
 ok "RESULT OK"                 'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
 ok "bt log + fails + slog saved" 'ls $T/sd/openhnav/backup/*/pssbss.log $T/sd/openhnav/backup/*/fails $T/sd/openhnav/backup/*/sloginfo.txt >/dev/null && grep -q crashed $T/sd/openhnav/backup/*/sloginfo.txt'
 ok "summary in log"            'grep -q "bt failures  : 3" $T/sd/openhnav/log.txt && grep -q "1 thread(s) running" $T/sd/openhnav/log.txt'

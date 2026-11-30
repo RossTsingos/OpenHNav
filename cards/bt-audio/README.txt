@@ -11,12 +11,17 @@ INSTALL card (folder OpenHNav-BT-install)
      Press any key to dismiss the final screen, then remove the card.
   4. On a computer, open openhnav/log.txt. The last block must say RESULT: OK.
   5. Restart the MMI: hold MENU + rotary knob + top-right soft key.
-  6. Restart the MMI, pair/connect the phone, play music, then open
-     MMI > Media and select the Bluetooth entry.
-     The card installs two Bluetooth configurations and uses one per start:
-       first v2 (being tested); if it crashes (Bluetooth settings greyed
-       out), restart once more and the car-proven v1 is used from then on.
-     If both ever fail, the factory Bluetooth setup is used automatically.
+  6. CAPTURE RUN (v0.6): the first MMI start after installing uses a
+     configuration that also records the Bluetooth stack's own message trace
+     in RAM. In that same session, without restarting:
+       a. let the phone connect and play music;
+       b. Setup > Bluetooth > your phone > Audio player: select connect
+          (it shows "Connecting. Please wait..." - wait 30 seconds);
+       c. Media > select the Bluetooth entry;
+       d. insert this card again, wait for DONE, remove it.
+     The trace is lost on restart, so do (d) before restarting the MMI.
+     If Bluetooth settings are greyed out, restart once: it falls back to
+     the car-proven configuration (v2, then v1, then factory).
 
 UNINSTALL card (folder OpenHNav-BT-uninstall: the same plus an empty
 file named UNINSTALL). Same steps. Puts back the stock Bluetooth start and
