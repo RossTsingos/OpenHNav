@@ -14,7 +14,7 @@
 # run more than once. Log: openhnav/log.txt on the card.
 # Generated values (filled in by tools/build_bt_card.py):
 #   PSS_FACTORY  @@PSS_FACTORY@@
-#   PSS_V1..V3   @@PSS_V1@@ / @@PSS_V2@@ / @@PSS_V3@@
+#   PSS_V1, V2   @@PSS_V1@@ / @@PSS_V2@@
 #   HOOK_SUM     @@HOOK_SUM@@
 # =============================================================================
 
@@ -29,7 +29,7 @@ STAMP=$(date +%Y%m%d-%H%M%S 2>/dev/null); [ -n "$STAMP" ] || STAMP=run$$
 BK=$CARD/backup/$STAMP
 
 PSS_FACTORY="@@PSS_FACTORY@@"
-PSS_V1="@@PSS_V1@@"; PSS_V2="@@PSS_V2@@"; PSS_V3="@@PSS_V3@@"
+PSS_V1="@@PSS_V1@@"; PSS_V2="@@PSS_V2@@"
 HOOK_SUM="@@HOOK_SUM@@"
 OLD_HOOK_SUMS="@@OLD_HOOK_SUMS@@"   # earlier OpenHNav hooks, replaced on install
 
@@ -168,12 +168,11 @@ if [ "$MODE" = "install" ]; then
     elif [ "$(sum $PSS_LIVE)" != "$PSS_FACTORY" ]; then
         bad "live pss.cfg is not the factory file this card was built for (saved to card); gate 1 left alone"
     else
-        rm -f $MYDIR/pss.cfg      # single config of v0.1-v0.3
+        rm -f $MYDIR/pss.cfg $MYDIR/pss_v3.cfg     # configs of v0.1-v0.4 no longer used
         if put "$CARD/payload/pss_v1.cfg" $MYDIR/pss_v1.cfg 644 "$PSS_V1" &&
            put "$CARD/payload/pss_v2.cfg" $MYDIR/pss_v2.cfg 644 "$PSS_V2" &&
-           put "$CARD/payload/pss_v3.cfg" $MYDIR/pss_v3.cfg 644 "$PSS_V3" &&
            put "$CARD/payload/startUsrPssBss.sh" $HOOK 755 "$HOOK_SUM"; then
-            log "   installed: $MYDIR/pss_v1..v3.cfg and $HOOK (one variant per MMI start)"
+            log "   installed: $MYDIR/pss_v1..v3.cfg and $HOOK (v2 first, then car-proven v1, then stock)"
         else
             rm -f $HOOK $MYDIR/pss_v1.cfg $MYDIR/pss_v2.cfg $MYDIR/pss_v3.cfg
             bad "copy/verify failed; gate 1 removed again"

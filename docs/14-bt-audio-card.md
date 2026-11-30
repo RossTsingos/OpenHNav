@@ -49,6 +49,8 @@ this exact unit.
 
 | 2026-11-30 | 0.3.0 | **Cause found.** The `sloginfo` shows `run fault pid 167999 tid 29 signal 11 code 1 ip 0x81ea190 .../PSSBSSProcess` at 00:00:32, **6 s after start, before any phone is involved**. That is why the Bluetooth settings are greyed out on every boot (the user's correction: pairing was never possible). The core (`dumper -m`) shows a NULL `next` pointer while walking a list whose head is in static data, i.e. a component that was never set up. The stock restart from the v0.2 watchdog (00:56) was not running at 00:14, so **a mid-boot restart does not bring Bluetooth back**; recovery has to happen on the next start |
 | — | 0.4.0 | Config-level fix attempts, **one per MMI start**, with automatic stock after all three fail (see below). 57 checks |
+| 2026-11-30 | 0.4.0 | **v1 (Harman's development line 320) is stable**: running past 120 s on 4 consecutive starts, 71 `PSSBSSProcess` threads. **Pairing works; Handsfree and Audio player both connect; the iPhone streams to "Audi MMI 5299" (AVRCP metadata visible on the phone).** Remaining gap: Media still shows the Bluetooth entry as "No device connected". The `sloginfo` ring buffer covers only ~30 s, because the HMI logs `BluetoothDefaultListener#updateTrustedDevices` about 60 times a second, so it carries no connect-time evidence |
+| — | 0.5.0 | Tests v2 (v1 + `MediaRm1` copy-paste fix: the player's `Type = MEDIA_TYPE_BT_PLAYER` / `StreamingDevice = 0` were being written to `MediaRm2`) first; on a crash, falls back to the car-proven v1, then to stock. 56 checks |
 
 ### v0.4.0 variants (evidence from `pss.cfg`)
 
