@@ -18,9 +18,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.6.1"
+VERSION = "0.7.0"
 # cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
-OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0
+OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790,2635454293 1879"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.6.x
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
 DEFAULT_SS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "repos", "mmi3g-toolkit-upstream", "core", "bin", "showScreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,9 +32,10 @@ AUDIO6 = b",A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP"
 # factory copy-paste bug: the MediaRm1 block sets MediaRm2.Type / .StreamingDevice
 # libscp_core.so: LogMode:[LogToFile, LogToCom, LogToBoth]; production uses 1 with a
 # file name, so 1 = LogToFile (2 = serial console: v0.6.0 wrote nothing to /fs/tmpfs).
-# Files are named "%s_%d" (pss_trace_0, pss_trace_1, ...).
+# Files are named "%s_%d" (pss_trace_00.log ... on the car). 5 x 1 MB on the
+# 23 MB RAM disk: v0.6.1's 5 x 100 KB held only ~16 s of trace.
 TRACE = [(b"MonitorService.LogMode = 1\n", b"MonitorService.LogMode = 1\nMonitorService.ReceiveEnable = 1\n"),
-         (b"MonitorService.LogFileSize = -1\n", b"MonitorService.LogFileSize = 100000\nMonitorService.LogFileCount = 5\n"),
+         (b"MonitorService.LogFileSize = -1\n", b"MonitorService.LogFileSize = 1000000\nMonitorService.LogFileCount = 5\n"),
          (b"MonitorService.LogFileName = /hbsystem/multicore/temic/0\n", b"MonitorService.LogFileName = /fs/tmpfs/pss_trace\n"),
          (b"MonitorService.MonitoringEnable = 0\n", b"MonitorService.MonitoringEnable = 1\n")]
 RM_FIX = [(b"MediaRm2.Type = MEDIA_TYPE_BT_PLAYER\n", b"MediaRm1.Type = MEDIA_TYPE_BT_PLAYER\n"),
@@ -136,6 +137,8 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
         os.makedirs(os.path.join(root, "openhnav", "bin"))
         open(os.path.join(root, "openhnav", "bin", "showScreen"), "wb").write(ss)
         shutil.copytree(scr, os.path.join(root, "openhnav", "screens"))
+        if variant.endswith("install") and not variant.endswith("uninstall"):
+            open(os.path.join(root, "RESET_BT_HISTORY"), "wb").close()   # v0.7: one-shot
         if variant.endswith("uninstall"):
             open(os.path.join(root, "UNINSTALL"), "wb").close()
         for p in ("copie_scr.sh", "openhnav/run.sh", "openhnav/payload/startUsrPssBss.sh"):

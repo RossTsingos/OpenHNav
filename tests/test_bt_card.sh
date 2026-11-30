@@ -76,7 +76,7 @@ echo "$@" >> "$PSSLOG"; sleep ${PSSLIFE:-30}; exit 1
 X
 chmod +x $T/bin/PSSBSSProcess
 H=$R/HBpersistence/OpenHNav
-mkhook() { sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#D=/HBpersistence/OpenHNav#D=$H#" \
+mkhook() { sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#D=/HBpersistence/OpenHNav#D=$H#" -e "s#^P=/HBpersistence#P=$R/HBpersistence#" \
     -e "s#sleep 5#sleep 1#" $R/HBpersistence/startUsrPssBss.sh > $T/hook; }
 mkhook; rm -f $H/fails $H/pssbss.log
 run_hook() { PATH=$QPATH:$T/bin PSSLOG=$1 PSSLIFE=$2 $SH $T/hook; }
@@ -102,6 +102,17 @@ pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 1
 echo 1 > $H/fails; run_hook $T/pss6 30; sleep 3
 ok "v2 kept while healthy"     'head -1 $T/pss6 | grep -q pss_v2.cfg && [ "$(cat $H/fails)" = 1 ]'
 pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
+# one-shot device-list reset, before the stack starts
+echo ddb > $R/HBpersistence/bss.ddb; echo bak > $R/HBpersistence/bss.bak; : > $H/reset_bt_history; rm -f $H/fails
+run_hook $T/pss7 30; sleep 2
+ok "device list moved aside"   '[ ! -f $R/HBpersistence/bss.ddb ] && [ ! -f $R/HBpersistence/bss.bak ] && [ "$(cat $H/bss_removed/bss.ddb.*)" = ddb ] && [ "$(cat $H/bss_removed/bss.bak.*)" = bak ]'
+ok "reset is one-shot, logged" '[ ! -f $H/reset_bt_history ] && grep -q "Bluetooth device list cleared" $H/pssbss.log'
+ok "stack still started"       'head -1 $T/pss7 | grep -q pss_v3.cfg'
+pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
+echo new > $R/HBpersistence/bss.ddb; run_hook $T/pss8 30; sleep 2
+ok "no reset without request"  '[ "$(cat $R/HBpersistence/bss.ddb)" = new ]'
+pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
+rm -f $R/HBpersistence/bss.ddb; rm -rf $H/bss_removed
 # a healthy variant is left alone
 rm -f $H/fails; run_hook $T/pss5 30; sleep 3
 ok "healthy v3 left running"   'head -1 $T/pss5 | grep -q pss_v3.cfg && [ "$(grep -c . $T/pss5)" -eq 1 ] && [ ! -f $H/fails ]'
@@ -109,12 +120,22 @@ pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 echo 3 > $H/fails
 echo "   (diagnostics) run the card now: failure count must be collected, then cleared"
 mkdir -p $R/fs/tmpfs; echo "trace data" > $R/fs/tmpfs/pss_trace_0; echo more > $R/fs/tmpfs/pss_trace_1
+echo ddbdata > $R/HBpersistence/bss.ddb
 FAKE_PSS=1; export FAKE_PSS; card OpenHNav-BT-install $R; unset FAKE_PSS
+ok "device list copied to card" 'grep -q ddbdata $T/sd/openhnav/backup/*/bss.ddb'
+rm -f $R/HBpersistence/bss.ddb
 ok "trace files collected"   'ls $T/sd/openhnav/backup/*/pss_trace_0 $T/sd/openhnav/backup/*/pss_trace_1 >/dev/null && grep -q "bt trace     : 2 file(s)" $T/sd/openhnav/log.txt'
 ok "RESULT OK"                 'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
 ok "bt log + fails + slog saved" 'ls $T/sd/openhnav/backup/*/pssbss.log $T/sd/openhnav/backup/*/fails $T/sd/openhnav/backup/*/sloginfo.txt >/dev/null && grep -q crashed $T/sd/openhnav/backup/*/sloginfo.txt'
 ok "summary in log"            'grep -q "bt failures  : 3" $T/sd/openhnav/log.txt && grep -q "1 thread(s) running" $T/sd/openhnav/log.txt'
 ok "count cleared"             '[ ! -f $H/fails ]'
+ok "reset requested by card"   '[ -f $H/reset_bt_history ] && grep -q "will be cleared at the next MMI start" $T/sd/openhnav/log.txt'
+ok "RESET file removed from card" '[ ! -f $T/sd/RESET_BT_HISTORY ] && grep -q "removed from the card (one-shot)" $T/sd/openhnav/log.txt'
+rm -f $H/reset_bt_history
+# second run of the same card (step e): no new reset request
+PATH=$QPATH OPENHNAV_TEST_SS=$T/ss OPENHNAV_TEST_ROOT=$R $SH $T/sd/openhnav/run.sh $T/sd > $T/out2.txt 2>&1
+ok "second run: no new reset"  '[ ! -f $H/reset_bt_history ]'
+rm -f $H/reset_bt_history
 
 echo "5. uninstall"; card OpenHNav-BT-uninstall $R
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'

@@ -1,0 +1,21 @@
+Thu Jan 01 00:00:26 UTC 1970 patched pss.cfg started, pid 167999
+Thu Jan 01 00:00:56 UTC 1970 patched exited: starting stock pss.cfg
+Thu Jan 01 00:00:25 UTC 1970 start: patched pss.cfg, pid 184383 (failures so far: 0)
+Thu Jan 01 00:00:36 UTC 1970 patched pid 184383 exited after ~10 s: starting stock pss.cfg (failure 1 of 3)
+Thu Jan 01 00:00:36 UTC 1970 stock started, pid 237628
+Thu Jan 01 00:00:25 UTC 1970 start: variant v1 (/HBpersistence/OpenHNav/pss_v1.cfg), pid 184383
+Thu Jan 01 00:02:26 UTC 1970 variant v1 still running after 120 s
+Thu Jan 01 00:00:25 UTC 1970 start: variant v1 (/HBpersistence/OpenHNav/pss_v1.cfg), pid 184383
+Thu Jan 01 00:02:26 UTC 1970 variant v1 still running after 120 s
+Thu Jan 01 00:00:26 UTC 1970 start: variant v1 (/HBpersistence/OpenHNav/pss_v1.cfg), pid 184383
+Thu Jan 01 00:00:27 UTC 1970 start: variant v1 (/HBpersistence/OpenHNav/pss_v1.cfg), pid 184383
+Thu Jan 01 00:00:26 UTC 1970 start: variant v1 (/HBpersistence/OpenHNav/pss_v1.cfg), pid 184383
+Thu Jan 01 00:02:27 UTC 1970 variant v1 still running after 120 s
+Thu Jan 01 00:00:23 UTC 1970 start: variant v2 (/HBpersistence/OpenHNav/pss_v2.cfg), pid 184383
+Thu Jan 01 00:02:24 UTC 1970 variant v2 still running after 120 s
+Thu Jan 01 00:00:26 UTC 1970 start: variant v2 (/HBpersistence/OpenHNav/pss_v2.cfg), pid 184383
+Thu Jan 01 00:00:25 UTC 1970 start: variant v2 (/HBpersistence/OpenHNav/pss_v2.cfg), pid 184383
+Thu Jan 01 00:02:27 UTC 1970 variant v2 still running after 120 s
+Thu Jan 01 00:00:26 UTC 1970 start: variant v3 (/HBpersistence/OpenHNav/pss_v3.cfg), pid 184383
+Thu Jan 01 00:00:25 UTC 1970 start: variant v3 (/HBpersistence/OpenHNav/pss_v3.cfg), pid 184383
+Thu Jan 01 00:02:26 UTC 1970 variant v3 still running after 120 s

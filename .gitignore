@@ -11,3 +11,7 @@ analysis/repos/
 
 # Built SD cards contain a factory-derived pss.cfg; rebuild with tools/build_bt_card.py
 out/
+
+# Bluetooth device lists copied off the car hold pairing keys: never commit
+bss.ddb*
+bss.bak*

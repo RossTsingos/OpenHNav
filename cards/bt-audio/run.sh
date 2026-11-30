@@ -137,6 +137,10 @@ for f in pssbss.log pssbss.log.old fails; do
     [ -f $MYDIR/$f ] && cp $MYDIR/$f "$BK/$f"
 done
 sloginfo > "$BK/sloginfo.txt" 2>&1
+# Bluetooth device list (contains pairing data: kept on the card, never in git)
+for f in bss.ddb bss.bak; do
+    [ -f $PERSIST/$f ] && cp $PERSIST/$f "$BK/$f"
+done
 # Bluetooth stack message trace (v3 writes it to the RAM disk)
 for f in $R/fs/tmpfs/pss_trace*; do
     [ -f "$f" ] && cp "$f" "$BK/" 2>>"$LOG"
@@ -222,6 +226,13 @@ if [ "$MODE" = "install" ]; then
         rm -f $TMP
     fi
     rm -f $MYDIR/fails && log "   Bluetooth failure count cleared (fresh attempt)"
+    if [ -f "$SD/RESET_BT_HISTORY" ] || [ -f "$SD/RESET_BT_HISTORY.txt" ]; then
+        : > $MYDIR/reset_bt_history &&
+            log "   Bluetooth device list will be cleared at the next MMI start (re-pair the phone)"
+        # one-shot on the card too: a second run of this card must not reset again
+        rm -f "$SD/RESET_BT_HISTORY" "$SD/RESET_BT_HISTORY.txt" &&
+            log "   RESET_BT_HISTORY removed from the card (one-shot)"
+    fi
     [ $ERR -eq 0 ] && : > $PERSIST/OpenHNav/bt_media_on && log "   flag set: $FLAG"
     finish
 
