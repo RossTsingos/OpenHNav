@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.8.1"
+VERSION = "0.9.0"
 # cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
 OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790,2635454293 1879,2078068311 2478"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.6.x, v0.7.0
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
@@ -116,13 +116,14 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
     vs = variants(pss)
 
     hook = open(os.path.join(SRC, "startUsrPssBss.sh"), "rb").read()
+    clean = open(os.path.join(SRC, "cleanupUsrPssBss.sh"), "rb").read()
     launcher = open(os.path.join(SRC, "launcher.sh"), "rb").read()
     run = open(os.path.join(SRC, "run.sh"), "rb").read()
-    for n, d in [("hook", hook), ("launcher", launcher), ("run.sh", run)]:
+    for n, d in [("cleanup", clean), ("hook", hook), ("launcher", launcher), ("run.sh", run)]:
         check_lf(n, d)
 
     vals = {b"@@PSS_FACTORY@@": posix_cksum(pss), b"@@PSS_V1@@": posix_cksum(vs[0]), b"@@PSS_V2@@": posix_cksum(vs[1]), b"@@PSS_V3@@": posix_cksum(vs[2]), b"@@PSS_V4@@": posix_cksum(vs[3]),
-            b"@@HOOK_SUM@@": posix_cksum(hook), b"@@OLD_HOOK_SUMS@@": OLD_HOOK_SUMS, b"@@VERSION@@": VERSION}
+            b"@@HOOK_SUM@@": posix_cksum(hook), b"@@CLEAN_SUM@@": posix_cksum(clean), b"@@OLD_HOOK_SUMS@@": OLD_HOOK_SUMS, b"@@VERSION@@": VERSION}
     # cross-check our cksum against the host's POSIX cksum
     host = subprocess.run(["cksum", pss_path], capture_output=True, text=True).stdout.split()
     if " ".join(host[:2]) != vals[b"@@PSS_FACTORY@@"]:
@@ -142,6 +143,7 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
         for i, v in enumerate(vs, 1):
             open(os.path.join(root, "openhnav", "payload", f"pss_v{i}.cfg"), "wb").write(v)
         open(os.path.join(root, "openhnav", "payload", "startUsrPssBss.sh"), "wb").write(hook)
+        open(os.path.join(root, "openhnav", "payload", "cleanupUsrPssBss.sh"), "wb").write(clean)
         shutil.copy(os.path.join(SRC, "README.txt"), os.path.join(root, "README.txt"))
         os.makedirs(os.path.join(root, "openhnav", "bin"))
         open(os.path.join(root, "openhnav", "bin", "showScreen"), "wb").write(ss)
@@ -154,7 +156,7 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
             open(os.path.join(root, "RESET_BT_HISTORY"), "wb").close()
         if variant.endswith("uninstall"):
             open(os.path.join(root, "UNINSTALL"), "wb").close()
-        for p in ("copie_scr.sh", "openhnav/run.sh", "openhnav/payload/startUsrPssBss.sh"):
+        for p in ("copie_scr.sh", "openhnav/run.sh", "openhnav/payload/startUsrPssBss.sh", "openhnav/payload/cleanupUsrPssBss.sh"):
             os.chmod(os.path.join(root, p), 0o755)
         assert xcode(open(os.path.join(root, "copie_scr.sh"), "rb").read()) == launcher
         print(f"built {root}")

@@ -25,8 +25,12 @@ INSTALL card (folder OpenHNav-BT-install)
      records on a later reconnect, which is what the test avoids.
 
 UNINSTALL card (folder OpenHNav-BT-uninstall: the same plus an empty
-file named UNINSTALL). Same steps. Puts back the stock Bluetooth start and
-removes the one OpenHNav line from lsd.sh.
+file named UNINSTALL). Same steps. It removes the OpenHNav line from lsd.sh
+and replaces the OpenHNav Bluetooth hook with a ONE-SHOT CLEANUP: at the next
+MMI start the Bluetooth device list is moved aside (this firmware corrupts its
+own A2DP history records, which would otherwise keep the Bluetooth menus
+busy), the cleanup deletes itself, and the factory Bluetooth start is used
+from then on. After that restart, pair the phone again for calls.
 
 If the MMI screen does not come back after the restart, insert the UNINSTALL
 card, wait 2 minutes (the screen may not show anything), remove it and

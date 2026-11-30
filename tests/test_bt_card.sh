@@ -143,7 +143,16 @@ rm -f $H/reset_bt_history
 
 echo "5. uninstall"; card OpenHNav-BT-uninstall $R
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
-ok "hook removed"           '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
+ok "cleanup hook installed" 'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-uninstall/openhnav/payload/cleanupUsrPssBss.sh && [ "$(stat -f %Lp $R/HBpersistence/startUsrPssBss.sh)" = 755 ]'
+ok "uninstall log explains re-pair" 'grep -q "Pair the phone again after that restart" $T/sd/openhnav/log.txt'
+# the cleanup hook at the next start: device list aside, self-delete, factory start
+echo ddb > $R/HBpersistence/bss.ddb; echo bak > $R/HBpersistence/bss.bak
+sed -e "s#/usr/bin/PSSBSSProcess#$T/bin/PSSBSSProcess#g" -e "s#^D=/HBpersistence/OpenHNav#D=$R/HBpersistence/OpenHNav#" -e "s#^P=/HBpersistence#P=$R/HBpersistence#" $R/HBpersistence/startUsrPssBss.sh > $T/cleanhook
+PATH=$QPATH:$T/bin PSSLOG=$T/pssC PSSLIFE=2 $SH $T/cleanhook; sleep 1
+ok "cleanup: device list moved" '[ ! -f $R/HBpersistence/bss.ddb ] && [ ! -f $R/HBpersistence/bss.bak ] && [ "$(cat $R/HBpersistence/OpenHNav/bss_removed/bss.ddb.uninstall.*)" = ddb ]'
+ok "cleanup: deleted itself"    '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
+ok "cleanup: factory start"     '[ "$(cat $T/pssC)" = "-f /mnt/sss/general/pss.cfg" ]'
+pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 3
 ok "flag removed"           '[ ! -f $R/HBpersistence/OpenHNav/bt_media_on ]'
 ok "screens: uninstall"     '[ "$(seq)" = "uninstall_running uninstall_done" ]'
 ok "no OpenHNav line"       '! grep -q OpenHNav $L'
@@ -189,6 +198,10 @@ card OpenHNav-BT-install $R
 ok "RESULT OK"              'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
 ok "hook is v0.3"           'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-install/openhnav/payload/startUsrPssBss.sh'
 mkroot $R; cp $(dirname $0)/fixtures-hook-v0.2.sh $R/HBpersistence/startUsrPssBss.sh; card OpenHNav-BT-uninstall $R
-ok "uninstall removes a v0.2 hook" '[ ! -f $R/HBpersistence/startUsrPssBss.sh ]'
+ok "uninstall replaces a v0.2 hook with cleanup" 'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-uninstall/openhnav/payload/cleanupUsrPssBss.sh'
+mkroot $R; card OpenHNav-BT-uninstall $R
+ok "uninstall with no hook installs cleanup" 'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-uninstall/openhnav/payload/cleanupUsrPssBss.sh'
+card OpenHNav-BT-install $R
+ok "install replaces a cleanup hook" 'grep -q "RESULT: OK" $T/sd/openhnav/log.txt && cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/OpenHNav-BT-install/openhnav/payload/startUsrPssBss.sh'
 
 echo; echo "passed $pass, failed $fail"; rm -rf $T; [ $fail = 0 ]

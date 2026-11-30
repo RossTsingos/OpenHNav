@@ -61,6 +61,23 @@ this exact unit.
 | — | 0.8.0 | v4 = traced v3 + `Media1.ControllerAutoConnect = 1` (accept the phone's AVRCP instead of running the broken reject path) + `BSS_AVRCP.MaxControllerConnections = 2` (spare slot). Order: v4, v2, v1, stock. `RESET_BT_HISTORY` is no longer shipped. Traces and `sloginfo` are gitignored (phonebook data). 69 checks |
 | 2026-11-30 | 0.8.0 | Still "No device connected"; the user also saw an "Enter PIN: null" pairing dialog when connecting the audio player, and suspected handsfree and the media player were competing. **The trace confirms it, and shows the history loop is back** (5,516 failed `address=''` removes). The history was corrupt at 158 s of this session, while the v0.7.0 session had kept it clean for ~10 min after the reset. **`bss.ddb` format** (header `DDB v4.0`): history records are 50 bytes (18-byte address field = 17 characters + NUL, then a 32-byte service field), behind an 8-byte list header (`00 12 00 10` + count). In the corrupted record the address terminator is overwritten (`0x74` 't', earlier also `0x40` '@'), giving `…C5tA2DP_SOURCE`. So the firmware corrupts A2DP history records **in-session** on reconnect/update, not at load. Bytes 24–39 (16 bytes, the link key) changed between the two copies, so the phone was re-paired (the "PIN: null" dialog). The 4-byte tail is a checksum of unknown algorithm (no CRC-32 variant matches), so a hand-repaired file risks rejection. At 196.7 s the HMI also rejects the phone's `HFPGW` connection, and `BSS_HFP_Reject` fails |
 | — | 0.8.1 | **Clean-session test of the AVRCP fix**: ships `RESET_BT_HISTORY` again, so the whole test runs in the first session after a reset, before the firmware corrupts its history. The snapshot logs the number of corrupt records (`grep` for an address followed by a letter or '@'), which also tests `grep` on a binary file on the unit. 70 checks |
+| 2026-11-30 | 0.8.1 | **The clean-session test fails too.** Even in the first session after a reset, `bss.ddb` held 5 history records within 49 s of start, **two of them already corrupted** (address terminator `0x74`), and the HMI remove loop restarted (2,647 failed removes). With `ControllerAutoConnect = 1`, the phone's profiles connect automatically, so the firmware updates its A2DP history sooner and corrupts it sooner. A2DP's own connect then failed (`REASON_UNKNOWN`) inside the loop. The unit's `grep` reported 0 corrupt records, so it cannot detect them in the binary file. **Conclusion: the remaining blocker is a firmware defect in the A2DP connection-history code (`PSSBSSProcess`, `ifs-root`); no configuration setting reaches it** |
+| — | 0.9.0 | **Clean uninstall.** The firmware's corrupt A2DP history records would keep the HMI loop running even on the factory configuration, so UNINSTALL now installs a one-shot cleanup hook (`cleanupUsrPssBss.sh`): at the next start it moves `bss.ddb`/`bss.bak` aside (kept), deletes itself and starts the factory configuration. Install recognises the cleanup hook as ours. 76 checks |
+
+## Status and options (2026-11-30)
+
+Verified on the car: gate 2 (Media menu entry), a stable A2DP-capable stack
+(v1/v2), pairing, handsfree, A2DP streaming with AVRCP metadata on the phone,
+and `MediaPlayer` reporting CONNECTED. **Not achievable by configuration:** the
+HMI's source switch-over. It is blocked by (a) A2DP connection-history records
+that the stack corrupts in-session, which drive the HMI into an endless remove
+loop, and (b) the HMI's own handling of AVRCP and HFP rejects.
+
+| Option | What it takes | Assessment |
+|---|---|---|
+| Patch `PSSBSSProcess` (history record write) | SH-4 reverse engineering, plus rewriting the `ifs-root` flash image | Not recommended: high risk, not easily reversible, against the project's no-image-modification rule |
+| Bluetooth receiver into the AMI/AUX input | Off-the-shelf part; the "External audio input" source is already active on this car | **Recommended** for working Bluetooth audio now; factory-supported path; Option C in the brief |
+| Option C coprocessor (Linux SBC) | USB-Ethernet + AMI audio | The long-term route for AirPlay, CarPlay and similar |
 
 ### v0.4.0 variants (evidence from `pss.cfg`)
 

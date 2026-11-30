@@ -31,6 +31,7 @@ BK=$CARD/backup/$STAMP
 PSS_FACTORY="@@PSS_FACTORY@@"
 PSS_V1="@@PSS_V1@@"; PSS_V2="@@PSS_V2@@"; PSS_V3="@@PSS_V3@@"; PSS_V4="@@PSS_V4@@"
 HOOK_SUM="@@HOOK_SUM@@"
+CLEAN_SUM="@@CLEAN_SUM@@"   # one-shot cleanup hook installed by UNINSTALL
 OLD_HOOK_SUMS="@@OLD_HOOK_SUMS@@"   # earlier OpenHNav hooks, replaced on install
 
 PERSIST=$R/HBpersistence
@@ -177,7 +178,7 @@ if [ "$MODE" = "install" ]; then
 
     # --- Gate 1: Bluetooth profiles (pss.cfg via the factory hook) --------
     log ""; log ">> gate 1: A2DP_SINK + AVRCP_CONTROLLER (startUsrPssBss.sh hook)"
-    if [ -f $HOOK ] && [ "$(sum $HOOK)" != "$HOOK_SUM" ] && ! ours_old $HOOK; then
+    if [ -f $HOOK ] && [ "$(sum $HOOK)" != "$HOOK_SUM" ] && [ "$(sum $HOOK)" != "$CLEAN_SUM" ] && ! ours_old $HOOK; then
         bad "a different $HOOK already exists (saved to card); gate 1 left alone"
     elif [ "$(sum $PSS_LIVE)" != "$PSS_FACTORY" ]; then
         bad "live pss.cfg is not the factory file this card was built for (saved to card); gate 1 left alone"
@@ -246,9 +247,21 @@ else    # uninstall
 # =============================================================================
     log ""; log ">> uninstall"
     rm -f $PERSIST/OpenHNav/bt_media_on && log "   flag removed (gate 2 is now inactive)"
-    if [ -f $HOOK ] && { [ "$(sum $HOOK)" = "$HOOK_SUM" ] || ours_old $HOOK; }; then
-        rm -f $HOOK && log "   removed $HOOK (stock Bluetooth start restored)"
-    elif [ -f $HOOK ]; then
+    # The firmware corrupts its own A2DP history records in bss.ddb, and those
+    # would keep the HMI in its history-remove loop even on the factory
+    # configuration. So instead of just deleting our hook, install a one-shot
+    # cleanup hook: at the next start it moves bss.ddb/bss.bak aside, deletes
+    # itself and starts the factory configuration.
+    if [ ! -f $HOOK ] || [ "$(sum $HOOK)" = "$HOOK_SUM" ] || [ "$(sum $HOOK)" = "$CLEAN_SUM" ] || ours_old $HOOK; then
+        if put "$CARD/payload/cleanupUsrPssBss.sh" $HOOK 755 "$CLEAN_SUM"; then
+            log "   one-shot cleanup installed: at the next MMI start the Bluetooth device"
+            log "   list is moved aside, then the factory Bluetooth start is used for good."
+            log "   Pair the phone again after that restart."
+        else
+            rm -f $HOOK
+            bad "could not install the cleanup hook; removed $HOOK (factory start; device list NOT cleaned)"
+        fi
+    else
         bad "$HOOK is not ours; left alone"
     fi
     if [ "$(nmark $LSD)" != "0" ]; then
