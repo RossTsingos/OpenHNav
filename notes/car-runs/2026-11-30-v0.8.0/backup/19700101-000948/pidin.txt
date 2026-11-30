@@ -1,0 +1,608 @@
+     pid tid name               prio STATE       Blocked         
+       1   1 procnto              0f READY                       
+       1   2 procnto             21r RECEIVE     1               
+       1   3 procnto             64r RUNNING                     
+       1   5 procnto             64r RECEIVE     1               
+       1   6 procnto             10r RECEIVE     1               
+       1  10 procnto             65r RECEIVE     1               
+       1  11 procnto             64r RECEIVE     1               
+       1  12 procnto             10r RECEIVE     1               
+       1  13 procnto             64r RECEIVE     1               
+       1  16 procnto             10r RECEIVE     1               
+       1  22 procnto             10r RECEIVE     1               
+   12290   1 t/sbin/devc-sersci  65r RECEIVE     1               
+   12290   2 t/sbin/devc-sersci  10r SIGWAITINFO                 
+   12291   1 ot/usr/bin/slogger  64r RECEIVE     1               
+   28676   1 /ifs-root/bin/fesh  10r REPLY       1               
+   32773   1 in/srv-starter-QNX  10r RECEIVE     1               
+   32773   2 in/srv-starter-QNX  30r SIGWAITINFO                 
+   32774   1 /ifs-root/bin/fesh  10r REPLY       12290           
+   32775   1 usr/bin/pci-sh7785  10r RECEIVE     1               
+   32775   2 usr/bin/pci-sh7785  21r INTR                        
+   36873   1 n/devb-eide-hbfpga  10r SIGWAITINFO                 
+   36873   2 n/devb-eide-hbfpga  21r RECEIVE     1               
+   36873   3 n/devb-eide-hbfpga  21r RECEIVE     4               
+   36873   4 n/devb-eide-hbfpga  10r RECEIVE     10              
+   36873   5 n/devb-eide-hbfpga  10r RECEIVE     7               
+   36873   6 n/devb-eide-hbfpga  10r RECEIVE     7               
+   36873   7 n/devb-eide-hbfpga  10r RECEIVE     14              
+   36873   8 n/devb-eide-hbfpga  10r RECEIVE     17              
+   36873   9 n/devb-eide-hbfpga  10r RECEIVE     7               
+   36873  11 n/devb-eide-hbfpga  10r RECEIVE     14              
+   36873  12 n/devb-eide-hbfpga  10r RECEIVE     7               
+   36873  13 n/devb-eide-hbfpga  21r RECEIVE     7               
+   36875   1 /sbin/devf-generic  10r SIGWAITINFO                 
+   36875   2 /sbin/devf-generic  64r RECEIVE     1               
+   36875   3 /sbin/devf-generic  10r RECEIVE     1               
+   36875   4 /sbin/devf-generic  10r RECEIVE     1               
+   36875   5 /sbin/devf-generic  10r RECEIVE     1               
+   36876   1 ot/usr/bin/dev-ipc  16r RECEIVE     4               
+   36876   2 ot/usr/bin/dev-ipc  21r RECEIVE     1               
+   36877   1 sr/bin/dev-sysregs  11r RECEIVE     1               
+   36877   2 sr/bin/dev-sysregs  63r INTR                        
+   36877   3 sr/bin/dev-sysregs  10r INTR                        
+   36878   1 s-root/sbin/io-net  10r SIGWAITINFO                 
+   36878   2 s-root/sbin/io-net  11r RECEIVE     5               
+   36878   3 s-root/sbin/io-net  10r RECEIVE     1               
+   36878   4 s-root/sbin/io-net  10r RECEIVE     1               
+   36878   5 s-root/sbin/io-net  10r RECEIVE     1               
+   36878   6 s-root/sbin/io-net  21r RECEIVE     29              
+   36878   7 s-root/sbin/io-net  21r RECEIVE     32              
+   36879   1 usr/bin/multicored  11f SIGWAITINFO                 
+   36879   2 usr/bin/multicored  10r RECEIVE     1               
+   36879   3 usr/bin/multicored  11f CONDVAR     806028c         
+   36879   4 usr/bin/multicored  10r NANOSLEEP                   
+   36880   1 root/sbin/devf-ram  10r SIGWAITINFO                 
+   36880   2 root/sbin/devf-ram  11r RECEIVE     1               
+   36880   3 root/sbin/devf-ram  11r RECEIVE     1               
+   36880   4 root/sbin/devf-ram  10r RECEIVE     1               
+   36880   5 root/sbin/devf-ram  11r RECEIVE     1               
+   36882   1 /bin/devg-NVMiniRM  15r RECEIVE     1               
+   36882   2 /bin/devg-NVMiniRM  21f READY                       
+   40977   1 usr/bin/devg-NVMEM  10r SEM         5c5add24        
+   40981   1 ot/usr/sbin/dumper  10r RECEIVE     1               
+   40982   1 t/usr/apps/dev-irc  10r RECEIVE     1               
+   40982   2 t/usr/apps/dev-irc  10r REPLY       12291           
+   40982   3 t/usr/apps/dev-irc  10r SIGWAITINFO                 
+   40982   4 t/usr/apps/dev-irc  10r REPLY       139306          
+   45079   1 /usr/bin/dev-nvram  10r RECEIVE     1               
+   45080   1 ot/usr/bin/dev-mlb  21r RECEIVE     1               
+   45080   2 ot/usr/bin/dev-mlb  21r RECEIVE     17              
+   45080   3 ot/usr/bin/dev-mlb  21r RECEIVE     23              
+   45081   1 bin/devc-ser8250hb  10r RECEIVE     1               
+   45082   1 t/ifs-root/bin/ksh  10r SIGSUSPEND                  
+   45083   1 r/bin/dev-mv2trace  10r RECEIVE     1               
+   45083   2 r/bin/dev-mv2trace  10r SIGWAITINFO                 
+   45086   1 r/bin/vdev-flexgps  18r READY                       
+   45086   2 r/bin/vdev-flexgps  10r NANOSLEEP                   
+   45086   3 r/bin/vdev-flexgps  10r REPLY       12290           
+   45086   4 r/bin/vdev-flexgps  10r RECEIVE     1               
+   45086   5 r/bin/vdev-flexgps  10r RECEIVE     1               
+   57373   1 ifs-root/j9/bin/j9  10r CONDVAR     805c1ec         
+   57373   2 ifs-root/j9/bin/j9  16r CONDVAR     805b4b4         
+   57373   3 ifs-root/j9/bin/j9  10r CONDVAR     805c354         
+   57373   4 ifs-root/j9/bin/j9  10r CONDVAR     805c744         
+   57373   5 ifs-root/j9/bin/j9  10r CONDVAR     805c7d4         
+   57373   6 ifs-root/j9/bin/j9  10r CONDVAR     805bdc4         
+   57373   7 ifs-root/j9/bin/j9  15r CONDVAR     805c840         
+   57373   8 ifs-root/j9/bin/j9  10r CONDVAR     9935180         
+   57373   9 ifs-root/j9/bin/j9  10r CONDVAR     939fd80         
+   57373  10 ifs-root/j9/bin/j9  10r CONDVAR     805c8ac         
+   57373  11 ifs-root/j9/bin/j9  10r REPLY       45083           
+   57373  12 ifs-root/j9/bin/j9  11r REPLY       127019          
+   57373  13 ifs-root/j9/bin/j9  10r CONDVAR     937d748         
+   57373  14 ifs-root/j9/bin/j9  10r CONDVAR     937d76c         
+   57373  15 ifs-root/j9/bin/j9  10r CONDVAR     937d7d8         
+   57373  16 ifs-root/j9/bin/j9  10r CONDVAR     937d844         
+   57373  17 ifs-root/j9/bin/j9  10r CONDVAR     937dcc4         
+   57373  18 ifs-root/j9/bin/j9  10r CONDVAR     937d8b0         
+   57373  19 ifs-root/j9/bin/j9  10r CONDVAR     937da84         
+   57373  20 ifs-root/j9/bin/j9  10r CONDVAR     937d964         
+   57373  21 ifs-root/j9/bin/j9  10r CONDVAR     937d88c         
+   57373  22 ifs-root/j9/bin/j9  15r CONDVAR     937d8f8         
+   57373  23 ifs-root/j9/bin/j9  10r CONDVAR     937da60         
+   57373  24 ifs-root/j9/bin/j9  14r CONDVAR     937d9f4         
+   57373  25 ifs-root/j9/bin/j9  10r CONDVAR     937d988         
+   57373  26 ifs-root/j9/bin/j9  10r CONDVAR     937d8d4         
+   57373  27 ifs-root/j9/bin/j9  10r CONDVAR     937db5c         
+   57373  28 ifs-root/j9/bin/j9  10r CONDVAR     937dbc8         
+   57373  29 ifs-root/j9/bin/j9  10r CONDVAR     937dbec         
+   57373  30 ifs-root/j9/bin/j9  15r CONDVAR     95d9ec8         
+   57373  31 ifs-root/j9/bin/j9  10r CONDVAR     937df94         
+   57373  32 ifs-root/j9/bin/j9  10r CONDVAR     937dd0c         
+   57373  33 ifs-root/j9/bin/j9  10r CONDVAR     937dd30         
+   57373  34 ifs-root/j9/bin/j9  10r CONDVAR     937dd9c         
+   57373  35 ifs-root/j9/bin/j9  10r CONDVAR     937dde4         
+   57373  36 ifs-root/j9/bin/j9  10r CONDVAR     9487710         
+   57373  37 ifs-root/j9/bin/j9  10r CONDVAR     937de74         
+   57373  38 ifs-root/j9/bin/j9  10r CONDVAR     937de08         
+   57373  39 ifs-root/j9/bin/j9  10r CONDVAR     9487734         
+   57373  40 ifs-root/j9/bin/j9  10r CONDVAR     94876ec         
+   57373  41 ifs-root/j9/bin/j9  10r CONDVAR     937df04         
+   57373  42 ifs-root/j9/bin/j9  10r CONDVAR     937df4c         
+   57373  43 ifs-root/j9/bin/j9  10r CONDVAR     948777c         
+   57373  44 ifs-root/j9/bin/j9  10r CONDVAR     94877c4         
+   57373  45 ifs-root/j9/bin/j9  10r CONDVAR     9487830         
+   57373  46 ifs-root/j9/bin/j9  10r CONDVAR     9487854         
+   57373  47 ifs-root/j9/bin/j9  10r CONDVAR     948789c         
+   57373  48 ifs-root/j9/bin/j9  10r CONDVAR     9487908         
+   57373  49 ifs-root/j9/bin/j9  10r CONDVAR     9487998         
+   57373  50 ifs-root/j9/bin/j9  10r CONDVAR     9487974         
+   57373  51 ifs-root/j9/bin/j9  10r CONDVAR     9487b24         
+   57373  52 ifs-root/j9/bin/j9  10r CONDVAR     9487a28         
+   57373  53 ifs-root/j9/bin/j9  10r CONDVAR     9487adc         
+   57373  54 ifs-root/j9/bin/j9  10r CONDVAR     937dcc4         
+   57373  55 ifs-root/j9/bin/j9  10r CONDVAR     9487b48         
+   57373  56 ifs-root/j9/bin/j9  10r CONDVAR     9487cf8         
+   57373  57 ifs-root/j9/bin/j9  10r CONDVAR     9487d1c         
+   57373  58 ifs-root/j9/bin/j9  10r CONDVAR     9487b6c         
+   57373  59 ifs-root/j9/bin/j9  10r CONDVAR     9487ab8         
+   57373  60 ifs-root/j9/bin/j9  10r CONDVAR     9487cd4         
+   57373  61 ifs-root/j9/bin/j9  10r CONDVAR     937dcc4         
+   57373  62 ifs-root/j9/bin/j9  10r CONDVAR     9487f80         
+   57373  63 ifs-root/j9/bin/j9  10r CONDVAR     9487d64         
+   57373  64 ifs-root/j9/bin/j9  10r CONDVAR     9487fa4         
+   57373  65 ifs-root/j9/bin/j9  10r CONDVAR     9487fc8         
+   57373  66 ifs-root/j9/bin/j9  10r CONDVAR     9935060         
+   57373  67 ifs-root/j9/bin/j9  10r CONDVAR     99350a8         
+   57373  68 ifs-root/j9/bin/j9  10r CONDVAR     99350f0         
+   57373  69 ifs-root/j9/bin/j9  10r CONDVAR     9935138         
+   61471   1 /usr/bin/devg-NVTS  15r RECEIVE     1               
+   61471   2 /usr/bin/devg-NVTS  21f RECEIVE     4               
+   65569   1 /usr/sbin/io-audio  10r SIGWAITINFO                 
+   65569   2 /usr/sbin/io-audio  50r INTR                        
+   65569   3 /usr/sbin/io-audio  50r INTR                        
+   65569   4 /usr/sbin/io-audio  30r RECEIVE     1               
+   65569   5 /usr/sbin/io-audio  64r RECEIVE     1               
+   65569   6 /usr/sbin/io-audio  30r RECEIVE     1               
+   65571   1 s-root/usr/bin/ndr  18r RECEIVE     1               
+   65571   2 s-root/usr/bin/ndr  10r NANOSLEEP                   
+   65571   3 s-root/usr/bin/ndr  10r SIGWAITINFO                 
+   65571   4 s-root/usr/bin/ndr  18r REPLY       45086           
+   65571   5 s-root/usr/bin/ndr  18r REPLY       36876           
+   65571   6 s-root/usr/bin/ndr  10r SEM         5bc15eb4        
+   65571   7 s-root/usr/bin/ndr  10r NANOSLEEP                   
+   65571   8 s-root/usr/bin/ndr  10r NANOSLEEP                   
+   65571   9 s-root/usr/bin/ndr  10r SEM         5bc74414        
+   65572   1 in/io-media-nvidia  15r RECEIVE     1               
+   65572   2 in/io-media-nvidia  15r CONDVAR     8384b40         
+   65572   3 in/io-media-nvidia  15r RECEIVE     4               
+   65572   4 in/io-media-nvidia  10r REPLY       36878           
+   65572   5 in/io-media-nvidia  10r SIGWAITINFO                 
+   65572   6 in/io-media-nvidia  10r CONDVAR     8384f00         
+   65572   7 in/io-media-nvidia  15r CONDVAR     83c10c0         
+   73762   1 sr/sbin/io-display  10r SIGWAITINFO                 
+   73762   3 sr/sbin/io-display  15r RECEIVE     1               
+   73762   4 sr/sbin/io-display  10r RECEIVE     3               
+   73762   5 sr/sbin/io-display  10r RECEIVE     1               
+   73762   6 sr/sbin/io-display  10r RECEIVE     1               
+   73762   7 sr/sbin/io-display  15r RECEIVE     9               
+   73762   8 sr/sbin/io-display  15r SIGWAITINFO                 
+   73762   9 sr/sbin/io-display  15r REPLY       73762           
+   73762  10 sr/sbin/io-display  10r RECEIVE     12              
+   73762  11 sr/sbin/io-display  10r RECEIVE     1               
+   81930   1 usr/bin/srv-hddmgr  10r SIGWAITINFO                 
+   81930   2 usr/bin/srv-hddmgr  10r CONDVAR     8056e50         
+   81930   3 usr/bin/srv-hddmgr  10r CONDVAR     8056e50         
+   81930   4 usr/bin/srv-hddmgr  10r RECEIVE     1               
+   81930   5 usr/bin/srv-hddmgr  10r RECEIVE     1               
+   81930   6 usr/bin/srv-hddmgr  30r RECEIVE     1               
+   81930   7 usr/bin/srv-hddmgr  30r RECEIVE     1               
+   81930   8 usr/bin/srv-hddmgr  10r CONDVAR     8056e50         
+   81930   9 usr/bin/srv-hddmgr  10r CONDVAR     8056e50         
+   94246   1 r/bin/layermanager  64r RECEIVE     1               
+   94246   2 r/bin/layermanager  15r CONDVAR     8054420         
+  102441   1 /bin/dev-videoctrl  10r RECEIVE     1               
+  118824   1 -root/usr/sbin/mcd  10r RECEIVE     1               
+  118824   2 -root/usr/sbin/mcd  10r NANOSLEEP                   
+  118824   3 -root/usr/sbin/mcd  10r SIGWAITINFO                 
+  118824   4 -root/usr/sbin/mcd  10r SIGWAITINFO                 
+  118824   5 -root/usr/sbin/mcd  10r SIGWAITINFO                 
+  127019   1 s/MMI3GApplication  63r SIGWAITINFO                 
+  127019   2 s/MMI3GApplication  10r RECEIVE     1               
+  127019   3 s/MMI3GApplication  10r RECEIVE     4               
+  127019   4 s/MMI3GApplication  10r REPLY       45083           
+  127019   5 s/MMI3GApplication  16r SEM         5814e244        
+  127019   6 s/MMI3GApplication  10r SEM         5814e2e0        
+  127019   7 s/MMI3GApplication  15r SEM         5814e37c        
+  127019   8 s/MMI3GApplication  15r SEM         5814e418        
+  127019   9 s/MMI3GApplication  15r SEM         5814e4b4        
+  127019  10 s/MMI3GApplication  10r SEM         5814e550        
+  127019  11 s/MMI3GApplication  11r SEM         5814e5ec        
+  127019  12 s/MMI3GApplication  10r SEM         5814e688        
+  127019  13 s/MMI3GApplication  10r SEM         5814e724        
+  127019  14 s/MMI3GApplication  15r SEM         5814e7c0        
+  127019  15 s/MMI3GApplication  15r SEM         5814e85c        
+  127019  16 s/MMI3GApplication  10r SEM         5814e8f8        
+  127019  17 s/MMI3GApplication  10r SEM         5814e994        
+  127019  18 s/MMI3GApplication  10r SEM         5814ea30        
+  127019  19 s/MMI3GApplication  10r SEM         5814eacc        
+  127019  20 s/MMI3GApplication  10r SEM         5814eb68        
+  127019  21 s/MMI3GApplication  10r SEM         5814ec04        
+  127019  22 s/MMI3GApplication  10r SEM         5814eca0        
+  127019  23 s/MMI3GApplication  10r SEM         5814ed3c        
+  127019  24 s/MMI3GApplication  10r SEM         5814edd8        
+  127019  25 s/MMI3GApplication  10r SEM         5814ee74        
+  127019  26 s/MMI3GApplication  10r SEM         5814ef10        
+  127019  27 s/MMI3GApplication  10r SEM         5814efac        
+  127019  28 s/MMI3GApplication  10r SEM         5813f048        
+  127019  29 s/MMI3GApplication  10r SEM         5813f0e4        
+  127019  30 s/MMI3GApplication  10r SEM         5813f180        
+  127019  31 s/MMI3GApplication  10r SEM         5813f21c        
+  127019  32 s/MMI3GApplication  11r SEM         5813f2b8        
+  127019  33 s/MMI3GApplication  11r SEM         5813f354        
+  127019  34 s/MMI3GApplication  11r SEM         5813f3f0        
+  127019  35 s/MMI3GApplication  11r SEM         5813f48c        
+  127019  36 s/MMI3GApplication  10r SEM         5813f528        
+  127019  37 s/MMI3GApplication  11r SEM         5813f5c4        
+  127019  38 s/MMI3GApplication  11r SEM         5813f660        
+  127019  39 s/MMI3GApplication  11r SEM         5813f6fc        
+  127019  40 s/MMI3GApplication  11r SEM         5813f798        
+  127019  41 s/MMI3GApplication  11r SEM         5813f834        
+  127019  42 s/MMI3GApplication  11r SEM         5813f8d0        
+  127019  43 s/MMI3GApplication  11r SEM         5813f96c        
+  127019  44 s/MMI3GApplication  11r SEM         5813fa08        
+  127019  45 s/MMI3GApplication  11r SEM         5813faa4        
+  127019  46 s/MMI3GApplication  10r SEM         5813fb40        
+  127019  47 s/MMI3GApplication  11r SEM         5813fbdc        
+  127019  48 s/MMI3GApplication  11r SEM         5813fc78        
+  127019  49 s/MMI3GApplication  10r SEM         5813fd14        
+  127019  50 s/MMI3GApplication  10r SEM         5813fdb0        
+  127019  51 s/MMI3GApplication  10r SEM         5813fe4c        
+  127019  52 s/MMI3GApplication  10r SEM         5813fee8        
+  127019  53 s/MMI3GApplication  10r SEM         5813ff84        
+  127019  54 s/MMI3GApplication  10r SEM         586e0020        
+  127019  55 s/MMI3GApplication  10r SEM         586e00bc        
+  127019  56 s/MMI3GApplication  10r SEM         586e0158        
+  127019  57 s/MMI3GApplication  10r SEM         586e01f4        
+  127019  58 s/MMI3GApplication  10r SEM         586e0290        
+  127019  59 s/MMI3GApplication  10r SEM         586e032c        
+  127019  60 s/MMI3GApplication  10r SEM         586e03c8        
+  127019  61 s/MMI3GApplication  10r SEM         586e0464        
+  127019  62 s/MMI3GApplication  10r SEM         586e0500        
+  127019  63 s/MMI3GApplication  10r SEM         586e059c        
+  127019  64 s/MMI3GApplication  10r SEM         586e0638        
+  127019  65 s/MMI3GApplication  10r SEM         586e06d4        
+  127019  66 s/MMI3GApplication  11r SEM         586e0770        
+  127019  67 s/MMI3GApplication  11r SEM         586e080c        
+  127019  68 s/MMI3GApplication  11r SEM         586e08a8        
+  127019  69 s/MMI3GApplication  11r SEM         586e0944        
+  127019  70 s/MMI3GApplication  11r SEM         586e09e0        
+  127019  71 s/MMI3GApplication  11r SEM         586e0a7c        
+  127019  72 s/MMI3GApplication  10r SEM         586e0b18        
+  127019  73 s/MMI3GApplication  10r SEM         586e0bb4        
+  127019  74 s/MMI3GApplication  11r SEM         586e0c50        
+  127019  75 s/MMI3GApplication  11r SEM         586e0cec        
+  127019  76 s/MMI3GApplication  11r SEM         586e0d88        
+  127019  77 s/MMI3GApplication  11r SEM         586e0e24        
+  127019  78 s/MMI3GApplication  11r SEM         586e0ec0        
+  127019  79 s/MMI3GApplication  11r SEM         586e0f5c        
+  127019  80 s/MMI3GApplication  11r SEM         586e0ff8        
+  127019  81 s/MMI3GApplication  11r SEM         58847094        
+  127019  82 s/MMI3GApplication  11r SEM         58847130        
+  127019  83 s/MMI3GApplication  10r SEM         588471cc        
+  127019  84 s/MMI3GApplication  10r SEM         58847268        
+  127019  85 s/MMI3GApplication  10r SEM         58847304        
+  127019  86 s/MMI3GApplication  11r SEM         588473a0        
+  127019  87 s/MMI3GApplication  10r SEM         5884743c        
+  127019  88 s/MMI3GApplication  10r SEM         588474d8        
+  127019  89 s/MMI3GApplication  11r SEM         58847574        
+  127019  90 s/MMI3GApplication  11r SEM         58847610        
+  127019  91 s/MMI3GApplication  10r SEM         588476ac        
+  127019  92 s/MMI3GApplication  10r SEM         58847748        
+  127019  93 s/MMI3GApplication  10r SEM         588477e4        
+  127019  94 s/MMI3GApplication  10r SEM         58847880        
+  127019  95 s/MMI3GApplication  10r SEM         5884791c        
+  127019  96 s/MMI3GApplication  10r SEM         588479b8        
+  127019  97 s/MMI3GApplication  10r SEM         58847a54        
+  127019  98 s/MMI3GApplication  10r SEM         58847af0        
+  127019  99 s/MMI3GApplication  10r SEM         58847b8c        
+  127019 100 s/MMI3GApplication  10r SEM         58847c28        
+  127019 101 s/MMI3GApplication  10r SEM         58847cc4        
+  127019 102 s/MMI3GApplication  10r SEM         58847d60        
+  127019 103 s/MMI3GApplication  10r SEM         58847dfc        
+  127019 104 s/MMI3GApplication  10r SEM         58847e98        
+  127019 105 s/MMI3GApplication  15r REPLY       36876           
+  127019 106 s/MMI3GApplication  10r REPLY       36876           
+  127019 107 s/MMI3GApplication  11r RECEIVE     7               
+  127019 108 s/MMI3GApplication  16r RECEIVE     12              
+  127019 109 s/MMI3GApplication  16r REPLY       36876           
+  127019 110 s/MMI3GApplication  16r CONDVAR     9d8d69c         
+  127019 111 s/MMI3GApplication  10r REPLY       32773           
+  127019 112 s/MMI3GApplication  15r CONDVAR     785ff40         
+  127019 113 s/MMI3GApplication  10r CONDVAR     784ef4c         
+  127019 114 s/MMI3GApplication  10r CONDVAR     783da9c         
+  127019 115 s/MMI3GApplication  10r REPLY       36878           
+  127019 116 s/MMI3GApplication  10r SEM         c29b188         
+  127019 117 s/MMI3GApplication  10r SIGWAITINFO                 
+  127019 118 s/MMI3GApplication  10r SIGWAITINFO                 
+  127019 119 s/MMI3GApplication  10r SEM         585ab4a0        
+  127019 120 s/MMI3GApplication  11r SEM         585ab4e8        
+  127019 121 s/MMI3GApplication  10r SEM         585ab1d0        
+  127019 122 s/MMI3GApplication  10r READY                       
+  127019 123 s/MMI3GApplication  12r READY                       
+  127019 124 s/MMI3GApplication  10r SEM         585ab2a8        
+  127019 125 s/MMI3GApplication  10r READY                       
+  127019 126 s/MMI3GApplication  10r SEM         585ab338        
+  127019 127 s/MMI3GApplication  10r SEM         585ab380        
+  127019 128 s/MMI3GApplication  10r SEM         585ab458        
+  127019 129 s/MMI3GApplication  18r REPLY       65571           
+  127019 130 s/MMI3GApplication  10r SEM         585ab218        
+  127019 131 s/MMI3GApplication  10r SEM         585ab188        
+  127019 132 s/MMI3GApplication  10r SEM         585ab728        
+  127019 133 s/MMI3GApplication  10r CONDVAR     76faf4c         
+  127019 134 s/MMI3GApplication  10r SEM         585ab800        
+  127019 135 s/MMI3GApplication  10r SEM         585ab848        
+  127019 136 s/MMI3GApplication  10r SEM         585ab890        
+  127019 137 s/MMI3GApplication  10r SEM         585ab8d8        
+  127019 138 s/MMI3GApplication  10r SEM         585ab7b8        
+  127019 139 s/MMI3GApplication  10r SEM         585ab9b0        
+  127019 140 s/MMI3GApplication  10r SEM         585ab968        
+  127019 141 s/MMI3GApplication  10r REPLY       163899          
+  127019 142 s/MMI3GApplication  10r CONDVAR     765df4c         
+  127019 143 s/MMI3GApplication  10r REPLY       139306          
+  127019 144 s/MMI3GApplication  12r RECEIVE     16              
+  127019 145 s/MMI3GApplication  10r CONDVAR     762ef48         
+  127019 146 s/MMI3GApplication  12r RECEIVE     18              
+  127019 147 s/MMI3GApplication  10r RECEIVE     22              
+  127019 148 s/MMI3GApplication  10r CONDVAR     75fbf4c         
+  127019 149 s/MMI3GApplication  10r RECEIVE     25              
+  127019 150 s/MMI3GApplication  10r CONDVAR     75d9f4c         
+  127019 151 s/MMI3GApplication  10r CONDVAR     75c8f4c         
+  127019 152 s/MMI3GApplication  10r CONDVAR     75b7f4c         
+  127019 153 s/MMI3GApplication  10r CONDVAR     75a6f4c         
+  127019 154 s/MMI3GApplication  10r SIGWAITINFO                 
+  127019 155 s/MMI3GApplication  10r REPLY       139313          
+  127019 156 s/MMI3GApplication  10r REPLY       184383          
+  127019 157 s/MMI3GApplication  10r REPLY       184383          
+  127019 158 s/MMI3GApplication  10r REPLY       184383          
+  127019 159 s/MMI3GApplication  10r REPLY       184383          
+  127019 160 s/MMI3GApplication  10r REPLY       184383          
+  127019 161 s/MMI3GApplication  10r REPLY       184383          
+  127019 162 s/MMI3GApplication  10r REPLY       36876           
+  127019 163 s/MMI3GApplication  10r REPLY       184383          
+  127019 164 s/MMI3GApplication  10r REPLY       184383          
+  127019 165 s/MMI3GApplication  10r REPLY       184383          
+  127019 166 s/MMI3GApplication  10r REPLY       184383          
+  127019 167 s/MMI3GApplication  10r REPLY       163899          
+  127019 168 s/MMI3GApplication  10r SIGWAITINFO                 
+  127019 169 s/MMI3GApplication  10r REPLY       163899          
+  127019 170 s/MMI3GApplication  10r CONDVAR     7485f4c         
+  127019 171 s/MMI3GApplication  10r REPLY       184383          
+  127019 172 s/MMI3GApplication  10r REPLY       184383          
+  127019 173 s/MMI3GApplication  11r CONDVAR     7452f4c         
+  127019 174 s/MMI3GApplication  11r CONDVAR     7441f4c         
+  127019 175 s/MMI3GApplication  10r CONDVAR     7430f4c         
+  127019 176 s/MMI3GApplication  10r REPLY       184383          
+  127019 177 s/MMI3GApplication  10r REPLY       184383          
+  127019 178 s/MMI3GApplication  10r REPLY       184383          
+  127019 179 s/MMI3GApplication  10r REPLY       184383          
+  127019 180 s/MMI3GApplication  10r REPLY       184383          
+  127019 181 s/MMI3GApplication  10r REPLY       184383          
+  127019 182 s/MMI3GApplication  10r CONDVAR     73b9f34         
+  127019 183 s/MMI3GApplication  10r CONDVAR     73a8f34         
+  127019 184 s/MMI3GApplication  10r CONDVAR     7397f34         
+  127019 185 s/MMI3GApplication  10r CONDVAR     7386f34         
+  127019 186 s/MMI3GApplication  10r CONDVAR     7375f34         
+  127019 187 s/MMI3GApplication  10r CONDVAR     7364f34         
+  127019 188 s/MMI3GApplication  10r CONDVAR     7353f34         
+  127019 189 s/MMI3GApplication  10r CONDVAR     7342f34         
+  127019 190 s/MMI3GApplication  10r CONDVAR     7331f34         
+  127019 191 s/MMI3GApplication  10r CONDVAR     7320f34         
+  127019 192 s/MMI3GApplication  10r CONDVAR     730ff34         
+  127019 193 s/MMI3GApplication  10r CONDVAR     72fef34         
+  127019 194 s/MMI3GApplication  10r CONDVAR     72edf34         
+  127019 195 s/MMI3GApplication  10r CONDVAR     72dcf34         
+  127019 196 s/MMI3GApplication  10r RECEIVE     28              
+  127019 197 s/MMI3GApplication  10r REPLY       40982           
+  127019 198 s/MMI3GApplication  10r READY                       
+  127019 199 s/MMI3GApplication  10r CONDVAR     7298f4c         
+  127019 200 s/MMI3GApplication  10r CONDVAR     7287f4c         
+  127019 201 s/MMI3GApplication  10r REPLY       163899          
+  127019 202 s/MMI3GApplication  10r REPLY       163899          
+  127019 203 s/MMI3GApplication   9r CONDVAR     7254f4c         
+  139284   1 ifs-root/sbin/pipe  10r SIGWAITINFO                 
+  139284   2 ifs-root/sbin/pipe  11r RECEIVE     1               
+  139284   3 ifs-root/sbin/pipe  10r RECEIVE     1               
+  139284   4 ifs-root/sbin/pipe  64r RECEIVE     1               
+  139303   1 bin/dev-adjmanager  10r RECEIVE     1               
+  139306   1 n/srv_drivehandler  63r SIGWAITINFO                 
+  139306   2 n/srv_drivehandler  10r RECEIVE     1               
+  139306   3 n/srv_drivehandler  10r RECEIVE     4               
+  139306   4 n/srv_drivehandler  10r REPLY       45083           
+  139306   5 n/srv_drivehandler  10r SEM         5885b94c        
+  139306   6 n/srv_drivehandler  10r SEM         5885b9e8        
+  139306   7 n/srv_drivehandler  10r SEM         5885ba84        
+  139306   8 n/srv_drivehandler  10r RECEIVE     7               
+  139306   9 n/srv_drivehandler  10r CONDVAR     7f86f38         
+  139308   1 r/bin/checkFreeMem  10r NANOSLEEP                   
+  139309   1 s-root/sbin/mqueue  10r RECEIVE     1               
+  139310   1 t/sbin/io-fs-media  10r RECEIVE     1               
+  139311   1 t/sbin/io-fs-media  10r NANOSLEEP                   
+  139312   1 t/sbin/io-fs-media  10r RECEIVE     1               
+  139312   2 t/sbin/io-fs-media  12r REPLY       127019          
+  139313   1 in/usbPowerMonitor  10r NANOSLEEP                   
+  139313   2 in/usbPowerMonitor  10r CONDVAR     804919c         
+  139313   3 in/usbPowerMonitor  10r RECEIVE     1               
+  139313   4 in/usbPowerMonitor  30r RECEIVE     1               
+  139315   1 sr/bin/mmelauncher  10r RECEIVE     1               
+  139316   1 r/bin/ejecthandler  10r REPLY       36876           
+  139317   1 s-root/sbin/io-usb  10r SIGWAITINFO                 
+  139317   2 s-root/sbin/io-usb  21r RECEIVE     4               
+  139317   3 s-root/sbin/io-usb  21r RECEIVE     7               
+  139317   4 s-root/sbin/io-usb  21r RECEIVE     10              
+  139317   5 s-root/sbin/io-usb  21r RECEIVE     1               
+  139317   6 s-root/sbin/io-usb  10r RECEIVE     13              
+  139317   7 s-root/sbin/io-usb  30r RECEIVE     13              
+  139317   8 s-root/sbin/io-usb  10r NANOSLEEP                   
+  143410   1 -root/usr/sbin/qdb  10r SIGWAITINFO                 
+  143410   2 -root/usr/sbin/qdb  10r RECEIVE     1               
+  143410   3 -root/usr/sbin/qdb  30r RECEIVE     1               
+  143410   4 -root/usr/sbin/qdb  10r RECEIVE     1               
+  143410   5 -root/usr/sbin/qdb  10r RECEIVE     1               
+  143410   6 -root/usr/sbin/qdb  10r RECEIVE     1               
+  143410   7 -root/usr/sbin/qdb  10r RECEIVE     1               
+  143410   9 -root/usr/sbin/qdb  10r RECEIVE     1               
+  163859   1 ot/sbin/mme-becker  30r RECEIVE     7               
+  163859   2 ot/sbin/mme-becker   6r RECEIVE     1               
+  163859   3 ot/sbin/mme-becker  10r RECEIVE     4               
+  163859   4 ot/sbin/mme-becker  10r CONDVAR     822bd38         
+  163859   5 ot/sbin/mme-becker  10r RECEIVE     11              
+  163859   6 ot/sbin/mme-becker  10r RECEIVE     10              
+  163859   7 ot/sbin/mme-becker  10r CONDVAR     822be08         
+  163859   8 ot/sbin/mme-becker  11r CONDVAR     8233c70         
+  163859   9 ot/sbin/mme-becker  10r RECEIVE     7               
+  163859  10 ot/sbin/mme-becker  10r RECEIVE     7               
+  163859  11 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  12 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  13 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  14 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  15 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  16 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  17 ot/sbin/mme-becker  10r RECEIVE     7               
+  163859  18 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  19 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  20 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  21 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  22 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  23 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  24 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163859  25 ot/sbin/mme-becker  10r CONDVAR     822bc50         
+  163894   1 n/vdev-medialaunch  64r RECEIVE     1               
+  163894   2 n/vdev-medialaunch  10r REPLY       139317          
+  163895   1 usr/bin/mme-update  10r SIGWAITINFO                 
+  163895   2 usr/bin/mme-update  10r RECEIVE     1               
+  163896   1 in/devb-sdc-hbfpga  10r SIGWAITINFO                 
+  163896   2 in/devb-sdc-hbfpga  10r RECEIVE     1               
+  163896   3 in/devb-sdc-hbfpga  22r INTR                        
+  163897   1 in/devb-sdc-hbfpga  10r SIGWAITINFO                 
+  163897   2 in/devb-sdc-hbfpga  10r RECEIVE     1               
+  163897   3 in/devb-sdc-hbfpga  22r INTR                        
+  163897   4 in/devb-sdc-hbfpga  21r READY                       
+  163897   5 in/devb-sdc-hbfpga  64r RECEIVE     10              
+  163897   6 in/devb-sdc-hbfpga  10r RECEIVE     7               
+  163897   8 in/devb-sdc-hbfpga  64r RECEIVE     7               
+  163897   9 in/devb-sdc-hbfpga  10r RECEIVE     7               
+  163897  10 in/devb-sdc-hbfpga  10r RECEIVE     7               
+  163897  11 in/devb-sdc-hbfpga  10r RECEIVE     7               
+  163898   1 root/sbin/devf-ram  10r SIGWAITINFO                 
+  163898   2 root/sbin/devf-ram  10r RECEIVE     1               
+  163898   3 root/sbin/devf-ram  11r RECEIVE     1               
+  163898   4 root/sbin/devf-ram  10r RECEIVE     1               
+  163898   5 root/sbin/devf-ram  30r RECEIVE     1               
+  163899   1 usr/bin/SSSProcess  10r SEM         5c773060        
+  163899   2 usr/bin/SSSProcess  10r SEM         5c3ee1b0        
+  163899   3 usr/bin/SSSProcess  10r SEM         5c3ee750        
+  163899   4 usr/bin/SSSProcess  22f NANOSLEEP                   
+  163899   5 usr/bin/SSSProcess  10r SEM         5c3ee7b0        
+  163899   6 usr/bin/SSSProcess  10r SEM         5c3eef48        
+  163899   7 usr/bin/SSSProcess  10r REPLY       36878           
+  163899   8 usr/bin/SSSProcess  10r SEM         5c3ee300        
+  163899   9 usr/bin/SSSProcess  10r SEM         5c7e1180        
+  163899  10 usr/bin/SSSProcess  10r SEM         5c7e1660        
+  163899  11 usr/bin/SSSProcess  10r SEM         5c7e1d08        
+  163899  12 usr/bin/SSSProcess  10r SEM         5c7e1dc8        
+  163899  13 usr/bin/SSSProcess  10r SEM         5c7e1888        
+  163899  14 usr/bin/SSSProcess  10r SEM         5c7e4180        
+  163899  15 usr/bin/SSSProcess  23f SEM         5c7e4e10        
+  163899  16 usr/bin/SSSProcess  10r SEM         5c7e60a8        
+  163899  17 usr/bin/SSSProcess  10r SEM         5c7e4fc0        
+  163899  18 usr/bin/SSSProcess  11r SEM         5c7e63f0        
+  163899  19 usr/bin/SSSProcess  10r SEM         5c7e6420        
+  163899  20 usr/bin/SSSProcess  10r SEM         5c7e69f0        
+  163899  21 usr/bin/SSSProcess  23f SEM         5c7e6f30        
+  163899  22 usr/bin/SSSProcess  23f SEM         5ce482d0        
+  163899  23 usr/bin/SSSProcess  23s SEM         59655828        
+  163899  24 usr/bin/SSSProcess  23f SEM         596558b8        
+  163899  25 usr/bin/SSSProcess  23f SEM         59655960        
+  163899  26 usr/bin/SSSProcess  23s SEM         59655a38        
+  163899  27 usr/bin/SSSProcess  10r SEM         599c1060        
+  163899  28 usr/bin/SSSProcess  10r SEM         599c10a8        
+  163899  29 usr/bin/SSSProcess  23f SEM         599c1270        
+  163899  30 usr/bin/SSSProcess  23f SEM         599c14e0        
+  163899  31 usr/bin/SSSProcess  23f SEM         599c1660        
+  163899  32 usr/bin/SSSProcess  12f SEM         5c7e4678        
+  163899  33 usr/bin/SSSProcess  10r SEM         599c1708        
+  163899  34 usr/bin/SSSProcess  10r RECEIVE     1               
+  163899  35 usr/bin/SSSProcess  23f SEM         599c61c8        
+  163899  36 usr/bin/SSSProcess  23f SEM         599c6258        
+  163899  37 usr/bin/SSSProcess  23f SEM         599c6e10        
+  163899  38 usr/bin/SSSProcess  23f SEM         599c6ea0        
+  184383   1 /bin/PSSBSSProcess  11r SEM         59763060        
+  184383   2 /bin/PSSBSSProcess  11r SEM         46f26210        
+  184383   3 /bin/PSSBSSProcess  11r SEM         46f274c8        
+  184383   4 /bin/PSSBSSProcess  23f NANOSLEEP                   
+  184383   5 /bin/PSSBSSProcess  11r SEM         46f27528        
+  184383   6 /bin/PSSBSSProcess  11r REPLY       36878           
+  184383   7 /bin/PSSBSSProcess  11r SEM         46f26360        
+  184383   8 /bin/PSSBSSProcess  11r SEM         46f278a0        
+  184383   9 /bin/PSSBSSProcess  11r SEM         46f27d08        
+  184383  10 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  11 /bin/PSSBSSProcess  11r SEM         46f27ea0        
+  184383  12 /bin/PSSBSSProcess  11r SEM         46f09708        
+  184383  13 /bin/PSSBSSProcess  11r SEM         46f09720        
+  184383  14 /bin/PSSBSSProcess  11r SEM         46f098b8        
+  184383  15 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  16 /bin/PSSBSSProcess  11r SEM         46f0b828        
+  184383  17 /bin/PSSBSSProcess  11r SEM         46f0b960        
+  184383  18 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  19 /bin/PSSBSSProcess  11r SEM         46f00900        
+  184383  20 /bin/PSSBSSProcess  11r SEM         46f00a80        
+  184383  21 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  22 /bin/PSSBSSProcess  11r SEM         46f028a0        
+  184383  23 /bin/PSSBSSProcess  11r SEM         46f02828        
+  184383  24 /bin/PSSBSSProcess  11r SEM         46f09498        
+  184383  25 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  26 /bin/PSSBSSProcess  11r SEM         46f02d68        
+  184383  27 /bin/PSSBSSProcess  11r SEM         46f02c90        
+  184383  28 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  29 /bin/PSSBSSProcess  11r SEM         46f05228        
+  184383  30 /bin/PSSBSSProcess  11r SEM         46f05048        
+  184383  31 /bin/PSSBSSProcess  11r SEM         46ee24c8        
+  184383  32 /bin/PSSBSSProcess   9r SEM         46ee27b0        
+  184383  33 /bin/PSSBSSProcess   9r SEM         46ecd4e0        
+  184383  34 /bin/PSSBSSProcess   9r SEM         46e99318        
+  184383  35 /bin/PSSBSSProcess   9r SEM         46e90ee8        
+  184383  36 /bin/PSSBSSProcess   9r SEM         46e90f00        
+  184383  37 /bin/PSSBSSProcess   9r SEM         46e92768        
+  184383  38 /bin/PSSBSSProcess   9r SEM         46e927b0        
+  184383  39 /bin/PSSBSSProcess   9r SEM         46e95150        
+  184383  40 /bin/PSSBSSProcess   9r SEM         46e95120        
+  184383  41 /bin/PSSBSSProcess   9r SEM         46e95708        
+  184383  42 /bin/PSSBSSProcess   9r SEM         46e956d8        
+  184383  43 /bin/PSSBSSProcess   9r SEM         46e95c30        
+  184383  44 /bin/PSSBSSProcess   9r SEM         46e95c00        
+  184383  45 /bin/PSSBSSProcess  11r SEM         46e7a0d8        
+  184383  46 /bin/PSSBSSProcess  11r SEM         46e7aa98        
+  184383  47 /bin/PSSBSSProcess  11r SEM         46ee2258        
+  184383  48 /bin/PSSBSSProcess  11r SEM         46e7b240        
+  184383  49 /bin/PSSBSSProcess  11r SEM         46e7afc0        
+  184383  50 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  51 /bin/PSSBSSProcess  11r SEM         46e7b738        
+  184383  52 /bin/PSSBSSProcess  11r NANOSLEEP                   
+  184383  53 /bin/PSSBSSProcess  11r SEM         46e7bab0        
+  184383  54 /bin/PSSBSSProcess  11r SEM         46e7bd08        
+  184383  55 /bin/PSSBSSProcess  11r SEM         46e7b468        
+  184383  56 /bin/PSSBSSProcess  11r SEM         46e7d270        
+  184383  57 /bin/PSSBSSProcess  11r SEM         46e7d5b8        
+  184383  58 /bin/PSSBSSProcess  11r SEM         46e7d900        
+  184383  59 /bin/PSSBSSProcess  11r SEM         46e7dc60        
+  184383  60 /bin/PSSBSSProcess  11r SEM         46e7de10        
+  184383  61 /bin/PSSBSSProcess  11r RECEIVE     1               
+  184383  62 /bin/PSSBSSProcess  11r SEM         46e7dea0        
+  184383  63 /bin/PSSBSSProcess  11r SEM         46e7e078        
+  184383  64 /bin/PSSBSSProcess  11r RECEIVE     3               
+  184383  65 /bin/PSSBSSProcess  11r SEM         46e7d0f0        
+  184383  66 /bin/PSSBSSProcess  10r RECEIVE     5               
+  184383  67 /bin/PSSBSSProcess  11r REPLY       139284          
+  184383  68 /bin/PSSBSSProcess  11r SIGWAITINFO                 
+  184383  69 /bin/PSSBSSProcess  11r SEM         46e2e468        
+  196672   1 t/ifs-root/bin/ksh  11r SIGSUSPEND                  
+  237630   1 roc_scriptlauncher  64r SIGWAITINFO                 
+  241730   1 bin/mmi3g-flashctl  10r NANOSLEEP                   
+  262211   1 root/sbin/devc-pty  10r RECEIVE     1               
+  282695   1 oot/usr/sbin/inetd  10r SIGWAITINFO                 
+ 1257480   1 ifs-root/bin/sleep  11r SIGWAITINFO                 
+ 1261596   1 t/ifs-root/bin/ksh  64r SIGSUSPEND                  
+ 1343520   1 penhnav_showScreen  64r REPLY       36876           
+ 1388581   1 ifs-root/bin/pidin  64r REPLY       1               

@@ -1,0 +1,19 @@
+/mnt/nav/db/pkgdb/S         2860      2860         0     100%  /SDS/           
+/dev/sdcard10t11        31155232     21120  31134112       1%  /mnt/sdcard10t11
+/dev/blk/mocca-3-hb            0         0         0     100%  /fs/mostdrive0/c
+/dev/blk/ram-0-allo        23552      5196     18356      23%  /fs/tmpfs/      
+/hbsystem/multicore         1072       640       432      60%  /hbsystem/multic
+/dev/fs4p1                  8128       142      7985       2%  /mnt/phonedb    
+/dev/hd0t187.2            353380     21783    331597       7%  /mnt/persistence
+/dev/hd0t187.1             56180      3722     52458       7%  /mnt/mmebackup1/
+/dev/hd0t78             11060736    377934  10682802       4%  /mnt/mediadisk/ 
+/dev/hd0t187             2626580   1053626   1572954      41%  /mnt/gracenode/ 
+/dev/hd0t77             24121548   8023025  16098523      34%  /mnt/nav/       
+/dev/fs1p3                   960        41       918       5%  /mnt/hmisql     
+/dev/fs0p3                 29440      4726     24713      17%  /mnt/efs-persist
+/dev/fs0p2                 20224     16439      3784      82%  /mnt/efs-system 
+/dev/fs0p1                 22272       835     21436       4%  /mnt/efs-extende
+/dev/hd0t79               851428    389359    462069      46%  /mnt/sss/       
+/dev/sdcard10           31166976  31166976         0     100%                  
+/dev/hd0                39070080  39070080         0     100%                  
+/dev/cd0                       0         0         0     100%  (/fs/cd0/)      

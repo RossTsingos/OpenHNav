@@ -141,6 +141,10 @@ sloginfo > "$BK/sloginfo.txt" 2>&1
 for f in bss.ddb bss.bak; do
     [ -f $PERSIST/$f ] && cp $PERSIST/$f "$BK/$f"
 done
+# corrupted history records: a 17-character address followed directly by a
+# letter or '@' instead of its terminator (seen on the car: '...C5tA2DP_SOURCE')
+BADADDR='[0-9A-F][0-9A-F]:[0-9A-F][0-9A-F]:[0-9A-F][0-9A-F]:[0-9A-F][0-9A-F]:[0-9A-F][0-9A-F]:[0-9A-F][0-9A-F][A-Za-z@]'
+log "   history      : $( [ -f $PERSIST/bss.ddb ] && grep -c "$BADADDR" $PERSIST/bss.ddb 2>&1 || echo 'no bss.ddb') corrupted record line(s) in bss.ddb"
 # Bluetooth stack message trace (v3 writes it to the RAM disk)
 for f in $R/fs/tmpfs/pss_trace*; do
     [ -f "$f" ] && cp "$f" "$BK/" 2>>"$LOG"

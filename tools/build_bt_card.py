@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copie_scr import xcode  # noqa: E402
 
-VERSION = "0.8.0"
+VERSION = "0.8.1"
 # cksums of hooks shipped by earlier versions (v0.1.0-v0.2.1); install replaces them
 OLD_HOOK_SUMS = "3816835018 968,939166359 1629,3207053502 1619,2418377501 1790,2635454293 1879,2078068311 2478"   # v0.1-0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.6.x, v0.7.0
 SHOWSCREEN_SHA256 = "033174eb41f30a6197aac7fafcfbe22adcdeb0c637e9a43937ee90d20fd9bdd5"
@@ -146,9 +146,12 @@ def main(pss_path, out, ss_path=DEFAULT_SS):
         os.makedirs(os.path.join(root, "openhnav", "bin"))
         open(os.path.join(root, "openhnav", "bin", "showScreen"), "wb").write(ss)
         shutil.copytree(scr, os.path.join(root, "openhnav", "screens"))
-        # RESET_BT_HISTORY (one-shot device-list reset) is no longer shipped by
-        # default: v0.7.0 cleared the corrupted list. Add the empty file to the
-        # card by hand to request another reset.
+        # v0.8.1: ship the one-shot device-list reset again. The firmware
+        # corrupts A2DP history records in-session (an address terminator
+        # overwritten: '...C5tA2DP_SOURCE'), so this tests the AVRCP fix in a
+        # clean first session after a reset.
+        if not variant.endswith("uninstall"):
+            open(os.path.join(root, "RESET_BT_HISTORY"), "wb").close()
         if variant.endswith("uninstall"):
             open(os.path.join(root, "UNINSTALL"), "wb").close()
         for p in ("copie_scr.sh", "openhnav/run.sh", "openhnav/payload/startUsrPssBss.sh"):

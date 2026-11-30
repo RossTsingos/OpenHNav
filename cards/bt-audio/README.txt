@@ -11,17 +11,18 @@ INSTALL card (folder OpenHNav-BT-install)
      Press any key to dismiss the final screen, then remove the card.
   4. On a computer, open openhnav/log.txt. The last block must say RESULT: OK.
   5. Restart the MMI: hold MENU + rotary knob + top-right soft key.
-  6. v0.8 - AVRCP FIX (+ trace). After installing, restart the MMI. Then:
-       a. let the phone connect by itself (no re-pairing needed);
-       b. play music on the phone;
-       c. MMI > Media > select the Bluetooth entry - does it show the phone
-          and play through the car speakers?
-       d. if not: Setup > Bluetooth > phone > Audio player > connect;
-       e. without restarting: insert this card again, wait for DONE.
-     If Bluetooth settings are greyed out after the restart, restart once
-     more: it falls back to the car-proven configuration.
-     To reset the Bluetooth device list again, put an empty file named
-     RESET_BT_HISTORY on the card (it is no longer included by default).
+  6. v0.8.1 - CLEAN-SESSION TEST of the AVRCP fix. The card asks for a
+     one-time Bluetooth device-list reset (RESET_BT_HISTORY; the card deletes
+     it from itself after the first run). After installing:
+       a. restart the MMI;
+       b. on the phone: Settings > Bluetooth > "Audi MMI ..." > Forget;
+       c. pair again from the MMI (Setup > Bluetooth);
+       d. play music; MMI > Media > select the Bluetooth entry - does it show
+          the phone, and does sound come from the car speakers?
+       e. if not: Setup > Bluetooth > phone > Audio player > connect;
+       f. without restarting: insert this card again, wait for DONE.
+     Do all of this in ONE session: the firmware corrupts its own A2DP history
+     records on a later reconnect, which is what the test avoids.
 
 UNINSTALL card (folder OpenHNav-BT-uninstall: the same plus an empty
 file named UNINSTALL). Same steps. Puts back the stock Bluetooth start and

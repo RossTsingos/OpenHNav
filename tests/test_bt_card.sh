@@ -43,7 +43,7 @@ ok "hook installed"         'cmp -s $R/HBpersistence/startUsrPssBss.sh $OUT/Open
 ok "4 variants installed"   'for v in 1 2 3 4; do cmp -s $OUT/OpenHNav-BT-install/openhnav/payload/pss_v$v.cfg $R/HBpersistence/OpenHNav/pss_v$v.cfg || exit 1; done'
 ok "v1 = Harman dev line 320 on, 322 off" '[ "$(diff $PSS $R/HBpersistence/OpenHNav/pss_v1.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^Bluetooth.Services=.*A2DP_SINK,A2DP_SOURCE,AVRCP_TARGET,AVRCP_CONTROLLER,A2DP,AVRCP,HSP$" $R/HBpersistence/OpenHNav/pss_v1.cfg'
 ok "v4 = v3 + AVRCP fix (2 lines)" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v3.cfg $R/HBpersistence/OpenHNav/pss_v4.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^Media1.ControllerAutoConnect = 1$" $R/HBpersistence/OpenHNav/pss_v4.cfg && grep -q "^BSS_AVRCP.MaxControllerConnections = 2$" $R/HBpersistence/OpenHNav/pss_v4.cfg && grep -q "^Media2.ControllerAutoConnect = 0$" $R/HBpersistence/OpenHNav/pss_v4.cfg'
-ok "no RESET file shipped"  '[ ! -f $OUT/OpenHNav-BT-install/RESET_BT_HISTORY ]'
+ok "RESET file shipped"     '[ -f $OUT/OpenHNav-BT-install/RESET_BT_HISTORY ] && [ ! -f $OUT/OpenHNav-BT-uninstall/RESET_BT_HISTORY ]'
 ok "v3 = v2 + file trace to RAM" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v2.cfg $R/HBpersistence/OpenHNav/pss_v3.cfg | grep -c "^[<>]")" = 8 ] && grep -q "^MonitorService.LogFileName = /fs/tmpfs/pss_trace$" $R/HBpersistence/OpenHNav/pss_v3.cfg && grep -q "^MonitorService.MonitoringEnable = 1$" $R/HBpersistence/OpenHNav/pss_v3.cfg && grep -q "^MonitorService.LogMode = 1$" $R/HBpersistence/OpenHNav/pss_v3.cfg && ! grep -q "^MonitorService.LogMode = 2" $R/HBpersistence/OpenHNav/pss_v3.cfg'
 ok "v2 = v1 + MediaRm1 fix" '[ "$(diff $R/HBpersistence/OpenHNav/pss_v1.cfg $R/HBpersistence/OpenHNav/pss_v2.cfg | grep -c "^[<>]")" = 4 ] && grep -q "^MediaRm1.Type = MEDIA_TYPE_BT_PLAYER$" $R/HBpersistence/OpenHNav/pss_v2.cfg'
 ok "factory pss.cfg untouched" 'cmp -s $PSS $R/mnt/sss/general/pss.cfg'
@@ -123,9 +123,10 @@ pkill -f "$T/bin/PSSBSSProcess" 2>/dev/null; sleep 2
 echo 3 > $H/fails
 echo "   (diagnostics) run the card now: failure count must be collected, then cleared"
 mkdir -p $R/fs/tmpfs; echo "trace data" > $R/fs/tmpfs/pss_trace_0; echo more > $R/fs/tmpfs/pss_trace_1
-echo ddbdata > $R/HBpersistence/bss.ddb
+printf "DDB v4.0\0\0\0\098:E8:59:AF:95:C5tA2DP_SOURCE\0ddbdata\n" > $R/HBpersistence/bss.ddb
 FAKE_PSS=1; export FAKE_PSS; CARD_ADD=RESET_BT_HISTORY card OpenHNav-BT-install $R; unset FAKE_PSS
 ok "device list copied to card" 'grep -q ddbdata $T/sd/openhnav/backup/*/bss.ddb'
+ok "corrupt record detected"  'grep -q "history      : 1 corrupted" $T/sd/openhnav/log.txt'
 rm -f $R/HBpersistence/bss.ddb
 ok "trace files collected"   'ls $T/sd/openhnav/backup/*/pss_trace_0 $T/sd/openhnav/backup/*/pss_trace_1 >/dev/null && grep -q "bt trace     : 2 file(s)" $T/sd/openhnav/log.txt'
 ok "RESULT OK"                 'grep -q "RESULT: OK" $T/sd/openhnav/log.txt'
