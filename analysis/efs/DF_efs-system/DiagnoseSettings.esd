@@ -1,0 +1,108 @@
+#############################################
+#
+#	Engineering Screen Dmitri
+#	26.07.2007
+#############################################
+
+#######################################################
+#
+# SCREEN Test fuer Diagnose settings
+#
+#######################################################
+screen	Settings Diagnose
+
+BIOSCtrl
+   value    int per 3 0x00100000
+   label    "active HDD Nav DB"
+   entry    "unknown" -1
+   entry    "Default" 0 # like EU
+   entry    "EU" 1
+   entry    "North America" 2
+   entry    "South America" 3
+   entry    "AGCC" 4
+   entry    "Korea" 5
+   entry    "Japan" 6
+   entry    "China" 7
+   entry    "Asia/Pacific" 8
+   entry    "South Africa" 9
+   entry    "Australia" 10
+   entry    "India" 11
+   entry    "Turkey" 14
+   poll     1000
+
+BIOSCtrl
+   value    int per 3 0x00140025
+   label    "import multimedia"
+   entry    "no Copy/no Ripping" 0
+   entry    "no Copy/Ripping"    1
+   entry    "Copy/no Ripping"    2
+   entry    "Copy/Ripping"       3
+   poll     3000
+
+BIOSCtrl
+   value    int per 3 0x00140028
+   label    "AMI/AUX"
+   entry    "AUX/AMI BT/AMI"          0
+   entry    "AUX/AMI BT/no AMI"       1
+   entry    "AUX/no AMI BT/AMI"       2
+   entry    "AUX/no AMI BT/no AMI"    3
+   entry    "no AUX/AMI BT/AMI"       4
+   entry    "no AUX/AMI BT/no AMI"    5
+   entry    "no AUX/no AMI BT/AMI"    6
+   entry    "no AUX/no AMI BT/no AMI" 7
+   poll     3000
+
+slider
+   value    per 3 0x0014002C 0 12
+   label    "Delay ref sign (ms): "
+
+BIOSCtrl
+   value    int per 3 0x0014002D
+   label    "Mic sensiblity: "
+   entry    "-6 dB" 0
+   entry    "0 dB"  6
+   entry    "6 dB"  12
+   poll     3000
+
+BIOSCtrl
+   value    int per 3 0x0014002E
+   label    "Tel settings misc: "
+   entry    "no WLAN/no NAD/no BT/no HFP" 0
+   entry    "no WLAN/no NAD/no BT/HFP"    1
+   entry    "no WLAN/no NAD/BT/no HFP"    2
+   entry    "no WLAN/no NAD/BT/HFP"       3
+   entry    "no WLAN/NAD/no BT/no HFP"    4
+   entry    "no WLAN/NAD/no BT/HFP"       5
+   entry    "no WLAN/NAD/BT/no HFP"       6
+   entry    "no WLAN/NAD/BT/HFP"           7
+   entry    "WLAN/no NAD/no BT/no HFP"    8
+   entry    "WLAN/no NAD/no BT/HFP"       9
+   entry    "WLAN/no NAD/BT/no HFP"       10
+   entry    "WLAN/no NAD/BT/HFP"          11
+   entry    "WLAN/NAD/no BT/no HFP"       12
+   entry    "WLAN/NAD/no BT/HFP"          13
+   entry    "WLAN/NAD/BT/no HFP"          14
+   entry    "WLAN/NAD/BT/HFP"             15
+   poll     3000
+
+BIOSCtrl
+   value    int per 3 0x00100062
+   label    "Microphones"
+   entry    "unknown" -1
+   entry    "Microphone 1 connected" 0
+   entry    "Microphone 2 connected" 1
+   entry    "Microphone 3 connected" 2
+   entry    "Microphone 4 connected" 3
+   entry    "Reserved" 4
+   poll     1000
+
+BIOSCtrl
+   value    int per 3 0x00100060
+   label    "Displays"
+   entry    "unknown" -1
+   entry    "No RSE display connected" 0
+   entry    "1 RSE display connected" 1
+   entry    "2 RSE display connected" 2
+   poll     1000
+   
+ÿ

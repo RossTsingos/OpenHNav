@@ -1,0 +1,34 @@
+#!/bin/fesh
+# ----------------------------------------------------------------------
+#   Project    : Harman Car Multimedia System
+#   (c) copyright 2005  (MMI-3G)
+#   Harman/becker Automotive Systems GmbH
+#   All rights reserved
+#
+#   File      : formathdd
+#   Author    : Frank Plummer
+#   Update    : Simon Kretschmer
+# ----------------------------------------------------------------------
+
+echo 
+echo #-------------------------------------
+echo Welcome in format your hard disk drive
+echo #-------------------------------------
+fesh -i
+echo 
+echo Starting formatting HDD
+echo 
+echo Formatting partitions
+waitfor /dev/hd0t77
+mkqnx6fs -q /dev/hd0t77
+mkqnx6fs -q /dev/hd0t78
+mkqnx6fs -q /dev/hd0t79
+mkqnx6fs -q /dev/hd0t187
+mkqnx6fs -q /dev/hd0t187.1
+mkqnx6fs -q /dev/hd0t187.2
+echo done ...
+echo 
+echo Now you can copy the navi database from CD to /mnt/nav
+echo and restart your system
+echo or continue booting through type "exit"
+ÿÿ

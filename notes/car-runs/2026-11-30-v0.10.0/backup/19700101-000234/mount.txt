@@ -1,0 +1,17 @@
+/mnt/nav/db/pkgdb/SDS_AN/SDS_Data.iso on /SDS type cd (joliet) 
+/dev/sdcard10t11 on /fs/sd0 type dos (fat32) 
+/dev/blk/mocca-2-hbextdrive-0-changer on /fs/mostdrive0/changer type hbextdrive 
+/dev/blk/ram-0-alloc-0-tmp on /fs/tmpfs type tmp 
+multicored on /hbsystem/multicore type multicore 
+/dev/sdcard10t11 on /mnt/sdcard10t11 type dos (fat32) 
+/dev/fs4p1 on /mnt/phonedb type flash 
+/dev/hd0t187.2 on /mnt/persistence type qnx6 
+/dev/hd0t187.1 on /mnt/mmebackup1 type qnx6 
+/dev/hd0t78 on /mnt/mediadisk type qnx6 
+/dev/hd0t187 on /mnt/gracenode type qnx6 
+/dev/hd0t77 on /mnt/nav type qnx6 
+/dev/fs1p3 on /mnt/hmisql type flash 
+/dev/fs0p3 on /mnt/efs-persist type flash 
+/dev/fs0p2 on /mnt/efs-system type flash 
+/dev/fs0p1 on /mnt/efs-extended type flash 
+/dev/hd0t79 on /mnt/sss type qnx6 

@@ -1,0 +1,38 @@
+
+export DSI_PARAMFILE=/HBpersistence/channels.bin
+export DSI_MODE=m
+export DSI_RESPONSEFILTER=1
+
+
+
+print "starting server starter..."
+# -vvvvv = debug-level
+# -e stderr = SLOG
+# -g stdout = SLOG
+
+#/mnt/ifs-root/usr/bin/memifs2 -v -o 0x00B80000 -C 4 -D /
+#/mnt/ifs-root/usr/bin/memifs2 -v -o 0x00F80000 -C 4 -D /
+#/proc/boot/mkprocsymlinks /mnt/ifs-nVidia/etc/system/ifs-nVidia_symlinks.cfg
+#/proc/boot/mkprocsymlinks /mnt/ifs-app1/etc/system/ifs-app1_symlinks.cfg
+
+/usr/bin/srv-starter-QNX -p30 -vvvv -g -c /etc/mmi3g-srv-starter.cfg &
+
+/bin/fesh -i
+
+# After server starter a network setup will be started. 
+# Now you can copy tracelogger files from target /dev/shmem to network filesystem
+# And after all a new interactive shell is started. #jsh
+/usr/sbin/dhcp.client -unbi en5 -t 1 &
+/sbin/devc-pty &
+/usr/sbin/inetd &
+if-test -v -i en5 -d 
+if-test fs-nfs3 "$SERVER:/usr/HBexport" /mnt/targetserver/HBexport
+echo "*** Testing exported filesystem (/mnt/targetserver/HBexport) ***"
+waitfor /mnt/targetserver/HBexport 10
+	
+if-test fs-nfs3 "$SERVER:/usr/HBexportTarget/Audi_NG3/$IP" /mnt/targetserver/HBexportTarget
+echo "*** Testing target home (/mnt/targetserver/HBexportTarget/) ***"
+
+echo "Network active. Now you can connect via telnet to the target ...."
+
+/bin/fesh -i

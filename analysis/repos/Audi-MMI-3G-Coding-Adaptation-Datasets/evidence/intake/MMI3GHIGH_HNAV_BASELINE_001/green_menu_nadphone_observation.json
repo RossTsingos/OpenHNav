@@ -1,0 +1,30 @@
+{
+  "observationId": "HNAV-UI-GREEN-PHONE-001",
+  "campaignId": "C-004",
+  "baselineId": "HNAV-8T1035664F-K0257-D1",
+  "area": "Green Menu NADPhone version display",
+  "menuPath": "Green Menu version information; exact path not preserved",
+  "visible": true,
+  "functionalEffectObserved": false,
+  "interpretationStatus": "UNKNOWN",
+  "relatedModulesSuspected": [
+    "5F",
+    "77"
+  ],
+  "evidence": [
+    {
+      "type": "SCREENSHOT",
+      "path": "PRIVATE_USER_SUPPLIED_GREEN_MENU_NADPHONE_SCREENSHOT",
+      "sanitized": false,
+      "notes": "The owner confirmed on 2026-07-12 that the displayed NADPhone value was transcribed accurately and requires no re-capture for evidence acceptance."
+    },
+    {
+      "type": "NOTE",
+      "path": "evidence/intake/MMI3GHIGH_HNAV_BASELINE_001/OWNER_SOURCE_ATTESTATION_2026-07-12.md",
+      "sanitized": true,
+      "notes": "Owner provenance and transcription attestation."
+    }
+  ],
+  "status": "CAPTURED",
+  "notes": "The NADPhone version column displayed $ERROR$. The displayed value is captured; the cause, module presence and telephone functionality remain UNKNOWN."
+}

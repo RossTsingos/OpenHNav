@@ -1,0 +1,11 @@
+HBTracePersistence 1.0.0
+# SWDLScopes.hbtc
+* 00 00
+framework_debugcomm_component_CHBComponentMux_processEvent 62 01
+project_devctrl_swdl 62 01
+platform_devctrl_collect_swdl 62 01
+platform_devices_collect_telephony_CSGTelDevSWUpdate_CSGTelDevSWUpdate 62 01
+platform_device_collect_telephony_CSGTelDevVersionInfo 62 01
+project_presctrl_collect_persistence 22 01
+project_presctrl_bthshmictrl 62 01
+ÿ

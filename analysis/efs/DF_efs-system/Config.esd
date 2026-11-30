@@ -1,0 +1,43 @@
+#############################################
+#
+#	Engineering screeen definition
+#	25.9.2005
+#############################################
+
+#######################################################
+#
+# SCREEN 0
+#
+#######################################################
+screen	Config	Main
+   button
+      value         per 1 0x00090002 "DHCP"
+      label         "Activate DHCP"
+      poll          0
+   button
+      value         per 1 0x00090002 "fixed IP"
+      label         "Activate fixed IP"
+      poll          0 
+   keyValue 
+      value         String per 1 0x00090003
+      label         "Active IP: "
+      poll          1000    	     
+   script
+      value         sys 1 0x0100 "/scripts/showIPaddress.sh"
+      label         "Show current ip address"
+   keyValue 
+      value         String per 1 0x00090004
+      label         "language HMI system: "
+   keyValue 
+      value         String per 1 0x00090005
+      label         "language Navi TTS : "
+   keyValue 
+      value         String per 1 0x00090006
+      label         "language SDS: "
+   table
+      content       per 3 0x0014002F
+      label         "visible languages"
+      poll          0
+      columns       ( "" String 100 )
+      maxrows       20
+ÿÿ

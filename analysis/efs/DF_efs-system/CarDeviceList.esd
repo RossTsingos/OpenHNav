@@ -1,0 +1,95 @@
+#############################################
+#
+#   Engineering Screen Dmitri
+#   06.12.2006
+#############################################
+
+#######################################################
+#
+# SCREEN Test fuer CAR
+#
+#######################################################
+screen CarDeviceList Car
+
+choice
+   value    per 3 0x00100010
+   label    "Air condition: "
+choice
+   value    per 3 0x00100011
+   label    "Auxiliary heating: "
+choice
+   value    per 3 0x00100012
+   label    "HUD: "
+choice
+   value    per 3 0x00100013
+   label    "ACC: "
+choice
+   value    per 3 0x00100014
+   label    "Air suspension: "
+choice
+   value    per 3 0x00100015
+   label    "RDK: "
+choice
+   value    per 3 0x00100016
+   label    "Interior light: "
+choice
+   value    per 3 0x00100017
+   label    "Exterior light: "
+choice
+   value    per 3 0x00100018
+   label    "APS: "
+choice
+   value    per 3 0x00100019
+   label    "RVC: "
+choice
+   value    per 3 0x0010001A
+   label    "Wiper: "
+choice
+   value    per 3 0x0010001B
+   label    "Central lock system: "
+choice
+   value    per 3 0x0010001C
+   label    "Mirror: "
+choice
+   value    per 3 0x0010001D
+   label    "Bord computer: "
+choice
+   value    per 3 0x0010001E
+   label    "Clock: "
+choice
+   value    per 3 0x0010001F
+   label    "Service intervall: "
+choice
+   value    per 3 0x00100020
+   label    "Central unit master: "
+choice
+   value    per 3 0x00100021
+   label    "Compass: "
+choice
+   value    per 3 0x00100022
+   label    "Charisma: "
+choice
+   value    per 3 0x00100023
+   label    "Lane departure warning: "
+choice
+   value    per 3 0x00100024
+   label    "Lane change assist: "
+choice
+   value    per 3 0x00100025
+   label    "Braking assist: "
+choice
+   value    per 3 0x00100026
+   label    "Front seat memory: "
+choice
+   value    per 3 0x00100027
+   label    "Rear seat memory: "
+   choice
+   value    per 3 0x00100028
+   label    "Hybrid: "
+choice
+   value    per 3 0x0010002B
+   label    "Side view: "
+choice
+   value    per 3 0x0010002F
+   label    "MKE: "
+   ÿÿÿ

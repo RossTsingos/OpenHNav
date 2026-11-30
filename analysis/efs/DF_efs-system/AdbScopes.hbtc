@@ -1,0 +1,11 @@
+HBTracePersistence 1.0.0
+# AdbScopes.hbtc
+* 00 00
+project_presctrl_collect_persistence 22 01
+project_presctrl_collect_vcardexchange FF 01
+project_presctrl_collect_profilemanager FF 01
+project_presctrl_collect_profilemanager_CProfileManagerUpdateProfile_performCommand FF 01
+project_presctrl_collect_addressbook FF 01
+platform_sysctrl_collect_dms FF 01
+project_presctrl_collect_telephony_fsm_PhonebookDownloadCtrlFSM ff 01
+project_presctrl_collect_telephony_phonebookDownloadCtrl ff 01

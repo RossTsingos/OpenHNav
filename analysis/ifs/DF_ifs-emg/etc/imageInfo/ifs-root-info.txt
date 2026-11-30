@@ -1,0 +1,2 @@
+# ifs-root
+startAddress = "0x00780000"

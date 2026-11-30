@@ -1,0 +1,201 @@
+d0755     0     0          0 
+l1777     0     0         11 HBdata -> /mnt/HBdata
+l1777     0     0         16 HBpersistence -> /mnt/efs-persist
+-1777     0     0      13321 bin/chmod
+-1777     0     0      38447 bin/cp
+-1777     0     0      13335 bin/df
+-1777     0     0      11657 bin/du
+-1777     0     0       8005 bin/echo
+-1777     0     0       9365 bin/kill
+-1777     0     0     179320 bin/ksh
+l1777     0     0         10 bin/login -> /bin/login
+-1777     0     0      21578 bin/login
+l1777     0     0         13 bin/ls -> /proc/boot/ls
+-1777     0     0      11037 bin/mkdir
+-1777     0     0      17188 bin/mount
+-1777     0     0      11418 bin/mv
+-1777     0     0      59396 bin/pidin
+-1777     0     0      11575 bin/rm
+l1777     0     0          8 bin/sh -> /bin/ksh
+-1777     0     0      91732 bin/sin
+-1777     0     0      19747 bin/slay
+-1777     0     0      10522 bin/sloginfo
+-1777     0     0      21000 bin/stty
+-1777     0     0       6896 bin/umount
+-1777     0     0       7976 bin/uname
+l1777     0     0          9 dev/console -> /dev/ser1
+d0777     0     0          0 etc
+-1777     0     0         72 etc/ftpusers
+-1777     0     0        190 etc/group
+-1777     0     0       1006 etc/hfs.cfg
+-1777     0     0    1151168 etc/icudt35l.dat
+d0777     0     0          0 etc/imageInfo
+-1777     0     0         41 etc/imageInfo/ifs-root-info.txt
+-1777     0     0       2729 etc/inetd.conf
+-1777     0     0        124 etc/layermanager_nvidia.cfg
+-1777     0     0       1092 etc/passwd
+-1777     0     0        237 etc/pci-3g_9308.cfg
+-1777     0     0       1635 etc/protocols
+-1777     0     0       4086 etc/services
+-1777     0     0      59825 etc/sysregs-mmi3g-9308.cfg
+d0777     0     0          0 etc/system
+-1777     0     0        397 etc/system/ImageLayout.dat
+d0777     0     0          0 etc/system/config
+-1777     0     0        558 etc/system/config/display.conf
+-1777     0     0        174 etc/system/config/img.conf
+-1777     0     0        918 etc/system/config/nv.conf
+-1777     0     0       1356 etc/system/efs_symlinks.cfg
+-1777     0     0      16314 etc/system/ifs-root_symlinks.cfg
+-1777     0     0       6749 etc/termcap
+-1777     0     0       2853 etc/umass-enum.cfg
+-1777     0     0       2853 etc/umass-enum.cfg
+d0777     0     0          0 etc/version
+d0777     0     0          0 etc/version/compatibility
+-1777     0     0         22 etc/version/compatibility/sds
+-1777     0     0         25 etc/version/ifs-root-version.txt
+-1777     0     0       1158 etc/videoctrl-Audi3G.cfg
+-0777     0     0      23916 lib/dll/cam-cdrom.so
+-0777     0     0      15148 lib/dll/cam-disk.so
+-0777     0     0      49152 lib/dll/devg-nv.so
+-0777     0     0      73603 lib/dll/devn-asix.so
+-0777     0     0      33001 lib/dll/devu-ehci.so
+-0777     0     0      30511 lib/dll/devu-ohci.so
+-0777     0     0      51082 lib/dll/fs-cd.so
+-0777     0     0      81676 lib/dll/fs-dos.so
+-0777     0     0      57461 lib/dll/fs-qnx4.so
+-0777     0     0     155984 lib/dll/io-blk.so
+l0777     0     0         14 lib/libFF-T2K.so -> libFF-T2K.so.2
+-0777     0     0     262775 lib/libFF-T2K.so.2
+l1777     0     0         20 lib/libc.so.2 -> /proc/boot/libc.so.2
+l0777     0     0         11 lib/libcam.so -> libcam.so.2
+-0777     0     0      75766 lib/libcam.so.2
+l0777     0     0          9 lib/libm.so -> libm.so.2
+-0777     0     0     131072 lib/libm.so.2
+l0777     0     0         14 lib/libstdc++.so -> libstdc++.so.5
+-0777     0     0     581632 lib/libstdc++.so.5
+l0777     0     0         13 lib/libusbdi.so -> libusbdi.so.2
+-0777     0     0      47874 lib/libusbdi.so.2
+-0666     0     0       5916 proc/boot/.script
+-1777     0     0      75312 proc/boot/ZURCHE.ttf
+-1777     0     0       8271 proc/boot/cat
+-1777     0     0      22662 proc/boot/fesh
+-1777     0     0      21529 proc/boot/if-test
+l0777     0     0          9 proc/boot/libc.so -> libc.so.2
+-0777     0     0     421888 proc/boot/libc.so.2
+l1777     0     0         26 proc/boot/libcpp.so -> /proc/boot/libecpp-ne.so.4
+l0777     0     0         15 proc/boot/libecpp-ne.so -> libecpp-ne.so.4
+-0777     0     0     114688 proc/boot/libecpp-ne.so.4
+l0777     0     0         14 proc/boot/libsocket.so -> libsocket.so.2
+-0777     0     0     139264 proc/boot/libsocket.so.2
+-1777     0     0      12379 proc/boot/ln
+-1777     0     0      21405 proc/boot/ls
+-0666     0     0       1619 proc/boot/networkcard
+-0666     0     0        877 proc/boot/nonetworkcard
+-0777     0     0     360448 proc/boot/npm-tcpip-v4.so
+-0777     0     0     413696 proc/boot/procnto-instr
+-0666     0     0        743 proc/boot/server.cfg
+-1777     0     0       9071 proc/boot/showtimes
+-1777     0     0       7168 proc/boot/sleep
+-1777     0     0      14113 proc/boot/slogger
+-1777     0     0      23906 proc/boot/waitfor
+-1777     0     0      32390 sbin/devb-umass
+-1777     0     0      51233 sbin/devc-pty
+-1777     0     0      66749 sbin/devc-sersci
+-1777     0     0      49756 sbin/ifconfig
+-1777     0     0    2096522 sbin/io-media-nvidia
+-1777     0     0      77233 sbin/io-net
+-1777     0     0     100135 sbin/io-usb
+-1777     0     0      16233 sbin/mqueue
+-1777     0     0      21117 sbin/pipe
+-1777     0     0      33444 sbin/usb
+l1777     0     0         10 tmp -> /dev/shmem
+-1777     0     0     395288 usr/apps/MMI3GEmergencyApp
+-1777     0     0      41792 usr/bin/dev-i2c-hbfpga
+-1777     0     0      34233 usr/bin/dev-inic-flasher
+-1777     0     0      74979 usr/bin/dev-ipc
+-1777     0     0      65193 usr/bin/dev-sysregs
+-1777     0     0     122351 usr/bin/devb-eide-hbfpga
+-1777     0     0     120372 usr/bin/devb-sdc-hbfpga
+-1777     0     0     421846 usr/bin/devg-NVMiniRM
+-1777     0     0      20120 usr/bin/devg-NVTIRM
+-1777     0     0      17158 usr/bin/flashctl
+-1777     0     0      15276 usr/bin/flashit
+-1777     0     0      11150 usr/bin/inic-flasher
+-1777     0     0      21951 usr/bin/ipc-test
+-1777     0     0      91592 usr/bin/netstat
+-1777     0     0      75060 usr/bin/pci-sh7785
+-1777     0     0      42678 usr/bin/ping
+-1777     0     0      21866 usr/bin/setconf
+-1777     0     0      14113 usr/bin/slogger
+-1777     0     0      30013 usr/bin/snoopy
+-1777     0     0        479 usr/bin/start_efs_driver.sh
+-1777     0     0        889 usr/bin/stop_efs_driver.sh
+-1777     0     0      83500 usr/bin/vdev-medialaunch
+l1777     0     0         20 usr/lib/ldqnx.so.2 -> /proc/boot/libc.so.2
+l0777     0     0         11 usr/lib/libaoi.so -> libaoi.so.1
+-0777     0     0      15080 usr/lib/libaoi.so.1
+l0777     0     0         14 usr/lib/libasound.so -> libasound.so.2
+-0777     0     0      90112 usr/lib/libasound.so.2
+l0777     0     0         16 usr/lib/libdisputil.so -> libdisputil.so.2
+-0777     0     0      32768 usr/lib/libdisputil.so.2
+l0777     0     0         11 usr/lib/libffb.so -> libffb.so.2
+-0777     0     0      77148 usr/lib/libffb.so.2
+-0777     0     0      77148 usr/lib/libffb.so.2
+l0777     0     0         10 usr/lib/libgf.so -> libgf.so.1
+-0777     0     0     103144 usr/lib/libgf.so.1
+l0777     0     0         14 usr/lib/libmmedia.so -> libmmedia.so.1
+-0777     0     0      33252 usr/lib/libmmedia.so.1
+-0777     0     0     204800 usr/lib/libned.so
+l1777     0     0         24 usr/lib/npm-tcpip.so -> /usr/lib/npm-tcpip-v4.so
+d0777     0     0          0 usr/lib/terminfo
+d0777     0     0          0 usr/lib/terminfo/a
+-1777     0     0       1179 usr/lib/terminfo/a/ansi
+d0777     0     0          0 usr/lib/terminfo/q
+-1777     0     0       2295 usr/lib/terminfo/q/qansi
+-1777     0     0       2092 usr/lib/terminfo/q/qansi-g
+-1777     0     0       2357 usr/lib/terminfo/q/qansi-m
+-1777     0     0       2301 usr/lib/terminfo/q/qansi-t
+-1777     0     0       2357 usr/lib/terminfo/q/qansi-w
+-1777     0     0       1491 usr/lib/terminfo/q/qnx
+-1777     0     0       1460 usr/lib/terminfo/q/qnx2
+-1777     0     0       1491 usr/lib/terminfo/q/qnx4
+-1777     0     0       1758 usr/lib/terminfo/q/qnxm
+-1777     0     0       1460 usr/lib/terminfo/q/qnxs2
+-1777     0     0       1686 usr/lib/terminfo/q/qnxt
+-1777     0     0       1371 usr/lib/terminfo/q/qnxt2
+-1777     0     0       1686 usr/lib/terminfo/q/qnxt4
+-1777     0     0       1707 usr/lib/terminfo/q/qnxtmono
+-1777     0     0       1748 usr/lib/terminfo/q/qnxw
+-1777     0     0       1048 usr/lib/terminfo/q/qvt101
+-1777     0     0       1033 usr/lib/terminfo/q/qvt102
+-1777     0     0       1048 usr/lib/terminfo/q/qvt108
+d0777     0     0          0 usr/lib/terminfo/t
+-1777     0     0       1984 usr/lib/terminfo/t/test
+d0777     0     0          0 usr/lib/terminfo/v
+-1777     0     0       1035 usr/lib/terminfo/v/vi200-f
+-1777     0     0        972 usr/lib/terminfo/v/viewpoint
+-1777     0     0       1035 usr/lib/terminfo/v/visual
+-1777     0     0       2384 usr/lib/terminfo/v/vs100
+-1777     0     0       1913 usr/lib/terminfo/v/vs100s
+-1777     0     0       1388 usr/lib/terminfo/v/vt100
+-1777     0     0       1388 usr/lib/terminfo/v/vt100-am
+-1777     0     0       1703 usr/lib/terminfo/v/vt102
+-1777     0     0       1703 usr/lib/terminfo/v/vt102-am
+-1777     0     0       1987 usr/lib/terminfo/v/vt102-plus
+-1777     0     0        905 usr/lib/terminfo/v/vt52
+d0777     0     0          0 usr/lib/terminfo/x
+-1777     0     0       2384 usr/lib/terminfo/x/xterm
+-1777     0     0       1930 usr/lib/terminfo/x/xterm-m
+-1777     0     0       2294 usr/lib/terminfo/x/xterm-q
+-1777     0     0       1913 usr/lib/terminfo/x/xterms
+-1777     0     0     191340 usr/sbin/devf-generic
+-1777     0     0      59873 usr/sbin/dhcp.client
+-1777     0     0       6334 usr/sbin/eject-cd
+-1777     0     0      90335 usr/sbin/fs-cifs
+-1777     0     0      84076 usr/sbin/fs-nfs3
+-1777     0     0      95810 usr/sbin/ftpd
+-1777     0     0      41965 usr/sbin/inetd
+-1777     0     0      46115 usr/sbin/io-display
+-1777     0     0     209826 usr/sbin/pci
+-1777     0     0     128101 usr/sbin/qconn
+-1777     0     0     126266 usr/sbin/telnetd

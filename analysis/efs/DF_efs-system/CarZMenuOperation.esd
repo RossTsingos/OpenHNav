@@ -1,0 +1,94 @@
+#############################################
+#
+#   Engineering Screen Dmitri
+#   23.01.2007
+#############################################
+
+#######################################################
+#
+# SCREEN Test fuer CAR
+#
+#######################################################
+screen CarMenuOperation Car
+# the values are from 0 to 31 because there are 5 bits information that can be coded
+slider
+   value    per 3 0x00140000 0 31
+   label    "ACC: "
+slider
+   value    per 3 0x00140001 0 31
+   label    "interior light: "
+slider
+   value    per 3 0x00140002 0 31
+   label    "parking help: "
+slider
+   value    per 3 0x00140003 0 31
+   label    "AWV: "
+slider
+   value    per 3 0x00140004 0 31
+   label    "lane dep. warning: "
+slider
+   value    per 3 0x00140005 0 31
+   label    "line change assist.: "
+slider
+   value    per 3 0x00140006 0 31
+   label    "exterior light: "
+slider
+   value    per 3 0x00140007 0 31
+   label    "battery: "
+slider
+   value    per 3 0x00140008 0 31
+   label    "window: "
+slider
+   value    per 3 0x00140009 0 31
+   label    "air condition: "
+slider
+   value    per 3 0x0014000A 0 31
+   label    "instrument cluster: "
+slider
+   value    per 3 0x0014000B 0 31
+   label    "tires air pressure control: "
+slider
+   value    per 3 0x0014000C 0 31
+   label    "wiper: "
+slider
+   value    per 3 0x0014000D 0 31
+   label    "service intervall: "
+slider
+   value    per 3 0x0014000E 0 31
+   label    "seat: "
+slider
+   value    per 3 0x0014000F 0 31
+   label    "central lock: "
+slider
+   value    per 3 0x00140010 0 31
+   label    "compass: "
+slider
+   value    per 3 0x00140011 0 31
+   label    "charisma: "
+slider
+   value    per 3 0x00140012 0 31
+   label    "oil level: "
+slider
+   value    per 3 0x00140013 0 31
+   label    "VIN: "
+slider
+   value    per 3 0x00140014 0 31
+   label    "clock: "
+slider
+   value    per 3 0x00140015 0 31
+   label    "air suspension: "
+slider
+   value    per 3 0x00140016 0 31
+   label    "head up display: "
+slider
+   value    per 3 0x00140017 0 31
+   label    "central unit master: "
+slider
+   value    per 3 0x00140018 0 31
+   label    "hybrid: "
+slider
+   value    per 3 0x00140019 0 31
+   label    "bord book: "
+slider
+   value    per 3 0x0014001A 0 31
+   label    "Weariness recognition (MKE): "ÿÿÿ

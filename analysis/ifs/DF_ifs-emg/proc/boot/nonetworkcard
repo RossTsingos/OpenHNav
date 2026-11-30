@@ -1,0 +1,30 @@
+   eecho "starting with no network driver"
+
+   eecho ===========================================================
+   eecho Emergency IFS is started. Emergency app tries to restore
+   eecho the application.
+   eecho ===========================================================
+
+   # init NVIDIA graphics
+   /usr/bin/devg-NVTIRM &
+   #waitfor /dev/dm642
+
+   # init NVIDIA graphics
+   /usr/bin/devg-NVMiniRM 
+
+   # echo starting io-media-driver
+   /sbin/io-media-nvidia -B -S &
+
+   #start io-display
+   /usr/sbin/io-display -dvid=0x10de,did=0x187 &
+   #waitfor /dev/io-display 10 10
+
+   # Start emergency application
+   /usr/apps/MMI3GEmergencyApp &
+
+
+   eecho ===========================================================
+   eecho Emergency shell started, fix your system and restart again
+   eecho ===========================================================
+
+   /proc/boot/fesh -i 

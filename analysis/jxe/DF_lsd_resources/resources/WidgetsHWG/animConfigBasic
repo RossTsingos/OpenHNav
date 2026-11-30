@@ -1,0 +1,11 @@
+RotaryCursor.Factor = 2
+RotaryCursor.MinStep = 3.5f
+RotaryCursor.MaxStep = 4.0f
+RotaryCursor.MinDuration = 60
+RotaryCursor.MaxDuration = 120
+
+CursorBar.Factor = 3
+CursorBar.MinStep = 3
+CursorBar.MaxStep = 5
+CursorBar.MinDuration = 100
+CursorBar.MaxDuration = 600

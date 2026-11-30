@@ -1,0 +1,130 @@
+# sh4-toolchain — build & run your own code on a PCM 3.1 (no QNX SDK)
+
+The PCM 3.1 head unit is a **Renesas SH4A running QNX 6.3.2**. Harman never
+shipped an SDK, and the on-unit libraries are symbol-stripped — so historically
+you couldn't build a binary that runs on it. This toolchain solves that with
+nothing but the stock Linux `sh4-linux-gnu` cross-compiler.
+
+## How it works
+
+Three pieces:
+
+1. **`crt.S`** — a minimal C runtime. Provides `_start`: reads `argc`/`argv` off
+   the stack, calls `main`, then `_exit(main())`. No glibc startup needed.
+   **`crt_libc.S`** is the full one, for programs that use stdio, the heap or the
+   environment: it does what a real PCM binary's `_start` does (`__set_fpscr`,
+   `_init_libc(argc, argv, envp, auxv, exit hook)`, then `exit(main(...))`, so
+   stdout is flushed). `build.sh` picks it by itself when the source calls
+   `printf`, `snprintf`, `puts`, `fflush`, `malloc`, `calloc`, `realloc`, `getenv`
+   or `fopen`.
+2. **`stub_libc.c` / `stub_libgf.c`** — tiny **SONAME stub** shared objects. They
+   export just the *names* of the libc / libgf functions we call (plus the right
+   `SONAME`). You link against these. At load time the PCM's own `ldqnx.so.2`
+   rebinds every import to the **real** `libc.so.2` / `libgf.so.1` on the unit —
+   so the stubs never actually run; they only satisfy the static linker.
+3. **`build.sh`** — wires it together: builds the stub(s), compiles your `.c`
+   `-ffreestanding`, assembles `crt.S`, and links a QNX SH4 LE ELF with the
+   `/usr/lib/ldqnx.so.2` interpreter.
+
+The result is a real, dynamically-linked QNX executable that calls the unit's
+actual system libraries — built entirely off-target.
+
+## Build
+
+```sh
+# one-time: apt install gcc-sh4-linux-gnu   (Debian/Ubuntu/WSL)
+./build.sh hello_libc.c     # -> ./hello_libc (QNX SH4 LE ELF): start here
+./build.sh app_oil.c        # -> ./app_oil
+./build.sh bt_fix.c
+```
+
+**Start with `hello_raw.c` and `hello_libc.c`.** `hello_raw` is freestanding (raw
+`write`, `getpid`, `time`). `hello_libc` uses the unit's own stdio, heap and
+environment (`snprintf`, `strlen`, a 64 KB `malloc`/`free` check, `printf`,
+`getenv`, `envp`), announcing each stage with a raw `write()` first, so a failure
+names its stage. Both passed on a Porsche PCM 3.1 (958.2, 4.76) and on an
+**Audi MMI 3G+** (K0942_3, MU9411) on 2026-11-26, the same binaries on both,
+built with Ubuntu 24.04's `gcc-sh4-linux-gnu` 13.3. Neither writes anything.
+
+`build.sh` auto-adds the libgf stub when your source calls `gf_*`. Copy the
+output to a FAT32 USB, then run it from the PCM shell (telnet/serial) as root.
+Everything here is **RAM-only** — nothing writes to flash, a reboot is always a
+clean slate.
+
+## What's here
+
+**Framework**
+| file | purpose |
+|------|---------|
+| `crt.S` | minimal SH4 `_start` runtime |
+| `crt_libc.S` | full `_start` that initialises libc first; chosen automatically for stdio/heap/environment |
+| `stub_libc.c` | SONAME stub for `libc.so.2` (open/read/write/devctl/IPC…) |
+| `stub_libc_stdio.c` | the rest of the `libc.so.2` stub: stdio, heap, strings, `getenv`, the start-up calls. Added only with `crt_libc.S`, so the freestanding tools (and the shipped `forge_splash`, `fcopy`, `nettest`) still build byte for byte as before. Add a line for any other libc function you call |
+| `hello_raw.c`, `hello_libc.c` | the two test programs above |
+| `stub_libgf.c` | SONAME stub for `libgf.so.1` (the `gf_*` graphics API, incl. surface‑attach + blit) |
+| `build.sh` | one-command cross-build + deploy hint |
+| `font8x16.h` | self-shipped 8×16 bitmap font (text from `gf_draw_rect`) |
+| `make_img.py` | host-side baker: PNG → raw `PFIM` blob for `showimg` (Pillow, CLI) |
+| `pfim_tool.py` | desktop **GUI** (Tkinter + Pillow) to view *and* create `PFIM` blobs — see below |
+
+**Probes & runtime tools**
+| file | purpose |
+|------|---------|
+| `lmgr_probe.c` | reverse-engineered layermanager connect/register probe — proves the cross-build runs and whether a 2nd display layer is free |
+| `bt_fix.c` | universal self-locating BT/AUX boot patcher (retired; see `../bt-aux-fix` for the revert script and `research/BT_AUX_BOOT_FIX.md`) |
+| `ch8read.c` | reads the raw Harman input stream off `/dev/ipc/ioc/ch8` |
+| `dsi_probe.c` | attaches to the `KeyInput.SPHKeyInput` service via the DSI servicebroker |
+| `dsi_client.c` | full staged DSI input listener (touch/key), diagnostic-first |
+
+**Graphics / custom UI**
+| file | purpose |
+|------|---------|
+| `lmgr_draw.c` | connect → register → getvfb → paint a rect on our own layer |
+| `lmgr_overlay_safe.c` | small cooperative overlay + **clean teardown** (the anti-snow lifecycle) |
+| `app_oil.c` | first real on-glass UI — an "oil service" screen drawn entirely from `gf_draw_rect` + the bitmap font |
+| `app_forge.c` | multi-page toolkit shell (home/oil/info), Show-once + UpdateVfb page switching |
+| `showimg.c` | display a raw image (PNG→`PFIM` blob) on the glass via `gf_surface_attach` + `gf_draw_blit2` — the Porsche-native `showScreen` replacement (`research/SHOWSCREEN_PORSCHE_COMPAT.md`) |
+| `forge_splash.c` | the RUNNING → DONE status splash every USB stick shows (`core/bin/forge_splash`). v2 animates: pulsing dots, the current step, real elapsed time and a progress bar fed from `forge_progress` next to the done-flag (`n/m label`, `a-b/m label` for a long step the bar creeps across, `m`=100 shows a percentage; SysInfo writes time-weighted percentages). Restores the OEM screen with no black. `./build.sh forge_splash.c` reproduces the shipped binary byte for byte. **MMI 3G+ build:** `EXTRA_CFLAGS=-DFORGE_MMI ./build.sh forge_splash.c mmi_splash` gives the MMI3G-Toolkit's `mmi_splash`: a full-screen 800x480 layer with the 480x240 panel's live band centred, the toolkit's red/green/amber palette, the MMI's LayermanagerV2 state format (`Displayable id: N`), surface id 0 as a real buffer, and a FAILED screen (6th argument `fail.bin`, shown when the done-flag starts with `F`), and a module's note on DONE (`forge_note` beside the flag: one line, e.g. "GEM on: restart the MMI, then CAR + BACK"). Car-tested on an Audi A6 (K0942_3), 2026-11-26. Everything MMI-only is under `#ifdef FORGE_MMI`, so the PCM build is unchanged |
+| `fcopy.c` | copy with a chosen block size and time it (`fcopy SRC DST BLOCK_KB MAX_SECONDS [MAX_KB]`). Flash Backup ships it (`modules/flash-backup/bin/fcopy`): 1 MB writes make USB-stick writes ~30x faster than `cp`. `./build.sh fcopy.c` reproduces the shipped binary byte for byte. `../usb-speed-test/` is the test that measured it |
+| `nettest.c` | internet check, as the PCM has no working `ping`/telnet/nslookup: `nettest HOST [PORT]` looks the name up (through `/etc/resolv.conf`) and opens a TCP connection (5 s timeout). Exit 0 connected, 2 no DNS answer, 3 timeout, 4 refused. USB Ethernet ships it (`modules/usb-net/bin/nettest`). Uses the `libsocket.so.2` stub, which `build.sh` adds when a source calls `socket(`/`gethostbyname` |
+
+## Images — the PFIM blob tool
+
+`showimg` displays a raw **PFIM** blob: a 24-byte little-endian header
+(`magic 'PFIM' | W | H | gf_format | stride | bpp`) then raw pixels. `make_img.py`
+bakes one from the command line; **`pfim_tool.py`** is a small desktop GUI for the
+same job, plus inspection:
+
+```sh
+python pfim_tool.py          # needs: pip install pillow  (Tkinter ships with Python)
+```
+
+- **Create** — open a PNG, set the size (default 480×240) and channel order, get a
+  live WYSIWYG preview (the bytes decoded back, so it shows exactly what you write),
+  then **Save .bin**. *Save all 4* writes every 8888 order at once.
+- **Inspect** — open a `.bin` to read its header and render it. **Compare all
+  formats** shows the same bytes under every channel order at once: if the car
+  shows swapped colors, whichever panel looks right is the `--format` you need, and
+  **Save-as** re-bakes to it with no original PNG required.
+
+Because `gf_format` travels *in the header*, trying another order is a re-bake, not
+a recompile — and `pfim_tool.py`'s output is byte-identical to `make_img.py`.
+
+## Safety notes
+
+- **Cooperative layers only.** Register a component-sized layer (480×240),
+  never full-screen — fighting PCM3Root's layer 0 causes the oil/media/snow
+  rotation. The examples probe down from 480×240.
+- **Always tear down cleanly.** Unregister your displayable *before* exit so the
+  compositor stops scanning your freed surface (a dirty exit leaves CRT "snow"
+  that survives a soft power-off). `lmgr_overlay_safe.c` documents the ordering;
+  the apps install a fault handler that unregisters on SIGSEGV/BUS/FPE/ILL.
+- Nothing here touches read-only flash. Worst case is a reboot.
+
+Built and validated on a Cayenne (958) PCM 3.1. Input (`dsi_*`, `ch8read`) is
+diagnostic — protocol documented, on-car decode calibration ongoing.
+
+**Audi MMI 3G+ / VW RNS-850:** the same Harman platform (SH7785, QNX 6.3.2,
+`ldqnx.so.2`, `libc.so.2`), and the test programs above run there unchanged. The
+graphics and input tools talk to PCM-specific services and have not been tried
+on an MMI.

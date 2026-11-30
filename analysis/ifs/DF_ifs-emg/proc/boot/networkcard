@@ -1,0 +1,52 @@
+   # starting io-net for all configurations
+
+   eecho ===========================================================
+   eecho Emergency IFS is started. Emergency app tries to restore
+   eecho the application.
+   eecho ===========================================================
+
+   # init NVIDIA graphics
+   /usr/bin/devg-NVTIRM &
+   #waitfor /dev/dm642
+
+   # init NVIDIA graphics
+   /usr/bin/devg-NVMiniRM 
+
+   # echo starting io-media-driver
+   /sbin/io-media-nvidia -B -S &
+
+   #start io-display
+   /usr/sbin/io-display -dvid=0x10de,did=0x187 &
+   #waitfor /dev/io-display 10 10
+
+   # Start emergency application
+   /usr/apps/MMI3GEmergencyApp &
+
+   eecho "starting dhcp client"
+   waitfor /dev/medialauncher
+   /usr/sbin/dhcp.client -unbi en5 -t 1
+
+   # Info Output on console e.g.
+   # ---------------------------
+   #    IP      = 172.16.201.153
+   #    OS      = 630
+   #    SERVER  = 172.16.201.107
+   if-test -v -i en5 -d
+	
+   # if-test fs-nfs3 "$SERVER:/usr/HBexport" /mnt/targetserver/HBexport
+   # eecho "Testing exported filesystem (/mnt/targetserver/HBexport)"
+   # ewaitfor /mnt/targetserver/HBexport 10   
+     
+   # if-test fs-nfs3 "$SERVER:/usr/HBexportTarget/Audi_NG3/$IP" /mnt/targetserver/HBexportTarget
+   # eecho Testing target home (/mnt/targetserver/HBexportTarget)
+   # ewaitfor /mnt/targetserver/HBexportTarget 10
+
+   eecho "starting inetd"
+   /usr/sbin/inetd &
+	
+   eecho ===========================================================
+   eecho Emergency shell started, fix your system and restart again
+   eecho ===========================================================
+
+   /proc/boot/fesh -i 
+

@@ -1,0 +1,66 @@
+#############################################
+#
+#   Engineering Screen Dmitri
+#   01.12.2006
+#############################################
+
+#######################################################
+#
+# SCREEN Test fuer CAR
+#
+#######################################################
+screen CarCodingVehicle Car
+   
+BIOSCtrl
+   value    int per 3 0x00100002
+   label    "steering wheel der."
+   entry    "unknown" -1
+   entry    "Left hand drive vehicle" 0
+   entry    "Right hand drive vehicle" 1
+   poll     1000
+
+
+BIOSCtrl
+   value    int per 3 0x00100008
+   label    "vehicle derivat"
+   entry    "unknown" -1
+   entry    "Limousine" 0
+   entry    "Avant" 1
+   entry    "Coupe" 2
+   entry    "Cabriolet" 3
+   entry    "Sportback" 4
+   entry    "Allroad" 5
+   entry    "SUV" 6
+   poll     1000
+
+  BIOSCtrl
+   value    int per 3 0x00100004
+   label    "configuration line"
+   entry    "unknown" -1
+   entry    "Standard" 0
+   entry    "S-line" 1
+   entry    "S model" 2
+   entry    "RS model" 3
+   poll     1000
+
+  BIOSCtrl
+   value    int per 3 0x00100006
+   label    "vehicle model line"
+   entry    "unknown" -1
+   entry    "D3" 0
+   entry    "D4" 1
+   entry    "C6" 2
+   entry    "C7" 3
+   entry    "Q7" 4
+   entry    "Q5" 5
+   entry    "B8" 6
+   entry    "AB2" 7
+   entry    "AU210" 8
+   entry    "TT" 9
+   poll     1000
+   
+   button
+      value         per 1 0x0005003E 1
+      label         "Update Splashscreen (according car line)"
+      poll          0
+ÿÿÿ

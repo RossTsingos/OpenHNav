@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PCM-Forge</title>
+<style>
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url('fonts/JetBrainsMono-Regular.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:600;src:url('fonts/JetBrainsMono-SemiBold.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;src:url('fonts/JetBrainsMono-Bold.woff2') format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;src:url('fonts/DMSans-Regular.ttf') format('truetype')}
+@font-face{font-family:'DM Sans';font-weight:500;src:url('fonts/DMSans-Medium.ttf') format('truetype')}
+@font-face{font-family:'DM Sans';font-weight:700;src:url('fonts/DMSans-Bold.ttf') format('truetype')}
+</style>
+<style>
+:root{--bg:#0a0a0c;--surface:#131318;--surface2:#1a1a22;--border:#2a2a35;--text:#e8e8ed;--text2:#8888a0;--accent:#c8a44e;--accent2:#e8c85e;--green:#4eca7a;--red:#e85454;--mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(200,164,78,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(200,164,78,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+::selection{background:rgba(200,164,78,.25)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+.app{max-width:860px;margin:0 auto;padding:24px;position:relative;z-index:1}
+.header{text-align:center;margin-bottom:32px;padding-top:16px}
+.logo{font-family:var(--mono);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.header h1{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.header h1 span{color:var(--accent)}
+.header .sub{color:var(--text2);font-size:13px;margin-top:6px}
+
+.tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:24px;overflow:hidden}
+.tab{flex:1;padding:14px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:1px;border:none;cursor:pointer;transition:all .2s;background:transparent;color:var(--text2);text-align:center}
+.tab.active{background:var(--accent);color:var(--bg)}
+.tab:not(.active):hover{background:var(--surface2);color:var(--text)}
+.tab-icon{margin-right:6px}
+.panel{display:none}.panel.active{display:block}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.card-title{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+
+.vin-row{display:flex;gap:10px}
+.vin-input{flex:1;font-family:var(--mono);font-size:18px;letter-spacing:3px;padding:14px 16px;background:var(--bg);border:2px solid var(--border);border-radius:8px;color:var(--text);outline:none;transition:border-color .2s;text-transform:uppercase}
+.vin-input:focus{border-color:var(--accent)}
+.vin-input::placeholder{color:#404058;letter-spacing:1px;font-size:13px}
+
+.btn{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:1px;padding:14px 22px;border:none;border-radius:8px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-go{background:var(--accent);color:var(--bg)}
+.btn-go:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.btn-outline:hover{background:var(--accent);color:var(--bg)}
+.btn-green{background:var(--green);color:var(--bg)}
+.btn-green:hover{filter:brightness(1.1)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.model-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.model-row label{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.model-row select{flex:1;font-family:var(--sans);font-size:13px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;outline:none}
+.model-row select:focus{border-color:var(--accent)}
+
+.results{display:none}.results.show{display:block}
+.code-grid{display:grid;gap:8px}
+.code-row{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;transition:border-color .2s}
+.code-row:hover{border-color:var(--accent)}
+.code-name{font-weight:600;font-size:14px}.code-desc{color:var(--text2);font-size:11px;margin-top:2px}
+.code-val{font-family:var(--mono);font-size:16px;letter-spacing:2px;color:var(--green);user-select:all;cursor:pointer}
+.code-copy{font-family:var(--mono);font-size:10px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:4px;cursor:pointer;transition:all .2s;margin-left:10px}
+.code-copy:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.code-copy.ok{background:var(--green);color:var(--bg);border-color:var(--green)}
+
+.cat-hdr{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:16px 0 8px;padding-top:10px;border-top:1px solid var(--border)}
+.cat-hdr:first-child{border-top:none;margin-top:0;padding-top:0}
+
+.dl-row{display:flex;gap:10px;margin-top:16px}
+
+/* Tab 2: Device */
+.port-row{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.port-select{flex:1;font-family:var(--sans);font-size:13px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);outline:none}
+.status{font-family:var(--mono);font-size:12px;padding:8px 14px;border-radius:6px;margin-bottom:16px}
+.status.ok{background:rgba(78,202,122,.1);color:var(--green);border:1px solid rgba(78,202,122,.2)}
+.status.err{background:rgba(232,84,84,.1);color:var(--red);border:1px solid rgba(232,84,84,.2)}
+.status.info{background:rgba(200,164,78,.1);color:var(--accent);border:1px solid rgba(200,164,78,.2)}
+
+.vin-display{font-family:var(--mono);font-size:22px;letter-spacing:4px;color:var(--accent);padding:16px;background:var(--bg);border:2px solid var(--accent);border-radius:8px;text-align:center;margin-bottom:16px}
+
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.feat-item{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s;font-size:13px}
+.feat-item:hover{border-color:var(--accent)}
+.feat-item.on{border-color:var(--green);background:rgba(78,202,122,.06)}
+.feat-item input[type=checkbox]{accent-color:var(--green);margin-top:2px;flex-shrink:0;width:16px;height:16px}
+.feat-name{font-weight:600}.feat-desc{color:var(--text2);font-size:11px;margin-top:2px}
+.feat-code{font-family:var(--mono);font-size:10px;color:var(--accent);margin-top:4px}
+
+.action-bar{display:flex;gap:10px;margin-top:20px}
+
+.log{font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;max-height:150px;overflow-y:auto;margin-top:16px;white-space:pre-wrap;line-height:1.6}
+.log .ok{color:var(--green)}.log .err{color:var(--red)}.log .acc{color:var(--accent)}
+
+.footer{text-align:center;margin-top:32px;padding:12px;font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--surface);border-radius:8px;border:1px solid var(--border)}
+.footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">PCM-Forge</div>
+    <h1>Porsche <span>Activation</span> Suite</h1>
+    <div class="sub">PCM 3.1 activation code generator & vehicle programmer</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('generate')"><span class="tab-icon">&#9881;</span>Codes</button>
+    <button class="tab" onclick="switchTab('usb')"><span class="tab-icon">&#128190;</span>USB stick</button>
+    <button class="tab" onclick="switchTab('toolkit')"><span class="tab-icon">&#128295;</span>Toolkit</button>
+    <button class="tab" onclick="switchTab('backup')"><span class="tab-icon">&#128194;</span>Backup</button>
+  </div>
+
+  <!-- TAB 1: Generate Codes -->
+  <div id="tab-generate" class="panel active">
+    <div class="card">
+      <div class="card-title">Vehicle identification number</div>
+      <div class="vin-row">
+        <input type="text" id="vin1" class="vin-input" maxlength="17" placeholder="Enter 17-digit VIN" autocomplete="off" spellcheck="false">
+        <button class="btn btn-go" onclick="generateCodes()">Generate</button>
+      </div>
+      <div id="err1" style="color:var(--red);font-size:13px;margin-top:8px;display:none"></div>
+    </div>
+
+    <div id="results1" class="results">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <h2 style="font-size:18px">Activation codes</h2>
+        <span id="vin-badge" style="font-family:var(--mono);font-size:12px;background:var(--surface2);padding:5px 12px;border-radius:6px;color:var(--accent);border:1px solid var(--border)"></span>
+      </div>
+      <div id="code-list" class="code-grid"></div>
+      <div class="dl-row">
+        <button class="btn btn-outline" onclick="copyAll()">Copy all</button>
+        <button class="btn btn-green" onclick="downloadPagSWAct()">Download PagSWAct.002</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: USB Stick Builder -->
+  <div id="tab-usb" class="panel">
+    <div class="card">
+      <div class="card-title">Build activation USB stick</div>
+      <div class="vin-row">
+        <input type="text" id="vin2" class="vin-input" maxlength="17" placeholder="Enter 17-digit VIN" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
+        <span style="color:var(--accent);font-family:var(--mono);font-weight:700">How it works:</span>
+        Copy all <strong>3 files</strong> to a <strong>FAT32 USB stick</strong> root: <code>copie_scr.sh</code> (XOR bootstrap), <code>run.sh</code> (plaintext script), and <code>PagSWAct.002</code> (activation codes). Insert into Cayenne USB port <strong>after the PCM has fully booted</strong> (wait for the home screen). Do NOT insert before starting the car — the PCM only detects scripts on a fresh USB insert event. Wait 60–90 seconds, then remove USB and hard reboot the PCM: press and hold <strong>INFO + CAR</strong> simultaneously until the screen goes black.
+      </div>
+
+      <div style="font-size:13px;line-height:1.7;margin-bottom:16px;padding:12px 14px;background:rgba(220,60,60,.06);border:1px solid rgba(220,60,60,.25);border-radius:8px">
+        <span style="color:#dc3c3c;font-family:var(--mono);font-weight:700">&#9888; Important:</span>
+        The <code>PagSWAct.002</code> file <strong>replaces all existing activations</strong> on your PCM. Only the features you select below will be active after installation &mdash; <strong>anything not selected will be deactivated</strong>.
+        <div style="margin-top:8px">
+          <strong>Recommended workflow:</strong><br>
+          <strong>1.</strong> Run <strong>Diagnostic mode</strong> first to back up your current activations<br>
+          <strong>2.</strong> Upload your backup in the <strong>Backup</strong> tab to see what&rsquo;s currently active<br>
+          <strong>3.</strong> Use <strong>Select all</strong> to keep all existing features, then add any new ones<br>
+          <strong>4.</strong> Build your USB with the complete feature set
+        </div>
+      </div>
+
+      <div style="padding:14px 16px;background:rgba(200,164,78,.06);border:1px solid rgba(200,164,78,.25);border-radius:8px;margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:600">
+          <input type="checkbox" id="usb-diag" checked style="accent-color:var(--accent);width:18px;height:18px" onchange="usbToggleDiag()">
+          <span>&#128269; Diagnostic mode (run this first!)</span>
+        </label>
+        <div id="usb-diag-desc" style="display:block;margin-top:10px;font-size:12px;color:var(--text2);line-height:1.6">
+          Replaces <code>copie_scr.sh</code> with an enhanced diagnostic probe that writes <code>pcm_debug.log</code> + <code>pcm_dump/</code> folder back to USB —
+          29+ tests: PCM version, VIN, activation files, variant coding (CVALUE), FSC state, CAN bus, network/telnet, flash &amp; HDD partitions,
+          engineering ESD screens, browser paths, HMI region, SWDL state, HDD SMART data, plus CAN/IOC probe (IPC devices, DSP, FPGA sysregs, MOST, service broker, inetd.conf). Backs up existing PagSWAct. No changes are made to the car.
+        </div>
+      </div>
+
+      <div class="cat-hdr">Core features</div>
+      <div class="feat-grid" id="usb-feat-core"></div>
+
+      <div class="cat-hdr">Navigation databases</div>
+      <div class="feat-grid" id="usb-feat-nav"></div>
+
+      <div class="action-bar">
+        <button class="btn btn-outline" onclick="usbSelectAll(true)">Select all</button>
+        <button class="btn btn-outline" onclick="usbSelectAll(false)">Deselect all</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-green" onclick="usbSaveFiles()">&#128190; Build USB stick</button>
+      </div>
+      <div id="usb-status" class="status info" style="margin-top:12px;display:none"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Toolkit -->
+  <div id="tab-backup" class="panel">
+    <div class="panel-header">
+      <h2>&#128194; Manage Backup</h2>
+      <div class="panel-desc">
+        Drop the diagnostic USB stick (the whole folder) to see which VIN the PCM stores and what's activated, then add features and download a merged file. Just the <code>PagSWAct_backup.002</code> works too.
+      </div>
+    </div>
+    <div style="border:2px dashed var(--border);border-radius:10px;padding:28px;text-align:center;margin-bottom:20px;cursor:pointer;transition:border-color .2s" id="drop-zone" onclick="document.getElementById('file-upload').click()" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="event.preventDefault();this.style.borderColor='var(--border)';handleBackupDrop(event.dataTransfer)">
+      <div style="font-size:28px;margin-bottom:8px">&#128194;</div>
+      <div style="color:var(--text2);font-size:14px" id="drop-msg">Drop the diagnostic stick's folder, or <code>PagSWAct_backup.002</code>, here &mdash; or click to browse</div>
+      <input type="file" id="file-upload" accept=".002,.bin,.log" multiple style="display:none" onchange="handleBackupFiles(this.files)">
+      <input type="file" id="folder-upload" webkitdirectory multiple style="display:none" onchange="handleBackupFiles(this.files)">
+      <button class="btn" style="margin-top:12px" onclick="event.stopPropagation();document.getElementById('folder-upload').click()">&#128193; Choose the stick folder&hellip;</button>
+    </div>
+    <div id="backup-info" style="display:none">
+      <div id="pcm-identity"></div>
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">CURRENT FEATURES</div>
+      <div id="backup-features"></div>
+      <div style="margin-top:20px;font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">ADD FEATURES</div>
+      <div id="add-features"></div>
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-usb" onclick="dlMerged()">&#8595; Download merged PagSWAct.002</button>
+        <button class="btn btn-accent" onclick="dlMergedUSB()">&#128193; Download full USB kit</button>
+      </div>
+      <div class="sm" id="sm-manage"></div>
+    </div>
+  </div>
+
+    <div id="tab-toolkit" class="panel">
+    <div class="card">
+      <div class="card-title">PCM 3.1 Toolkit</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
+        <span style="color:var(--accent);font-family:var(--mono);font-weight:700">Modular USB toolkit for PCM 3.1</span> &mdash;
+        Select modules below, build a USB stick, insert into your Cayenne/911/Boxster <strong>after the PCM has fully booted</strong>. Scripts run via the same <code>copie_scr.sh</code> autorun mechanism used by the activation tab. All modules are read-only diagnostics unless marked otherwise.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Select modules</div>
+      <div id="tk-modules" style="display:grid;grid-template-columns:1fr;gap:10px"></div>
+
+      <div class="action-bar" style="margin-top:20px">
+        <button class="btn btn-outline" onclick="tkSelectAll(true)">Select all</button>
+        <button class="btn btn-outline" onclick="tkSelectAll(false)">Deselect all</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-green" onclick="tkBuild()">&#128295; Build USB stick</button>
+      </div>
+      <div id="tk-status" class="status info" style="margin-top:12px;display:none"></div>
+    </div>
+  </div>
+
+
+
+  <div class="footer">
+    <a href="https://github.com/dspl1236/PCM-Forge">github.com/dspl1236/PCM-Forge</a> &mdash; open source &mdash; 64-bit RSA cracked from QNX firmware
+    <div style="margin-top:10px;height:38px;overflow:visible">
+      <div style="display:inline-block;transform:scale(0.62);transform-origin:center top">
+        <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="dspl1236" data-color="#c8a44e" data-emoji="☕" data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#c8a44e" data-font-color="#0a0a0c" data-coffee-color="#0a0a0c"></script>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== RSA Math (64-bit using BigInt) =====
+const N = 0x69f39c927ef94985n;
+const E = 0x4c1c5eeaf397c0b3n;
+const D = 0x5483975015d0287bn;
+
+function modpow(base, exp, mod) {
+  let result = 1n;
+  base = base % mod;
+  while (exp > 0n) {
+    if (exp % 2n === 1n) result = (result * base) % mod;
+    exp = exp >> 1n;
+    base = (base * base) % mod;
+  }
+  return result;
+}
+
+function vinToNumber(vin) {
+  const vl = vin.toLowerCase();
+  const positions = [7, 9, 11, 12, 13, 14, 15, 16];
+  let result = 0, weight = 10;
+  for (let i = positions.length - 1; i >= 0; i--) {
+    const c = vl[positions[i]];
+    const b = /\d/.test(c) ? parseInt(c) : (c >= 'a' && c <= 'z' ? c.charCodeAt(0) % 10 : 0);
+    result = (result + b * weight) >>> 0;
+    weight = (weight * 10) & 0xFFFF;
+  }
+  return result;
+}
+
+function interleave(a, b) {
+  let r = '';
+  for (let i = 0; i < 8; i++) r += a[i] + b[i];
+  return r;
+}
+
+function generateCode(vin, featHex) {
+  const vh = vinToNumber(vin).toString(16).padStart(8, '0');
+  const pt = BigInt('0x' + interleave(featHex, vh));
+  return modpow(pt, D, N).toString(16).padStart(16, '0');
+}
+
+// ===== Models =====
+const MODELS = {
+  // Custom boot screen (slot 100, outside factory range)
+  'custom':           [0x0064, '\u{1F5BC} Custom \u2014 Upload your own'],
+  // 911 (997) Coupe
+  '911':              [0x0001, '911 (997)'],
+  '911-carrera':      [0x0002, '911 (997) Carrera'],
+  '911-carrera-s':    [0x0003, '911 (997) Carrera S'],
+  '911-carrera-4':    [0x0004, '911 (997) Carrera 4'],
+  '911-carrera-4s':   [0x0005, '911 (997) Carrera 4S'],
+  // 911 (997) Cabriolet
+  '911-cab':          [0x0006, '911 (997) Carrera Cab'],
+  '911-cab-s':        [0x0007, '911 (997) Carrera S Cab'],
+  '911-cab-4':        [0x0008, '911 (997) Carrera 4 Cab'],
+  '911-cab-4s':       [0x0009, '911 (997) Carrera 4S Cab'],
+  // 911 (997) Targa
+  '911-targa-4':      [0x000a, '911 (997) targa 4'],
+  '911-targa-4s':     [0x000b, '911 (997) targa 4S'],
+  // 911 (997) Turbo / GT
+  '911-turbo':        [0x000c, '911 (997) Turbo'],
+  '911-turbo-cab':    [0x000d, '911 (997) Turbo Cab'],
+  '911-turbo-s':      [0x000e, '911 (997) Turbo S'],
+  '911-turbo-s-cab':  [0x000f, '911 (997) Turbo S Cab'],
+  '911-gt3':          [0x0010, '911 (997) GT3'],
+  '911-gt3rs':        [0x0012, '911 (997) GT3 RS'],
+  // 911 (991)
+  '911-991':          [0x0014, '911 (991)'],
+  '911-991-alt':      [0x0015, '911 (991) alt'],
+  '911-991-gts':      [0x0016, '911 (991) Carrera GTS'],
+  '911-991-4gts':     [0x0017, '911 (991) Carrera 4 GTS'],
+  '911-991-gts-cab':  [0x0018, '911 (991) GTS Cab'],
+  '911-991-4gts-cab': [0x0019, '911 (991) 4 GTS Cab'],
+  // Boxster
+  'boxster':          [0x001a, 'Boxster'],
+  'boxster-alt':      [0x001b, 'Boxster (alt)'],
+  'boxster-s':        [0x001c, 'Boxster S'],
+  'boxster-rs':       [0x001d, 'Boxster RS'],
+  'boxster-gts':      [0x001e, 'Boxster GTS'],
+  'boxster-spyder':   [0x001f, 'Boxster Spyder'],
+  // Cayman
+  'cayman':           [0x0022, 'Cayman'],
+  'cayman-alt':       [0x0023, 'Cayman (alt)'],
+  'cayman-s':         [0x0024, 'Cayman S'],
+  'cayman-r':         [0x0025, 'Cayman R'],
+  'cayman-gts':       [0x0026, 'Cayman GTS'],
+  'cayman-gt4':       [0x0027, 'Cayman GT4'],
+  // Panamera (970)
+  'panamera':         [0x0029, 'Panamera'],
+  'panamera-alt':     [0x002a, 'Panamera (alt)'],
+  'panamera-4':       [0x002b, 'Panamera 4'],
+  'panamera-s':       [0x002c, 'Panamera S'],
+  'panamera-4s':      [0x002d, 'Panamera 4S'],
+  'panamera-turbo':   [0x002e, 'Panamera Turbo'],
+  'panamera-turbo-s': [0x002f, 'Panamera Turbo S'],
+  'panamera-gts':     [0x0030, 'Panamera GTS'],
+  'panamera-sh':      [0x0031, 'Panamera S Hybrid'],
+  'panamera-2':       [0x0032, 'Panamera (gen2)'],
+  'panamera-s2':      [0x0033, 'Panamera S (gen2)'],
+  'panamera-4sd':     [0x0034, 'Panamera 4S Diesel'],
+  'panamera-sh2':     [0x0035, 'Panamera S Hybrid (gen2)'],
+  'panamera-se':      [0x0036, 'Panamera S E-Hybrid'],
+  // Cayenne (958)
+  'cayenne':          [0x0038, 'Cayenne'],
+  'cayenne-alt':      [0x0039, 'Cayenne (alt)'],
+  'cayenne-s':        [0x003a, 'Cayenne S'],
+  'cayenne-turbo':    [0x003b, 'Cayenne Turbo'],
+  'cayenne-turbo-s':  [0x003c, 'Cayenne Turbo S'],
+  'cayenne-gts':      [0x003d, 'Cayenne GTS'],
+  'cayenne-sh':       [0x003e, 'Cayenne S Hybrid'],
+  'cayenne-v6':       [0x003f, 'Cayenne V6'],
+  'cayenne-s-alt':    [0x0040, 'Cayenne S (alt)'],
+  'cayenne-ds':       [0x0041, 'Cayenne Diesel S'],
+  'cayenne-sh2':      [0x0042, 'Cayenne S Hybrid (alt)'],
+  'cayenne-se':       [0x0043, 'Cayenne S E-Hybrid'],
+  // Macan (95B)
+  'macan':            [0x0047, 'Macan'],
+  'macan-s':          [0x0048, 'Macan S'],
+  'macan-hybrid':     [0x0049, 'Macan Hybrid'],
+  'macan-se':         [0x004a, 'Macan S E-Hybrid'],
+  'macan-turbo':      [0x004b, 'Macan Turbo'],
+  'macan-turbo-s':    [0x004c, 'Macan Turbo S'],
+  'macan-gts':        [0x004d, 'Macan GTS'],
+  'macan-diesel':     [0x004e, 'Macan Diesel'],
+  'macan-sd':         [0x004f, 'Macan S Diesel'],
+  // 911 Special Editions
+  '911-50th':         [0x0056, '911 50th Anniversary'],
+  '911-clubsport':    [0x0057, '911 Club Sport'],
+  '911-r':            [0x0058, '911 R'],
+  // 911 (991.2) / Targa
+  '911-targa-4gts':   [0x005e, '911 targa 4 GTS'],
+  '911-targa':        [0x005f, '911 targa'],
+  '911-targa-s':      [0x0060, '911 targa S'],
+  '911-991-2':        [0x0061, '911 (991.2)'],
+  '911-991-2-cab':    [0x0062, '911 (991.2) Cab'],
+};
+
+// === Custom Boot Screen State ===
+let customBootscreenBytes = null;  // Uint8Array of processed PNG, or null
+
+function handleCustomBootFile(file, previewId) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Draw to 800x480 canvas with black letterbox
+      const canvas = document.createElement('canvas');
+      canvas.width = 800; canvas.height = 480;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, 800, 480);
+      const imgA = img.width / img.height;
+      const mmiA = 800 / 480;
+      let dw, dh;
+      if (imgA > mmiA) { dh = 480; dw = dh * imgA; }
+      else { dw = 800; dh = dw / imgA; }
+      ctx.drawImage(img, (800 - dw) / 2, (480 - dh) / 2, dw, dh);
+      // Show preview (PNG for sharp browser display)
+      const previewDiv = document.getElementById(previewId);
+      const previewImg = previewDiv ? previewDiv.querySelector('img') : null;
+      if (previewDiv && previewImg) {
+        previewImg.src = canvas.toDataURL('image/png');
+        previewDiv.style.display = 'block';
+      }
+      // Export as JPEG with auto-quality stepping to fit under 55KB
+      // PCM 3.1 renders JPEG natively (boot_099 is JPEG in factory firmware)
+      const maxBytes = 55000;
+      const qualities = [0.92, 0.85, 0.78, 0.70, 0.60, 0.50];
+      let step = 0;
+      function tryQuality() {
+        const q = qualities[step] || 0.50;
+        canvas.toBlob(function(blob) {
+          if (blob.size > maxBytes && step < qualities.length - 1) {
+            step++;
+            tryQuality();
+            return;
+          }
+          blob.arrayBuffer().then(function(buf) {
+            customBootscreenBytes = new Uint8Array(buf);
+            const sizeEl = document.getElementById('custom-boot-size');
+            if (sizeEl) {
+              const kb = (customBootscreenBytes.length / 1024).toFixed(1);
+              const qPct = Math.round((qualities[step] || 0.50) * 100);
+              const ok = customBootscreenBytes.length <= maxBytes;
+              sizeEl.textContent = img.width + '\u00D7' + img.height + ' \u2192 800\u00D7480 JPEG @ ' + qPct + '% (' + kb + ' KB)' + (ok ? ' \u2713' : ' \u26A0 Still large');
+              sizeEl.style.color = ok ? '#4a8' : '#dc3c3c';
+            }
+          });
+        }, 'image/jpeg', q);
+      }
+      tryQuality();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function showCustomUpload(selectId, previewId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const isCustom = sel.value === 'custom';
+  // Find the upload zone (sibling of the preview div)
+  const uploadId = previewId.replace('preview', 'upload');
+  const uploadDiv = document.getElementById(uploadId);
+  if (uploadDiv) uploadDiv.style.display = isCustom ? 'block' : 'none';
+  // If switching away from custom, clear the bytes
+  if (!isCustom) {
+    customBootscreenBytes = null;
+    const sizeEl = document.getElementById('custom-boot-size');
+    if (sizeEl) sizeEl.textContent = '';
+  }
+}
+
+function featuresFor(flSubId) {
+  const flHex = '010e' + flSubId.toString(16).padStart(4, '0');
+  return [
+    {name:'ENGINEERING',      hex:'010b0000', desc:'Engineering & diagnostic menu',    cat:'core'},
+    {name:'BTH',              hex:'010a0000', desc:'Bluetooth telephony',              cat:'core'},
+    {name:'KOMP',             hex:'01060000', desc:'Kompass (compass display)',          cat:'core'},
+    {name:'Navigation',       hex:'01010000', desc:'Navigation system',                cat:'core'},
+    {name:'OFFROADNAV',       hex:'01020000', desc:'Off-road navigation',              cat:'core'},
+    {name:'UMS',              hex:'01090000', desc:'USB media support',                cat:'core'},
+    {name:'FB',               hex:'01030000', desc:'Fahrtenbuch (electronic logbook)',   cat:'core'},
+    {name:'SSS',              hex:'01040000', desc:'Voice control',                    cat:'core'},
+    {name:'SC',               hex:'01050000', desc:'Sport Chrono',                     cat:'core'},
+    {name:'TVINF',            hex:'01070166', desc:'Video in Motion',                  cat:'core'},
+    {name:'SPELLER',          hex:'010c0166', desc:'Text entry while driving (speller lock)', cat:'core'},
+    {name:'SDARS',            hex:'01080000', desc:'Satellite radio',                  cat:'core'},
+    {name:'INDMEM',           hex:'010d0000', desc:'Individual memory',                cat:'core'},
+    {name:'FeatureLevel',     hex:flHex,      desc:'Feature level / boot logo',        cat:'core'},
+    {name:'HDTuner',          hex:'010f0000', desc:'HD Radio tuner',                   cat:'core'},
+    {name:'DABTuner',         hex:'01100000', desc:'DAB digital radio',                cat:'core'},
+    {name:'OnlineServices',   hex:'01110001', desc:'Online services',                  cat:'core'},
+    {name:'NavDBEurope',      hex:'200100ff', desc:'Europe',                           cat:'nav'},
+    {name:'NavDBNorthAmerica',hex:'200200ff', desc:'North America',                    cat:'nav'},
+    {name:'NavDBSouthAfrica', hex:'200300ff', desc:'South Africa',                     cat:'nav'},
+    {name:'NavDBMiddleEast',  hex:'200400ff', desc:'Middle East',                      cat:'nav'},
+    {name:'NavDBAustralia',   hex:'200500ff', desc:'Australia',                        cat:'nav'},
+    {name:'NavDBAsiaPacific', hex:'200600ff', desc:'Asia Pacific',                     cat:'nav'},
+    {name:'NavDBRussia',      hex:'200700ff', desc:'Russia',                           cat:'nav'},
+    {name:'NavDBSouthAmerica',hex:'200800ff', desc:'South America',                    cat:'nav'},
+    {name:'NavDBChina',       hex:'200900ff', desc:'China',                            cat:'nav'},
+    {name:'NavDBChile',       hex:'200a00ff', desc:'Chile',                            cat:'nav'},
+    {name:'NavDBArgentina',   hex:'200b00ff', desc:'Argentina',                        cat:'nav'},
+  ];
+}
+
+// Features whose SubID the PCM reads as an option, default first. Same table
+// as FEATURE_VARIANTS in generate_codes.py (the tests hold them level).
+const SPEED_LIMIT_CHOICES = [
+  [0x0166, 'never locks'],
+  [0x0109, 'locks above 9 km/h'],
+  [0x0105, 'locks above 5 km/h'],
+  [0x0100, 'locks when moving'],
+  [0x0000, 'only with the handbrake on'],
+];
+const FEATURE_VARIANTS = {
+  TVINF: SPEED_LIMIT_CHOICES,
+  SPELLER: SPEED_LIMIT_CHOICES,
+  SSS: [[0x0000, 'Siri off'], [0x0001, 'Siri on (Siri Eyes Free, needs v4.76)']],
+  OnlineServices: [[0x0001, 'search with Google'], [0x0002, 'search with Bing']],
+};
+// The option picked for each feature, shared by the Codes and USB tabs.
+const variantChoice = {};
+
+function withVariants(features) {
+  return features.map(f => {
+    const sub = variantChoice[f.name];
+    if (sub === undefined) return f;
+    return {...f, hex: f.hex.slice(0, 4) + sub.toString(16).padStart(4, '0')};
+  });
+}
+
+function setVariant(name, value) {
+  variantChoice[name] = parseInt(value, 10);
+  if (currentCodes.length) generateCodes();
+  document.querySelectorAll('select[data-variant="' + name + '"]').forEach(s => { s.value = value; });
+}
+
+function variantSelect(f) {
+  const opts = FEATURE_VARIANTS[f.name];
+  if (!opts) return '';
+  const cur = parseInt(f.hex.slice(4), 16);
+  return '<select data-variant="' + f.name + '" style="margin-top:6px;font-size:12px;padding:4px 8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);max-width:260px" onchange="setVariant(\'' + f.name + '\', this.value)">' +
+    opts.map(([sub, label]) => '<option value="' + sub + '"' + (sub === cur ? ' selected' : '') + '>' +
+      label + '  (0x' + sub.toString(16).padStart(4, '0') + ')</option>').join('') + '</select>';
+}
+
+// ===== Populate models dropdown =====
+function populateModels(selectId) {
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = '';
+  for (const [key, [subid, label]] of Object.entries(MODELS)) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = `${label}  (0x${subid.toString(16).padStart(4,'0')})`;
+    if (key === 'cayenne-se') opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+// Model dropdowns now embedded inline in FeatureLevel cards
+
+// ===== Backup Viewer =====
+// Compatibility wrappers (backup viewer uses old variable names)
+function _getCV() { return document.getElementById('vin1').value.trim().toUpperCase() || ''; }
+const gc = generateCode;
+// Build FEATS from current featuresFor() format for backup decoder
+const FEATS = (function(){
+  const raw = featuresFor(0);
+  return raw.map(f => {
+    const sw = parseInt(f.hex.slice(0,4), 16);
+    const su = parseInt(f.hex.slice(4,8), 16);
+    return {nm: f.name, fh: f.hex, ds: f.desc, sw, su, cat: f.cat};
+  });
+})();
+const FEAT_SWMAP={};FEATS.forEach(f=>{FEAT_SWMAP[(f.sw<<16|f.su)>>>0]=f});
+const FEAT_SWONLY={};FEATS.forEach(f=>{if(!FEAT_SWONLY[f.sw])FEAT_SWONLY[f.sw]=f});
+let backupRecords=[];
+// What the diagnostic stick says about the PCM itself (pcm_dump_*/vin and
+// pcm_debug_*.log). A used PCM still stores its donor car's VIN, and every
+// activation code is checked against that -- so this is the VIN codes for
+// this unit must be made for.
+let backupPcm={vin:'',build:'',source:''};
+// The dropped stick's pcm-forge-stick.txt keys (which build made it), or null.
+let backupStamp=null;
+
+const VIN_RE=/^[A-HJ-NPR-Z0-9]{17}$/;
+function vinHashHex(vin){return vinToNumber(vin).toString(16).padStart(8,'0')}
+// The VIN hash a code was signed for: decrypt with the public exponent; the
+// plaintext interleaves the 8 feature-hex digits with the 8 VIN-hash digits
+// (generate_codes.backup_vin_hash does the same).
+function signedVinHash(code){
+  if(!/^[0-9a-fA-F]{16}$/.test(code))return null;
+  const pt=modpow(BigInt('0x'+code),E,N).toString(16).padStart(16,'0');
+  let h='';for(let i=1;i<16;i+=2)h+=pt[i];
+  return h;
+}
+// ...and the other half: the SWID + SubID the code was signed for.
+function signedFeat(code){
+  if(!/^[0-9a-fA-F]{16}$/.test(code))return null;
+  const pt=modpow(BigInt('0x'+code),E,N).toString(16).padStart(16,'0');
+  let h='';for(let i=0;i<16;i+=2)h+=pt[i];
+  return {sw:parseInt(h.slice(0,4),16),su:parseInt(h.slice(4),16)};
+}
+// Map databases (SWID 0x2001-0x200b) carry an "upgrade level" in the SubID:
+// 0x00ff unlocks every level and is what PCM-Forge makes (and what most
+// factory codes carry); a dealer map update can leave one level instead, so a
+// car's own NavDB code can differ from ours and still be valid.
+function navLevelNote(rec){
+  if(rec.sw<0x2001||rec.sw>0x200b)return '';
+  const s=signedFeat(rec.code);
+  if(!s||s.sw!==rec.sw||s.su===0xff)return '';
+  return '<div class="feat-desc" style="color:var(--accent);margin-top:4px">Map level '+s.su+': this code unlocks one map level, likely from a dealer map update. A code made here unlocks every level (255), like most factory codes, so it will differ from this one. Both work.</div>';
+}
+// The option a car's record carries, for features whose SubID is one
+// (FEATURE_VARIANTS): e.g. whether voice control has Siri on.
+function variantNote(rec,name){
+  const opts=FEATURE_VARIANTS[name];
+  if(!opts)return '';
+  const s=signedFeat(rec.code);
+  if(!s||s.sw!==rec.sw)return '';
+  // what the firmware does with a value it has no case for
+  const FALLBACK={TVINF:'only with the handbrake on',SPELLER:'only with the handbrake on',
+    SSS:'Siri off',OnlineServices:'search with Google'};
+  const hit=opts.find(([sub])=>sub===s.su);
+  const label=hit?hit[1]:(FALLBACK[name]?FALLBACK[name]+', the PCM’s fallback':'unlisted setting');
+  return '<div class="feat-desc" style="color:var(--accent);margin-top:4px">Setting: '+label+' (0x'+s.su.toString(16).padStart(4,'0')+')</div>';
+}
+function backupSignedHash(){
+  const hs=new Set(backupRecords.map(r=>signedVinHash(r.code)).filter(Boolean));
+  return hs.size===1?[...hs][0]:(hs.size>1?'mixed':null);
+}
+
+function parseBackup(data){
+  if(data.length%28!==0||data.length===0)return null;
+  const recs=[];
+  for(let i=0;i<data.length;i+=28){
+    const code=String.fromCharCode(...data.slice(i,i+16));
+    const sw=data[i+18]|(data[i+19]<<8);
+    const su=data[i+20]|(data[i+21]<<8);
+    const active=data[i+22];
+    recs.push({code,sw,su,active,key:(sw<<16|su)>>>0});
+  }
+  return recs;
+}
+
+// The diagnostic stick's pcm_debug_*.log and the SysInfo module's sysinfo.log:
+// the VIN is the first line after "=== VIN ===" (diagnostic) or after "VIN:"
+// in "--- 11. VIN & Activation ---" (SysInfo); the unit's software build is
+// the first line after "System_CD:" in both.
+function parseDiagLog(text){
+  const lines=text.split(/\r?\n/).map(l=>l.trim());
+  const after=(i)=>{if(i<0)return '';
+    for(let j=i+1;j<lines.length&&j<i+4;j++){if(lines[j]&&lines[j]!=='#')return lines[j]}return ''};
+  let vi=lines.indexOf('=== VIN ===');
+  if(vi<0){const s=lines.findIndex(l=>/^--- 11\. VIN/.test(l));if(s>=0&&lines[s+1]==='VIN:')vi=s+1}
+  return {vin:after(vi).toUpperCase(),build:after(lines.indexOf('System_CD:'))};
+}
+
+function _readFile(f,asText){
+  return new Promise((ok,bad)=>{const r=new FileReader();r.onload=e=>ok(e.target.result);r.onerror=bad;
+    asText?r.readAsText(f):r.readAsArrayBuffer(f)});
+}
+function _fileName(f){return (f.webkitRelativePath||f.relPath||f.name||'').replace(/\\/g,'/')}
+
+// Kept for anything that still hands over a single file.
+function handleBackupFile(file){if(file)handleBackupFiles([file])}
+
+async function handleBackupFiles(fileList){
+  const files=[...(fileList||[])];
+  if(!files.length)return;
+  const base=n=>n.split('/').pop();
+  // The activation file: any .002, or a .bin explicitly named PagSWAct* (a
+  // SysInfo dump also holds boot-screen and hybrid .bin files). Prefer the
+  // diagnostic stick's PagSWAct_backup_*, then a plain PagSWAct.002 (SysInfo),
+  // then the newest.
+  const rank=f=>{const n=base(_fileName(f));return /^PagSWAct_backup/i.test(n)?2:(/^PagSWAct/i.test(n)?1:0)};
+  const backups=files.filter(f=>{const n=base(_fileName(f));
+      return (/\.002$/i.test(n)||(/\.bin$/i.test(n)&&/^PagSWAct/i.test(n)))&&f.size&&f.size%28===0})
+    .sort((a,b)=>(rank(b)-rank(a))||(b.lastModified-a.lastModified));
+  const vinFile=files.find(f=>base(_fileName(f))==='vin'&&f.size<=64);
+  const logs=files.filter(f=>/^(pcm_debug_.*|sysinfo)\.log$/i.test(base(_fileName(f)))).sort((a,b)=>b.lastModified-a.lastModified);
+  const stampFile=files.find(f=>base(_fileName(f))===STICK_STAMP_NAME&&f.size<=4096);
+  const stamp=stampFile?parseStickStamp(await _readFile(stampFile,true)):null;
+  const zone=document.getElementById('drop-zone');
+  let recs=null;
+  if(backups.length){recs=parseBackup(new Uint8Array(await _readFile(backups[0],false)))}
+  const pcm={vin:'',build:'',source:''};
+  if(vinFile){
+    const v=(await _readFile(vinFile,true)).trim().toUpperCase();
+    if(VIN_RE.test(v)){pcm.vin=v;pcm.source=_fileName(vinFile)}
+  }
+  if(logs.length){
+    const info=parseDiagLog(await _readFile(logs[0],true));
+    if(!pcm.vin&&VIN_RE.test(info.vin)){pcm.vin=info.vin;pcm.source=_fileName(logs[0])+' (VIN section)'}
+    pcm.build=info.build;
+  }
+  if(!recs&&!pcm.vin){zone.style.borderColor='var(--red)';
+    document.getElementById('drop-msg').textContent='Nothing usable found \u2014 drop the diagnostic stick\u2019s folder or a PagSWAct_backup .002 file';return}
+  // A lone vin/log file adds to what is already loaded. A new backup on its
+  // own replaces the backup and forgets the old PCM details, which may have
+  // come from a different stick.
+  if(recs)backupRecords=recs;
+  if(pcm.vin||pcm.build)backupPcm=pcm;
+  else if(recs)backupPcm={vin:'',build:'',source:''};
+  // A whole stick brings its stamp; a new backup or PCM read without one
+  // forgets the old stamp, which belonged to a different stick.
+  if(stamp)backupStamp=stamp;
+  else if(recs||pcm.vin||pcm.build)backupStamp=null;
+  renderBackup();
+}
+
+// Folders dropped from the file manager arrive as directory entries.
+async function handleBackupDrop(dt){
+  const items=[...(dt.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(!items.some(e=>e.isDirectory)){handleBackupFiles(dt.files);return}
+  const out=[];
+  async function walk(entry,path,depth){
+    if(entry.isFile){const f=await new Promise((ok,bad)=>entry.file(ok,bad));f.relPath=path+entry.name;out.push(f);return}
+    if(!entry.isDirectory||depth>3)return;
+    const rd=entry.createReader();let batch;
+    do{batch=await new Promise((ok,bad)=>rd.readEntries(ok,bad));
+      for(const e of batch)await walk(e,path+entry.name+'/',depth+1)}while(batch.length);
+  }
+  for(const e of items)await walk(e,'',0);
+  handleBackupFiles(out);
+}
+
+function usePcmVin(){
+  if(!backupPcm.vin)return;
+  const el=document.getElementById('vin1');el.value=backupPcm.vin;
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  renderBackup();
+}
+
+function renderPcmIdentity(){
+  const box=document.getElementById('pcm-identity');
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const signed=backupSignedHash();
+  const entered=_getCV();
+  const row=(k,v)=>'<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0"><div style="flex:0 0 180px;color:var(--text2)">'+k+'</div><div style="flex:1 1 220px;min-width:0;overflow-wrap:anywhere">'+v+'</div></div>';
+  const note=(cls,t)=>'<div style="margin-top:10px;padding:10px 12px;border-radius:8px;border:1px solid var(--'+cls+');color:var(--text)">'+t+'</div>';
+  let h='<div style="font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">THIS PCM</div><div class="card" style="margin-bottom:20px">';
+  if(backupPcm.vin){
+    h+=row('VIN stored in the PCM','<span style="font-family:var(--mono);font-size:15px;color:var(--accent)">'+esc(backupPcm.vin)+'</span>');
+    h+=row('read from','<code>'+esc(backupPcm.source)+'</code>');
+  }else{
+    h+=row('VIN stored in the PCM','<span style="color:var(--text2)">not on what you dropped \u2014 it is in <code>pcm_dump_&lt;date&gt;/vin</code> and <code>pcm_debug_&lt;date&gt;.log</code> on a diagnostic stick, or <code>sysinfo_dump/vin</code> and <code>sysinfo.log</code> on a SysInfo stick</span>');
+  }
+  if(backupStamp){
+    const items=backupStamp.modules||backupStamp.features||'-';
+    h+=row('stick made by',esc(backupStamp.builder||'?')+' <span style="color:var(--text2)">on '+esc(backupStamp.built||'?')+'</span>');
+    h+=row('stick kind',esc(backupStamp.kind||'?')+' <span style="color:var(--text2)">('+esc(items)+')</span>');
+  }
+  if(backupPcm.build)h+=row('software build','<code>'+esc(backupPcm.build)+'</code>'+(/_LOW_/.test(backupPcm.build)?' <span style="color:var(--text2)">(factory no-hard-drive version)</span>':''));
+  if(backupRecords.length){
+    let st;
+    if(signed==='mixed')st='<span style="color:var(--red)">\u26a0 signed for more than one VIN</span>';
+    else if(!signed)st='<span style="color:var(--text2)">cannot tell</span>';
+    else if(backupPcm.vin)st=signed===vinHashHex(backupPcm.vin)?'<span style="color:var(--green)">\u2713 this PCM\u2019s VIN</span>':'<span style="color:var(--red)">\u26a0 a different VIN</span>';
+    else st='VIN hash <code>'+signed+'</code>';
+    h+=row('backup codes made for',st);
+  }
+  if(backupPcm.vin&&signed&&signed!=='mixed'&&signed!==vinHashHex(backupPcm.vin)){
+    h+=note('red','<strong>The PCM is ignoring these codes.</strong> They were made for a different VIN than the one it stores. Don\u2019t merge them: build a fresh stick on the <strong>USB Stick</strong> tab with the VIN above and your car\u2019s model.');
+  }
+  if(backupPcm.vin&&entered!==backupPcm.vin){
+    h+=note('accent',(entered
+      ?'The VIN entered at the top (<code>'+esc(entered)+'</code>) is not the one this PCM stores. If this is a <strong>used PCM from another car</strong>, codes must be made for the PCM\u2019s VIN above, not your car\u2019s (or check for a typo).'
+      :'Codes for this PCM must be made for the VIN it stores.')
+      +'<div style="margin-top:10px"><button class="btn btn-accent" onclick="usePcmVin()">Use this PCM\u2019s VIN</button></div>');
+  }
+  box.innerHTML=h+'</div>';
+}
+
+function renderBackup(){
+  renderPcmIdentity();
+  // By SWID alone: a car's record may carry another SubID (a map level, the
+  // 0xffff wildcard), and adding the feature again would give the file two
+  // records for it.
+  const existSw=new Set(backupRecords.map(r=>r.sw));
+  const bf=document.getElementById('backup-features');
+  const af=document.getElementById('add-features');
+  bf.innerHTML='';af.innerHTML='';
+  for(const rec of backupRecords){
+    const feat=FEAT_SWMAP[rec.key]||FEAT_SWONLY[rec.sw];
+    const name=feat?feat.nm:'Unknown (0x'+rec.sw.toString(16).padStart(4,'0')+')';
+    const desc=feat?feat.ds:'';
+    // the PCM rewrites this flag after checking the code
+    const mark=rec.active?'\u2705 ':'\u26aa ';
+    const state=rec.active?'':' <span style="color:var(--text2);font-weight:normal">(marked inactive by the PCM)</span>';
+    bf.innerHTML+='<div class="feat-item'+(rec.active?' on':'')+'" style="opacity:0.85;margin-bottom:8px;cursor:default"><input type="checkbox"'+(rec.active?' checked':'')+' disabled><div><div class="feat-name">'+mark+name+state+'</div><div class="feat-desc">'+desc+'</div><div class="feat-code">'+rec.code+'</div>'+navLevelNote(rec)+(feat?variantNote(rec,feat.nm):'')+'</div></div>';
+  }
+  if(!backupRecords.length) bf.innerHTML='<div style="color:var(--text2);font-size:13px">No features found in backup</div>';
+  let hasNew=false;
+  for(const f of FEATS){
+    if(existSw.has(f.sw))continue;
+    hasNew=true;
+    af.innerHTML+='<label class="feat-item" style="margin-bottom:8px"><input type="checkbox" data-fh="'+f.fh+'" data-sw="'+f.sw+'" data-su="'+f.su+'" onchange="this.closest(\x27.feat-item\x27).classList.toggle(\x27on\x27,this.checked)"><div><div class="feat-name">'+f.nm+'</div><div class="feat-desc">'+f.ds+'</div></div></label>';
+  }
+  if(!hasNew) af.innerHTML='<div style="color:var(--green);font-size:13px">\u2713 All features already activated!</div>';
+  document.getElementById('backup-info').style.display='block';
+  document.getElementById('drop-zone').style.borderColor='var(--green)';
+  document.getElementById('drop-msg').textContent=backupRecords.length
+    ?'Loaded: '+backupRecords.length+' features ('+backupRecords.length*28+' bytes)'+(backupPcm.vin?' + the PCM\u2019s VIN':'')
+    :'Loaded the PCM\u2019s VIN \u2014 drop PagSWAct_backup .002 as well to see its features';
+}
+
+function buildMerged(){
+  var CV=_getCV();if(!CV){document.getElementById('sm-manage').className='sm bad';document.getElementById('sm-manage').textContent='\u26a0 Enter a VIN at the top first';return null}
+  // Same guard as generate_codes.py --from-backup: the backup's codes were
+  // signed for one car, the new ones would be signed for CV. Mixing two
+  // cars in one file gives a file the PCM rejects.
+  const signed=backupSignedHash();
+  if(signed==='mixed'||(signed&&signed!==vinHashHex(CV))){
+    const sm=document.getElementById('sm-manage');sm.className='sm bad';
+    sm.textContent='\u26a0 The backup\u2019s codes were made for a different VIN than '+CV+'. Mixing codes from two cars gives a file the PCM rejects'
+      +(backupPcm.vin&&backupPcm.vin!==CV?' \u2014 this PCM stores '+backupPcm.vin+'.':'. Build a fresh stick on the USB Stick tab instead.');
+    return null;
+  }
+  const recs=[...backupRecords.map(r=>{const d=new Uint8Array(28);for(let i=0;i<16;i++)d[i]=r.code.charCodeAt(i);d[18]=r.sw&0xFF;d[19]=(r.sw>>8)&0xFF;d[20]=r.su&0xFF;d[21]=(r.su>>8)&0xFF;d[22]=1;d[24]=1;return d})];
+  let added=0;
+  document.querySelectorAll('#add-features input:checked').forEach(cb=>{
+    const fh=cb.dataset.fh;
+    const code=gc(CV,fh);
+    const sw=parseInt(cb.dataset.sw);
+    const su=parseInt(cb.dataset.su);
+    const r=new Uint8Array(28);
+    for(let i=0;i<16;i++)r[i]=code.charCodeAt(i);
+    r[18]=sw&0xFF;r[19]=(sw>>8)&0xFF;r[20]=su&0xFF;r[21]=(su>>8)&0xFF;r[22]=1;r[24]=1;
+    recs.push(r);added++;
+  });
+  const d=new Uint8Array(recs.length*28);
+  recs.forEach((r,i)=>d.set(r,i*28));
+  return {data:d,existing:backupRecords.length,added};
+}
+
+function dlMerged(){
+  const result=buildMerged();if(!result)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([result.data],{type:'application/octet-stream'}));
+  a.download='PagSWAct.002';a.click();
+  document.getElementById('sm-manage').className='sm ok';
+  document.getElementById('sm-manage').textContent='\u2713 Downloaded PagSWAct.002 ('+result.data.length+' bytes — '+result.existing+' existing + '+result.added+' new features)';
+}
+
+function dlMergedUSB(){
+  const result=buildMerged();if(!result)return;
+  const enc=encodeBootstrap();
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([result.data],{type:'application/octet-stream'}));
+  a.download='PagSWAct.002';a.click();
+  setTimeout(()=>{a=document.createElement('a');a.href=URL.createObjectURL(new Blob([enc],{type:'application/octet-stream'}));a.download='copie_scr.sh';a.click()},200);
+  setTimeout(()=>{a=document.createElement('a');a.href=URL.createObjectURL(new Blob([RUN_ACTIVATE],{type:'application/octet-stream'}));a.download='run.sh';a.click()},400);
+  document.getElementById('sm-manage').className='sm ok';
+  document.getElementById('sm-manage').textContent='\u2713 Downloading 3 files ('+result.existing+' existing + '+result.added+' new features) — copy all to FAT32 USB';
+}
+
+// ===== Tab switching =====
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', 
+      (i === 0 && id === 'generate') || (i === 1 && id === 'usb') || (i === 2 && id === 'toolkit') || (i === 3 && id === 'backup'));
+  });
+  document.getElementById('tab-generate').classList.toggle('active', id === 'generate');
+  document.getElementById('tab-usb').classList.toggle('active', id === 'usb');
+  document.getElementById('tab-backup').classList.toggle('active', id === 'backup');
+  document.getElementById('tab-toolkit').classList.toggle('active', id === 'toolkit');
+  if (id === 'usb') usbBuildFeatureGrid();
+  if (id === 'toolkit') tkRenderModules();
+}
+
+// ===== TAB 1: Generate =====
+let currentCodes = [];
+let lastCodesModel = 'cayenne-se';
+
+
+function updateBootPreview(selectId, previewId, imgId) {
+  const sel = document.getElementById(selectId);
+  const preview = document.getElementById(previewId);
+  const img = document.getElementById(imgId);
+  if (!sel || !preview || !img) return;
+  const modelKey = sel.value;
+  // Handle custom boot screen
+  showCustomUpload(selectId, previewId);
+  if (modelKey === 'custom') {
+    // If we already have a custom image, keep showing it; otherwise hide factory preview
+    if (!customBootscreenBytes) { preview.style.display = 'none'; }
+    return;
+  }
+  const [subid] = MODELS[modelKey] || [0];
+  const num = subid.toString().padStart(3, '0');
+  const src = 'bootscreens/boot_' + num + '.png';
+  img.onload = function() { preview.style.display = 'block'; };
+  img.onerror = function() { preview.style.display = 'none'; };
+  img.src = src;
+}
+
+function generateCodes() {
+  const vin = document.getElementById('vin1').value.trim().toUpperCase();
+  const err = document.getElementById('err1');
+  const results = document.getElementById('results1');
+
+  if (vin.length !== 17) { err.style.display = 'block'; err.textContent = 'VIN must be 17 characters'; results.classList.remove('show'); return; }
+  err.style.display = 'none';
+
+  const modelSel = document.getElementById('boot-model-1');
+  // The dropdown is refilled just after each render; until then keep the
+  // model picked last, so an option change right after a render keeps it.
+  const modelKey = (modelSel && MODELS[modelSel.value]) ? modelSel.value : lastCodesModel;
+  lastCodesModel = modelKey;
+  const [flSubId] = MODELS[modelKey];
+  const features = withVariants(featuresFor(flSubId));
+
+  currentCodes = features.map(f => ({ ...f, code: generateCode(vin, f.hex) }));
+
+  document.getElementById('vin-badge').textContent = vin;
+
+  const list = document.getElementById('code-list');
+  list.innerHTML = '';
+
+  let lastCat = '';
+  currentCodes.forEach((c, i) => {
+    if (c.cat !== lastCat) {
+      lastCat = c.cat;
+      const hdr = document.createElement('div');
+      hdr.className = 'cat-hdr' + (i > 0 ? ' mt' : '');
+      hdr.textContent = c.cat === 'core' ? 'Core features' : 'Navigation databases';
+      list.appendChild(hdr);
+      if (c.cat === 'nav') {
+        const note = document.createElement('div');
+        note.className = 'code-desc';
+        note.style.cssText = 'margin:-4px 0 10px;grid-column:1/-1';
+        note.textContent = 'These unlock every map level (255), like most factory codes. If your car’s own NavDB code differs, it is probably a one-level code from a dealer map update: both work. The Backup tab shows the level.';
+        list.appendChild(note);
+      }
+    }
+    const row = document.createElement('div');
+    row.className = 'code-row';
+    if (c.name === 'FeatureLevel') {
+      row.innerHTML = `
+        <div style="flex:1"><div class="code-name">${c.name}</div><div class="code-desc">Boot logo — select your model:</div>
+          <select id="boot-model-1" style="margin-top:6px;font-size:12px;padding:4px 8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);max-width:260px" onchange="generateCodes()"></select>
+          <div id="boot-preview-1" style="margin-top:10px;display:none;border-radius:6px;overflow:hidden;border:1px solid var(--border);max-width:320px">
+            <img id="boot-img-1" style="width:100%;display:block" alt="Boot screen preview">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center">
+          <span class="code-val" title="Click to copy" onclick="copyOne(this)">${c.code}</span>
+          <button class="code-copy" onclick="copyOne(this.previousElementSibling)">Copy</button>
+        </div>`;
+      // Populate inline dropdown and show preview
+      setTimeout(() => {
+        const sel = document.getElementById('boot-model-1');
+        if (sel && sel.options.length === 0) {
+          for (const [key, [subid, label]] of Object.entries(MODELS)) {
+            const opt = document.createElement('option');
+            opt.value = key; opt.textContent = label + '  (0x' + subid.toString(16).padStart(4,'0') + ')';
+            if (key === modelKey) opt.selected = true;
+            sel.appendChild(opt);
+          }
+        }
+        updateBootPreview('boot-model-1', 'boot-preview-1', 'boot-img-1');
+      }, 0);
+    } else {
+      row.innerHTML = `
+        <div><div class="code-name">${c.name}</div><div class="code-desc">${c.desc}</div>${variantSelect(c)}</div>
+        <div style="display:flex;align-items:center">
+          <span class="code-val" title="Click to copy" onclick="copyOne(this)">${c.code}</span>
+          <button class="code-copy" onclick="copyOne(this.previousElementSibling)">Copy</button>
+        </div>`;
+    }
+    list.appendChild(row);
+  });
+
+  results.classList.add('show');
+}
+
+function copyOne(el) {
+  navigator.clipboard.writeText(el.textContent);
+  const btn = el.nextElementSibling;
+  if (btn) { btn.textContent = 'Copied'; btn.classList.add('ok'); setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1500); }
+}
+
+function copyAll() {
+  const text = currentCodes.map(c => `${c.name}\t${c.code}`).join('\n');
+  navigator.clipboard.writeText(text);
+}
+
+function downloadPagSWAct() {
+  const lines = currentCodes.map(c => c.code);
+  const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'PagSWAct.002';
+  a.click();
+}
+
+document.getElementById('vin1').addEventListener('keydown', e => { if (e.key === 'Enter') generateCodes(); });
+// keep the Backup tab's "This PCM" comparison in step with the VIN at the top
+document.getElementById('vin1').addEventListener('input', () => { if (backupRecords.length || backupPcm.vin) renderPcmIdentity(); });
+
+// ===== TAB 2: USB Stick Builder =====
+
+// XOR PRNG cipher — matches proc_scriptlauncher in MMI3G/PCM3.1 firmware
+function xorEncode(plainBytes) {
+  let seed = 0x001be3ac;
+  function prng() {
+    const r0 = seed >>> 0;
+    let r1 = ((seed >>> 1) | (seed << 31)) >>> 0;
+    let r3 = ((((r1 >>> 16) & 0xFF) + r1) >>> 0);
+    r1 = ((((r3 >>> 8) & 0xFF) << 16) >>> 0);
+    r3 = ((r3 - r1) >>> 0);
+    seed = r3;
+    return r0;
+  }
+  prng(); // first call discarded
+  const out = new Uint8Array(plainBytes.length);
+  for (let i = 0; i < plainBytes.length; i++) out[i] = plainBytes[i] ^ (prng() & 0xFF);
+  return out;
+}
+
+// 3-file USB structure: copie_scr.sh (XOR bootstrap) + run.sh (plaintext) + PagSWAct.002
+const BOOTSTRAP='#!/bin/ksh\nexport SDPATH=$1\nmount -u $SDPATH\ncd $SDPATH\nexec ksh ./run.sh $SDPATH\n';
+
+const RUN_ACTIVATE='#!/bin/ksh\n# PCM-Forge activation \u2014 https://github.com/dspl1236/PCM-Forge\nUSBROOT="$1"\n[ -z "$USBROOT" ] && USBROOT="/fs/usb0"\n# --- status splash: RUNNING (forge_splash draws natively on Porsche; replaces showScreen) ---\nTMPD=/tmp; [ -d /fs/tmpfs ] && TMPD=/fs/tmpfs\nFS_FLAG="${TMPD}/forge_done"; rm -f "$FS_FLAG"; FS_PID=""\nif [ -f "${USBROOT}/bin/forge_splash" ] && [ -f "${USBROOT}/lib/running.bin" ]; then\n    cp "${USBROOT}/bin/forge_splash" "${TMPD}/forge_splash" 2>/dev/null && chmod +x "${TMPD}/forge_splash"\n    "${TMPD}/forge_splash" "${USBROOT}/lib/running.bin" "${USBROOT}/lib/done.bin" "$FS_FLAG" 600 4 >>"${USBROOT}/splash.log" 2>&1 &\n    FS_PID=$!\nfi\nif [ -f /HBpersistence/PagSWAct.002 ]; then\n    cp /HBpersistence/PagSWAct.002 /HBpersistence/PagSWAct.002.bak 2>/dev/null\n    TS=$(date +%Y%m%d_%H%M%S 2>/dev/null || echo nodate)\n    cp /HBpersistence/PagSWAct.002 "${USBROOT}/PagSWAct_backup_${TS}.002" 2>/dev/null\nfi\nfor obs in /HBpersistence/CustomBootscreen_*.bin; do\n    [ -f "$obs" ] && cp "$obs" "${USBROOT}/${obs##*/}.bak" 2>/dev/null\ndone\nif [ -f "${USBROOT}/PagSWAct.002" ]; then\n    cp "${USBROOT}/PagSWAct.002" /HBpersistence/PagSWAct.002 2>&1\n    touch /HBpersistence/DBGModeActive 2>&1\nfi\nfor bs in "${USBROOT}"/CustomBootscreen_*.bin; do\n    [ -f "$bs" ] && cp "$bs" /HBpersistence/ 2>/dev/null\ndone\necho "PCM-Forge done" > "${USBROOT}/pcm_ran.txt" 2>/dev/null\n# --- status splash: DONE ---\ntouch "$FS_FLAG" 2>/dev/null; [ -n "$FS_PID" ] && wait "$FS_PID" 2>/dev/null\n';
+
+const RUN_DIAG='#!/bin/ksh\n# PCM-Forge Enhanced Diagnostic + CAN Probe v3\nUSBROOT="$1"\n[ -z "$USBROOT" ] && USBROOT="/fs/usb0"\nDTSTAMP=$(date +%Y%m%d_%H%M%S 2>/dev/null || echo nodate)\nLOG="${USBROOT}/pcm_debug_${DTSTAMP}.log"\nDUMPDIR="${USBROOT}/pcm_dump_${DTSTAMP}"\nmkdir -p "$DUMPDIR" 2>/dev/null\n# --- status splash: RUNNING (forge_splash draws natively on Porsche; replaces showScreen) ---\nTMPD=/tmp; [ -d /fs/tmpfs ] && TMPD=/fs/tmpfs\nFS_FLAG="${TMPD}/forge_done"; rm -f "$FS_FLAG"; FS_PID=""\nif [ -f "${USBROOT}/bin/forge_splash" ] && [ -f "${USBROOT}/lib/running.bin" ]; then\n    cp "${USBROOT}/bin/forge_splash" "${TMPD}/forge_splash" 2>/dev/null && chmod +x "${TMPD}/forge_splash"\n    "${TMPD}/forge_splash" "${USBROOT}/lib/running.bin" "${USBROOT}/lib/done.bin" "$FS_FLAG" 600 4 >>"${USBROOT}/splash.log" 2>&1 &\n    FS_PID=$!\nfi\necho "PCM-Forge diag starting" > "${USBROOT}/pcm_ran.txt"\n{\n    echo "============================================"\n    echo "  PCM-Forge Enhanced Diagnostic + CAN Probe v3"\n    echo "============================================"\n    echo ""\n    echo "=== PCM Version ==="\n    cat /mnt/ifs1/HBproject/version.txt 2>&1\n    cat /HBproject/version.txt 2>&1\n    echo ""\n    echo "=== VIN ==="\n    cat /HBpersistence/vin 2>&1\n    echo ""\n    echo "=== Existing Activation Files ==="\n    ls -la /HBpersistence/PagSWAct* 2>&1\n    ls -la /HBpersistence/DBGModeActive 2>&1\n    ls -la /HBpersistence/CustomBootscreen* 2>&1\n    echo ""\n    echo "=== Backup PagSWAct.002 ==="\n    if [ -f /HBpersistence/PagSWAct.002 ]; then\n        TS=$(date +%Y%m%d_%H%M%S 2>/dev/null || echo nodate)\n        cp /HBpersistence/PagSWAct.002 "${USBROOT}/PagSWAct_backup_${TS}.002" 2>&1\n        echo "Backed up to USB"\n    else\n        echo "not present"\n    fi\n    echo ""\n    echo "=== FeatureLevel / Boot Screen ==="\n    ls -la /HBpersistence/CustomBootscreen_*.bin 2>&1\n    echo ""\n    echo "=== CVALUE Files ==="\n    ls -la /HBpersistence/CVALUE*.CVA 2>&1\n    for cva in /HBpersistence/CVALUE*.CVA; do\n        [ -f "$cva" ] && cp "$cva" "$DUMPDIR/" 2>/dev/null\n    done\n    echo ""\n    echo "=== FSC Files ==="\n    ls -la /HBpersistence/FSC/ 2>&1\n    ls -la /mnt/efs-persist/FSC/ 2>&1\n    echo ""\n    echo "=== Mount Points ==="\n    mount 2>&1\n    echo ""\n    echo "=== /HBpersistence ==="\n    ls -la /HBpersistence/ 2>&1\n    echo ""\n    echo "=== Processes ==="\n    pidin 2>&1\n    echo ""\n    echo "=== Network ==="\n    ifconfig 2>&1\n    echo ""\n    echo "============================================"\n    echo "  CAN / IOC Probe"\n    echo "============================================"\n    echo ""\n    echo "=== IPC Devices ==="\n    ls -laR /dev/ipc/ 2>&1\n    echo ""\n    echo "=== DSP IPC ==="\n    ls -laR /dev/dspipc/ 2>&1\n    echo ""\n    echo "=== All /dev ==="\n    ls /dev/ 2>&1\n    echo ""\n    echo "=== Device Nodes ==="\n    ls /dev/ser* /dev/can* /dev/spi* /dev/i2c* /dev/hd* /dev/fs* 2>&1\n    echo ""\n    echo "=== Sysregs (FPGA) ==="\n    ls -la /dev/sysregs/ 2>&1\n    echo ""\n    echo "=== MOST ==="\n    ls -la /dev/most* 2>&1\n    echo ""\n    echo "=== hbsystem ==="\n    ls -laR /hbsystem/ 2>&1\n    echo ""\n    echo "=== Service Broker ==="\n    ls -la /srv/ 2>&1\n    echo ""\n    echo "=== /dev/name ==="\n    ls -laR /dev/name/ 2>&1\n    echo ""\n    echo "=== /dev/dsi ==="\n    ls -laR /dev/dsi/ 2>&1\n    echo ""\n    echo "=== Flash Partitions ==="\n    ls -la /dev/fs0* 2>&1\n    echo ""\n    echo "=== HDD Partitions ==="\n    ls -la /dev/hd0* 2>&1\n    echo ""\n    echo "=== IFS/EFS Paths ==="\n    ls -d /mnt/ifs1/ /mnt/flash/ /mnt/efs-system/ /mnt/efs-extended/ /mnt/data/ /mnt/share/ /mnt/nav/ 2>&1\n    echo ""\n    echo "=== Engineering ESD ==="\n    ls /mnt/flash/efs1/engdefs/ 2>&1\n    ls /HBpersistence/engdefs/ 2>&1\n    ls /mnt/ifs1/engdefs/ 2>&1\n    echo ""\n    echo "=== inetd.conf ==="\n    cat /etc/inetd.conf 2>&1\n    echo ""\n    echo "=== screensaver.conf ==="\n    cat /HBpersistence/screensaver.conf 2>&1\n    echo ""\n    echo "=== hybrid.bin ==="\n    ls -la /HBpersistence/hybrid.bin 2>&1\n    cp /HBpersistence/hybrid.bin "$DUMPDIR/" 2>/dev/null\n    echo ""\n    echo "=== test.html ==="\n    cat /HBpersistence/test.html 2>&1\n    echo ""\n    echo "=== test1.html ==="\n    cat /HBpersistence/test1.html 2>&1\n    echo ""\n    echo ""\n    echo "=== Display / Layer Manager ==="\n    ls -la /dev/layermanager 2>&1\n    ls -la /dev/io-display/ 2>&1\n    pidin ar | grep -i "layer\\|display\\|carmine\\|PCM3Root" 2>&1\n    cat /etc/system/config/img.conf 2>&1\n    ls -la /dev/pv/ 2>&1\n    echo ""\n    echo "=== showScreen test ==="\n    if [ -x "$TMPD/showScreen" ]; then\n        "$TMPD/showScreen" 2>&1 | head -5\n    else\n        echo "showScreen not available"\n    fi\n    echo ""\n    echo "============================================"\n    echo "  Diagnostic + CAN Probe Complete"\n    echo "============================================"\n} > "$LOG" 2>&1\ncp /HBpersistence/vin "$DUMPDIR/vin" 2>/dev/null\ncp /HBpersistence/screensaver.conf "$DUMPDIR/" 2>/dev/null\ncp /HBpersistence/test.html "$DUMPDIR/" 2>/dev/null\ncp /HBpersistence/test1.html "$DUMPDIR/" 2>/dev/null\necho "PCM-Forge diag done" > "${USBROOT}/pcm_ran.txt"\n# --- status splash: DONE ---\ntouch "$FS_FLAG" 2>/dev/null; [ -n "$FS_PID" ] && wait "$FS_PID" 2>/dev/null\n';
+
+function encodeBootstrap() {
+  const bytes = new TextEncoder().encode(BOOTSTRAP);
+  return xorEncode(bytes);
+}
+
+function currentRunSh() {
+  return document.getElementById('usb-diag').checked ? RUN_DIAG : RUN_ACTIVATE;
+}
+
+// pcm-forge-stick.txt: which build made a stick, so the logs that come back on
+// it can be matched to it. generate_codes.py writes the same keys. It never
+// holds the VIN or a code: features are named, not signed.
+const STICK_STAMP_NAME = 'pcm-forge-stick.txt';
+function stickStamp(kind, items) {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const built = d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' +
+    p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' UTC';
+  return ['PCM-Forge stick',
+    'built: ' + built,
+    'builder: web (' + (location.host || 'local file') + ')',
+    'kind: ' + kind,
+    (kind === 'toolkit' ? 'modules: ' : 'features: ') + (items && items.length ? items.join(', ') : '-'),
+    ''].join('\n');
+}
+function parseStickStamp(text) {
+  const lines = String(text).split(/\r?\n/);
+  if (lines[0] !== 'PCM-Forge stick') return null;
+  const out = {};
+  for (const l of lines.slice(1)) { const i = l.indexOf(': '); if (i > 0) out[l.slice(0, i).trim()] = l.slice(i + 2).trim(); }
+  return out;
+}
+// The activation / diagnostic stick's stamp, as usbSaveFiles writes it.
+function usbStickStamp(isDiag, feats) {
+  return stickStamp(isDiag ? 'diagnostic' : 'activation', feats.map(f => f.name));
+}
+function usbDownloadStamp(isDiag, feats) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([usbStickStamp(isDiag, feats)], {type:'text/plain'}));
+  a.download = STICK_STAMP_NAME; a.click();
+}
+
+let usbFeaturesBuilt = false;
+
+function usbBuildFeatureGrid() {
+  if (usbFeaturesBuilt) return;
+  usbFeaturesBuilt = true;
+  const features = featuresFor(0x0039); // Default Cayenne
+  const coreGrid = document.getElementById('usb-feat-core');
+  const navGrid = document.getElementById('usb-feat-nav');
+  features.forEach((f, i) => {
+    const grid = f.cat === 'core' ? coreGrid : navGrid;
+    const div = document.createElement('label');
+    div.className = 'feat-item';
+    if (f.name === 'FeatureLevel') {
+      div.innerHTML = `<input type="checkbox" data-hex="${f.hex}" data-is-fl="1">
+        <div><div class="feat-name">${f.name}</div><div class="feat-desc">Boot logo — select your model:</div>
+        <select id="boot-model-2" style="margin-top:6px;font-size:12px;padding:4px 8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);max-width:260px" onchange="updateBootPreview('boot-model-2','boot-preview-2','boot-img-2')"></select>
+        <div id="boot-upload-2" style="display:none;margin-top:10px">
+          <div style="border:2px dashed var(--border);border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:border-color 0.2s"
+               onclick="this.querySelector('input').click()"
+               ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+               ondragleave="this.style.borderColor='var(--border)'"
+               ondrop="event.preventDefault();this.style.borderColor='var(--border)';handleCustomBootFile(event.dataTransfer.files[0],'boot-preview-2')">
+            <input type="file" accept="image/*" style="display:none" onchange="handleCustomBootFile(this.files[0],'boot-preview-2')">
+            <div style="font-size:22px;margin-bottom:4px">\u{1F5BC}</div>
+            <div style="font-size:12px;color:var(--text2)">Drop image here or click to browse</div>
+            <div style="font-size:11px;color:#666;margin-top:4px">PNG, JPG, or any image \u2014 resized to 800\u00D7480</div>
+          </div>
+          <div id="custom-boot-size" style="font-size:11px;margin-top:6px;font-family:var(--mono)"></div>
+        </div>
+        <div id="boot-preview-2" style="margin-top:10px;display:none;border-radius:6px;overflow:hidden;border:1px solid var(--border);max-width:320px">
+          <img id="boot-img-2" style="width:100%;display:block" alt="Boot screen preview">
+        </div></div>`;
+      setTimeout(() => {
+        const sel = document.getElementById('boot-model-2');
+        if (sel) for (const [key, [subid, label]] of Object.entries(MODELS)) {
+          const opt = document.createElement('option');
+          opt.value = key; opt.textContent = label + '  (0x' + subid.toString(16).padStart(4,'0') + ')';
+          if (key === 'cayenne-se') opt.selected = true;
+          sel.appendChild(opt);
+        }
+        updateBootPreview('boot-model-2', 'boot-preview-2', 'boot-img-2');
+      }, 0);
+    } else {
+      div.innerHTML = `<input type="checkbox" data-name="${f.name}">
+        <div><div class="feat-name">${f.name}</div><div class="feat-desc">${f.desc}</div>${variantSelect(withVariants([f])[0])}</div>`;
+    }
+    div.querySelector('input').addEventListener('change', function() {
+      div.classList.toggle('on', this.checked);
+    });
+    grid.appendChild(div);
+  });
+}
+
+function usbToggleDiag() {
+  const desc = document.getElementById('usb-diag-desc');
+  desc.style.display = document.getElementById('usb-diag').checked ? 'block' : 'none';
+}
+
+function usbSelectAll(state) {
+  document.querySelectorAll('#tab-usb .feat-item input[type=checkbox]').forEach(cb => {
+    cb.checked = state;
+    cb.closest('.feat-item').classList.toggle('on', state);
+  });
+}
+
+function usbGetVin() {
+  const vin = document.getElementById('vin2').value.trim().toUpperCase();
+  if (vin.length !== 17) { usbSetStatus('err', 'Enter a valid 17-digit VIN'); return null; }
+  return vin;
+}
+
+function usbGetSelectedFeatures() {
+  const bootSel = document.getElementById('boot-model-2');
+  const modelKey = bootSel ? bootSel.value : 'cayenne-se';
+  const [flSubId] = MODELS[modelKey];
+  const allFeats = withVariants(featuresFor(flSubId));
+  const selected = [];
+  document.querySelectorAll('#tab-usb .feat-item input:checked').forEach(cb => {
+    const name = cb.dataset.isFl ? 'FeatureLevel' : cb.dataset.name;
+    const feat = allFeats.find(f => f.name === name);
+    if (feat) selected.push(feat);
+  });
+  return selected;
+}
+
+function usbBuildPagSWAct(vin, features) {
+  const recs = [];
+  for (const f of features) {
+    const code = generateCode(vin, f.hex);
+    const r = new Uint8Array(28);
+    for (let i = 0; i < 16; i++) r[i] = code.charCodeAt(i);
+    r[18] = parseInt(f.hex.slice(2,4), 16); r[19] = parseInt(f.hex.slice(0,2), 16);
+    r[20] = parseInt(f.hex.slice(6,8), 16); r[21] = parseInt(f.hex.slice(4,6), 16);
+    r[22] = 1; r[24] = 1;
+    recs.push(r);
+  }
+  const d = new Uint8Array(recs.length * 28);
+  recs.forEach((r, i) => d.set(r, i * 28));
+  return d;
+}
+
+function usbDownloadBin() {
+  const vin = usbGetVin();
+  if (!vin) return;
+  const feats = usbGetSelectedFeatures();
+  if (!feats.length) { usbSetStatus('err', 'Select at least one feature'); return; }
+  const d = usbBuildPagSWAct(vin, feats);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([d], {type:'application/octet-stream'}));
+  a.download = 'PagSWAct.002'; a.click();
+  usbSetStatus('ok', `Downloaded PagSWAct.002 (${d.length} bytes, ${feats.length} features)`);
+}
+
+function usbDownloadScr() {
+  const enc = encodeBootstrap();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([enc], {type:'application/octet-stream'}));
+  a.download = 'copie_scr.sh'; a.click();
+  usbSetStatus('ok', `Downloaded copie_scr.sh \u2014 XOR encoded bootstrap (${enc.length} bytes)`);
+}
+
+function usbDownloadRun() {
+  const run = currentRunSh();
+  const mode = document.getElementById('usb-diag').checked ? 'DIAGNOSTIC' : 'activation';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([run], {type:'application/octet-stream'}));
+  a.download = 'run.sh'; a.click();
+  usbSetStatus('ok', `Downloaded run.sh \u2014 ${mode} mode (${run.length} bytes)`);
+}
+
+const GITHUB_RAW = 'https://raw.githubusercontent.com/dspl1236/PCM-Forge/main/core';
+
+async function fetchBinary(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Fetch failed: ${url} (${r.status})`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+async function fetchAssets(statusFn) {
+  const assets = { forgeSplash: null, bins: {}, showScreen: null };
+  const binNames = ['running.bin', 'done.bin'];
+  try {
+    statusFn('Fetching forge_splash status app...');
+    assets.forgeSplash = await fetchBinary(GITHUB_RAW + '/bin/forge_splash');
+    statusFn('Fetching status screens...');
+    for (const name of binNames) {
+      try { assets.bins[name] = await fetchBinary(GITHUB_RAW + '/lib/' + name); }
+      catch(e) { console.warn('bin fetch failed:', name, e); }
+    }
+    // showScreen kept as a legacy fallback for any older module script that calls it
+    try { assets.showScreen = await fetchBinary(GITHUB_RAW + '/bin/showScreen'); }
+    catch(e) { console.warn('showScreen fetch failed (fallback only):', e); }
+  } catch(e) { console.warn('Asset fetch failed:', e); }
+  return assets;
+}
+
+async function usbSaveFiles() {
+  const vin = usbGetVin();
+  if (!vin) return;
+  const feats = usbGetSelectedFeatures();
+  const isDiag = document.getElementById('usb-diag').checked;
+  if (!feats.length && !isDiag) {
+    usbSetStatus('err', 'Select features or enable diagnostic mode'); return;
+  }
+  if (window.showDirectoryPicker) {
+    try {
+      const dh = await window.showDirectoryPicker({mode:'readwrite'});
+      usbSetStatus('info', 'Building USB stick...');
+
+      // Fetch binary assets from GitHub
+      const assets = await fetchAssets(msg => usbSetStatus('info', msg));
+
+      // Write copie_scr.sh (XOR bootstrap)
+      const enc = encodeBootstrap();
+      let fh = await dh.getFileHandle('copie_scr.sh', {create:true});
+      let w = await fh.createWritable(); await w.write(enc); await w.close();
+
+      // Write run.sh (plaintext)
+      const run = currentRunSh();
+      fh = await dh.getFileHandle('run.sh', {create:true});
+      w = await fh.createWritable(); await w.write(run); await w.close();
+
+      // Write pcm-forge-stick.txt (which build made this stick; no VIN, no codes)
+      fh = await dh.getFileHandle(STICK_STAMP_NAME, {create:true});
+      w = await fh.createWritable(); await w.write(usbStickStamp(isDiag, feats)); await w.close();
+
+      // Write PagSWAct.002 (if features selected)
+      if (feats.length) {
+        const d = usbBuildPagSWAct(vin, feats);
+        fh = await dh.getFileHandle('PagSWAct.002', {create:true});
+        w = await fh.createWritable(); await w.write(d); await w.close();
+      }
+
+      let binCount = 3 + (feats.length ? 1 : 0);   // copie_scr.sh, run.sh, the stamp, PagSWAct.002
+
+      // Write CustomBootscreen_100.bin (if custom boot screen uploaded)
+      if (customBootscreenBytes) {
+        fh = await dh.getFileHandle('CustomBootscreen_100.bin', {create:true});
+        w = await fh.createWritable(); await w.write(customBootscreenBytes); await w.close();
+        binCount++;
+      }
+
+      // Write bin/forge_splash (native Porsche status app; replaces showScreen)
+      const binDir = await dh.getDirectoryHandle('bin', {create:true});
+      if (assets.forgeSplash) {
+        fh = await binDir.getFileHandle('forge_splash', {create:true});
+        w = await fh.createWritable(); await w.write(assets.forgeSplash); await w.close();
+        binCount++;
+      }
+      // Write bin/showScreen (legacy fallback)
+      if (assets.showScreen) {
+        fh = await binDir.getFileHandle('showScreen', {create:true});
+        w = await fh.createWritable(); await w.write(assets.showScreen); await w.close();
+        binCount++;
+      }
+
+      // Write lib/*.bin (RUNNING / DONE status blobs)
+      const binKeys = Object.keys(assets.bins);
+      if (binKeys.length) {
+        const libDir = await dh.getDirectoryHandle('lib', {create:true});
+        for (const name of binKeys) {
+          fh = await libDir.getFileHandle(name, {create:true});
+          w = await fh.createWritable(); await w.write(assets.bins[name]); await w.close();
+          binCount++;
+        }
+      }
+
+      const mode = isDiag ? ' (DIAGNOSTIC)' : '';
+      const totalKB = Math.round(((assets.forgeSplash?.length || 0) + (assets.showScreen?.length || 0) + Object.values(assets.bins).reduce((s,p) => s + p.length, 0)) / 1024);
+      usbSetStatus('ok', `Saved ${binCount} files to ${dh.name}/${mode} \u2014 scripts (${binCount} files, ${totalKB}KB)`);
+    } catch(e) { if (e.name !== 'AbortError') usbSetStatus('err', e.message); }
+  } else {
+    usbDownloadScr();
+    setTimeout(() => usbDownloadRun(), 300);
+    if (feats.length) setTimeout(() => usbDownloadBin(), 600);
+    setTimeout(() => usbDownloadStamp(isDiag, feats), 900);
+  }
+}
+
+function usbSetStatus(type, msg) {
+  const el = document.getElementById('usb-status');
+  el.style.display = 'block';
+  el.className = 'status ' + type;
+  el.textContent = msg;
+}
+
+// ===== TAB 3: Toolkit (Manifest-Driven) =====
+let tkManifest = null;
+let tkRendered = false;
+const TK_RAW_BASE = 'https://raw.githubusercontent.com/dspl1236/PCM-Forge/main/';
+
+async function tkFetchManifest() {
+  if (tkManifest) return tkManifest;
+  const _cb = '?t=' + Date.now();   // cache-bust: always fetch the freshest manifest
+  try {
+    const r = await fetch('app/manifest.json' + _cb, {cache: 'no-store'});
+    if (!r.ok) throw new Error('manifest fetch failed');
+    tkManifest = await r.json();
+  } catch(e) {
+    // Fallback: try from raw.githubusercontent
+    try {
+      const r2 = await fetch(TK_RAW_BASE + 'docs/app/manifest.json' + _cb, {cache: 'no-store'});
+      if (r2.ok) tkManifest = await r2.json();
+    } catch(e2) {}
+  }
+  if (!tkManifest) {
+    // Hardcoded fallback
+    tkManifest = { modules: {
+      'sysinfo': { status: 'ready', description: 'Full system dump: takes several minutes, so wait for DONE on the screen before pulling the stick (each finished section is listed in pcm_ran.txt, so an early pull shows how far it got). For a quick VIN and activation check, use the USB Stick tab’s Diagnostic mode instead. Complete PCM 3.1 diagnostic: version, VIN, processes, network, credentials, CVALUE/persistence backup, display stack, boot screens, debug tools. Read-only, no changes to car.', run_script: 'sysinfo_run.sh', script_dir: '/scripts/SysInfo', files: [{path:'scripts/sysinfo_run.sh'},{path:'scripts/sysinfo_dump.sh'}] },
+      'flash-backup': { status: 'beta', description: 'Takes about 1–2 minutes: leave the stick in until DONE. Copies the PCM’s whole 64 MB flash to the stick as pcm_flash.bin, plus the activation file and stored VIN. Read-only (the same read as the engineering menu’s CustomerService option 05). Make one before any update; check it with PCM-Explorer.', run_script: 'flash_backup.sh', script_dir: '/scripts/FlashBackup', files: [{path:'scripts/flash_backup.sh'},{path:'bin/fcopy'}] },
+      'usb-net': { status: 'tested', description: 'Universal ASIX USB-Ethernet (AX88772 / 772A / 772B / 772C) + telnet. This session: DHCP / static, internet included, loaded from USB. Every boot (beta): stays after a restart; remove with the same stick.', run_script: 'usb_net_run.sh', script_dir: '/scripts/USBNet', files: [{path:'scripts/usb_net_run.sh'},{path:'scripts/net_boot_setup.sh'},{path:'scripts/forge_net.sh'},{path:'bin/devn-asix-universal.so'},{path:'bin/nettest'}] },
+
+    }, raw_url_base: TK_RAW_BASE };
+  }
+  return tkManifest;
+}
+
+const TK_ICONS = {
+  'sysinfo': '\u{1F4C4}',
+  'usb-net': '\u{1F310}', 'flash-backup': '\u{1F4BE}'
+};
+const TK_NAMES = {
+  'sysinfo': 'System Info',
+  'usb-net': 'USB Ethernet', 'flash-backup': 'Flash Backup'
+};
+
+async function tkRenderModules() {
+  if (tkRendered) return;
+  tkRendered = true;
+  const manifest = await tkFetchManifest();
+  const container = document.getElementById('tk-modules');
+  const statusColors = { ready: 'var(--green)', tested: 'var(--green)', beta: 'var(--accent)', alpha: 'var(--text2)', experimental: 'var(--accent)', planned: 'var(--text2)', paused: 'var(--red)', deprecated: 'var(--red)' };
+  const statusLabels = { ready: 'Ready', tested: 'Tested', beta: 'Beta', alpha: 'Coming Soon', experimental: 'Experimental', planned: 'Planned', paused: 'Paused', deprecated: 'Deprecated' };
+
+  let html = '';
+  for (const [id, mod] of Object.entries(manifest.modules)) {
+    const icon = TK_ICONS[id] || '\u{1F4E6}';
+    const name = TK_NAMES[id] || id;
+    const color = statusColors[mod.status] || 'var(--text2)';
+    const label = statusLabels[mod.status] || mod.status;
+    const disabled = (mod.status === 'planned' || mod.status === 'alpha') ? ' disabled' : '';
+    // 'paused'/'deprecated' stay selectable (so a stuck user can still build Revert) but render greyed
+    const opacity = (mod.status === 'planned' || mod.status === 'alpha') ? '0.5'
+                  : (mod.status === 'paused' || mod.status === 'deprecated') ? '0.6' : '1';
+
+    // Settings panel: opens under the card when the module is ticked
+    const hasOpts = !!(mod.options && Object.keys(mod.options).length);   // the manifest gives every module {}
+    const panel = hasOpts ? tkSettingsPanel(id, mod) : '';
+
+    html += '<div class="tk-card" data-id="' + id + '" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;opacity:' + opacity + '">'
+      + '<label style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;cursor:' + (disabled ? 'default' : 'pointer') + '">'
+      + '<input type="checkbox" class="tk-cb" data-id="' + id + '"' + disabled + ' onchange="tkCardToggle(this)" style="accent-color:var(--accent);width:18px;height:18px;margin-top:2px;flex-shrink:0">'
+      + '<div style="flex:1;min-width:0">'
+      + '<div style="font-weight:600;font-size:14px;margin-bottom:4px">'
+      + '<span style="margin-right:6px">' + icon + '</span>' + name
+      + '<span style="font-size:10px;font-weight:700;color:' + color + ';border:1px solid ' + color + ';padding:2px 6px;border-radius:4px;margin-left:8px;vertical-align:middle">' + label + '</span>'
+      + '</div>'
+      + '<div style="font-size:12px;color:var(--text2);line-height:1.5">' + mod.description + '</div>'
+      + (hasOpts ? '<div id="tk-sum-' + id + '" style="font-size:12px;color:var(--accent);font-family:var(--mono);margin-top:6px"></div>' : '')
+      + '</div></label>'
+      + panel
+      + '</div>';
+  }
+  container.innerHTML = html;
+  for (const [id, mod] of Object.entries(manifest.modules)) {
+    if (!mod.options || !Object.keys(mod.options).length) continue;
+    tkLoadSettings(id, mod);
+    tkUpdateSettings(id);
+  }
+}
+
+// ---- module settings (module.json "options") -------------------------------
+// select: values [{value,label,group?,short?,note?}], default; text: default,
+// placeholder, check "ipv4" | "ipv4-optional", show_when {optKey:[values]};
+// advanced:true puts an option under a small "Advanced" fold. Values reach the
+// module's run_script as arguments in options order (hidden ones too).
+const TK_MODS = {};
+function tkSettingsPanel(id, mod) {
+  TK_MODS[id] = mod;
+  const field = (k, o) => {
+    const fid = 'tk-opt-' + id + '-' + k;
+    const upd = ' tkUpdateSettings(&quot;' + id + '&quot;)';
+    let inp;
+    if (o.type === 'text') {
+      inp = '<input type="text" id="' + fid + '" value="' + (o.default || '') + '" placeholder="' + (o.placeholder || '') + '" spellcheck="false" autocomplete="off" oninput="' + upd + '" style="width:100%;box-sizing:border-box;padding:6px 8px;border-radius:5px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-family:var(--mono)">';
+    } else {
+      let opts = '', grp = null;
+      for (const v of o.values) {
+        if ((v.group || null) !== grp) { if (grp) opts += '</optgroup>'; grp = v.group || null; if (grp) opts += '<optgroup label="' + grp + '">'; }
+        opts += '<option value="' + v.value + '"' + (v.value === o.default ? ' selected' : '') + '>' + v.label + '</option>';
+      }
+      if (grp) opts += '</optgroup>';
+      inp = '<select id="' + fid + '" onchange="' + upd + '" style="width:100%;padding:6px 8px;border-radius:5px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-family:var(--mono);cursor:pointer">' + opts + '</select>';
+    }
+    return '<div id="tk-row-' + id + '-' + k + '" style="margin-top:8px">'
+      + '<div style="font-size:10px;color:var(--accent);font-family:var(--mono);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.08em">' + o.label + '</div>'
+      + inp + '<div id="tk-err-' + id + '-' + k + '" style="font-size:11px;color:var(--red);margin-top:3px;display:none"></div></div>';
+  };
+  let main = '', adv = '';
+  for (const [k, o] of Object.entries(mod.options)) { if (o.advanced) adv += field(k, o); else main += field(k, o); }
+  return '<div id="tk-panel-' + id + '" style="display:none;padding:2px 16px 14px 46px;border-top:1px solid var(--border)">'
+    + main
+    + '<div id="tk-note-' + id + '" style="font-size:12px;line-height:1.5;margin-top:10px;padding:8px 10px;border-radius:6px;border:1px solid var(--accent);color:var(--text2);display:none"></div>'
+    + (adv ? '<details id="tk-adv-' + id + '" style="margin-top:10px"><summary style="font-size:12px;color:var(--text2);cursor:pointer">Advanced</summary>' + adv + '</details>' : '')
+    + '</div>';
+}
+function tkVal(id, k) { const el = document.getElementById('tk-opt-' + id + '-' + k); return el ? el.value.trim() : ''; }
+function tkShown(id, k) {
+  const o = TK_MODS[id].options[k];
+  if (!o.show_when) return true;
+  return Object.entries(o.show_when).every(([dk, vals]) => vals.includes(tkVal(id, dk)) && tkShown(id, dk));
+}
+function tkCheck(o, v) {
+  const ip = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+  if (o.check === 'ipv4' && !ip.test(v)) return 'Enter an address like 192.168.0.95';
+  if (o.check === 'ipv4-optional' && v && !ip.test(v)) return 'Leave it empty, or enter an address like 192.168.0.1';
+  return '';
+}
+function tkSelectAll(on) {
+  document.querySelectorAll('.tk-cb').forEach(cb => { if (!cb.disabled) { cb.checked = on; tkCardToggle(cb); } });
+}
+function tkCardToggle(cb) {
+  const p = document.getElementById('tk-panel-' + cb.dataset.id);
+  if (p) p.style.display = cb.checked ? 'block' : 'none';
+}
+function tkUpdateSettings(id) {
+  const mod = TK_MODS[id]; if (!mod) return;
+  const parts = []; let note = '', bad = false;
+  for (const [k, o] of Object.entries(mod.options)) {
+    const shown = tkShown(id, k);
+    document.getElementById('tk-row-' + id + '-' + k).style.display = shown ? 'block' : 'none';
+    const err = document.getElementById('tk-err-' + id + '-' + k);
+    const v = tkVal(id, k);
+    const e = shown && o.type === 'text' ? tkCheck(o, v) : '';
+    err.textContent = e; err.style.display = e ? 'block' : 'none';
+    if (e) bad = true;
+    if (!shown) continue;
+    if (o.type === 'text') { if (v && o.summary !== false) parts.push((o.short || '') + v); }
+    else {
+      const sel = o.values.find(x => x.value === v);
+      if (sel && !(o.advanced && v === o.default)) parts.push(sel.short || sel.label);
+      if (sel && sel.note) note = sel.note;
+    }
+  }
+  const advEl = document.getElementById('tk-adv-' + id);
+  if (advEl) advEl.style.display = Object.entries(mod.options).some(([k, o]) => o.advanced && tkShown(id, k)) ? 'block' : 'none';
+  const sum = document.getElementById('tk-sum-' + id);
+  if (sum) sum.textContent = '▸ ' + parts.join(' · ');
+  const n = document.getElementById('tk-note-' + id);
+  if (n) { n.innerHTML = note; n.style.display = note ? 'block' : 'none'; }
+  const card = document.querySelector('.tk-card[data-id="' + id + '"]');
+  if (card) card.dataset.invalid = bad ? '1' : '';
+  try { const st = {}; for (const k of Object.keys(mod.options)) st[k] = tkVal(id, k); localStorage.setItem('pcmforge-tk-' + id, JSON.stringify(st)); } catch (e) {}
+}
+function tkLoadSettings(id, mod) {
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem('pcmforge-tk-' + id) || 'null'); } catch (e) {}
+  if (!st) return;
+  for (const [k, o] of Object.entries(mod.options)) {
+    const el = document.getElementById('tk-opt-' + id + '-' + k);
+    if (!el || st[k] === undefined) continue;
+    if (o.type === 'text' || o.values.some(v => v.value === st[k])) el.value = st[k];
+  }
+}
+
+async function tkFetchBinary(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + url);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+function tkGenerateRunSh(selected, manifest) {
+  const lines = [
+    '#!/bin/ksh',
+    '# ============================================================',
+    '# PCM-Forge Toolkit — Combined Installer',
+    '# Auto-generated by the web USB builder',
+    '# ============================================================',
+    '',
+    'USBROOT="${1:-/fs/usb0}"',
+    'export PATH="/sbin:/usr/sbin:/bin:/usr/bin:/HBbin:/mnt/data/tools:$PATH"',
+    'TMPD=/tmp; [ -d /fs/tmpfs ] && TMPD=/fs/tmpfs',
+    '',
+    '# --- status splash: RUNNING (forge_splash draws natively on the Porsche',
+    '#     screen and restores the OEM screen when we finish -- replaces the',
+    '#     Audi showScreen that fails on Porsche V1) ---',
+    'FS_FLAG="${TMPD}/forge_done"; rm -f "$FS_FLAG"; FS_PID=""',
+    '# a stick pulled and plugged back in starts this again: stop the old splash',
+    '# first (SIGTERM -> it unregisters its layer) so two never fight over the screen',
+    '[ -f "${TMPD}/forge_splash.pid" ] && kill "$(cat "${TMPD}/forge_splash.pid")" 2>/dev/null',
+    'if [ -f "${USBROOT}/bin/forge_splash" ] && [ -f "${USBROOT}/lib/running.bin" ]; then',
+    '    waitfor /dev/layermanager 15 2>/dev/null',
+    '    cp "${USBROOT}/bin/forge_splash" "${TMPD}/forge_splash" 2>/dev/null && chmod +x "${TMPD}/forge_splash"',
+    '    # max wait 3600 s: covers Flash Backup\'s slow cp fallback (a stick without bin/fcopy);',
+    '    # the splash still closes the moment the job touches the done-flag',
+    '    "${TMPD}/forge_splash" "${USBROOT}/lib/running.bin" "${USBROOT}/lib/done.bin" "$FS_FLAG" 3600 4 >>"${USBROOT}/splash.log" 2>&1 &',
+    '    FS_PID=$!',
+    '    echo "$FS_PID" > "${TMPD}/forge_splash.pid"',
+    'fi',
+    '',
+    'echo "PCM-Forge Toolkit: ' + selected.join(', ') + '" > "${USBROOT}/pcm_ran.txt"',
+    '',
+  ];
+
+  // Each module: call its standalone script
+  for (const modName of selected) {
+    const mod = manifest.modules[modName];
+    if (!mod || !mod.run_script) continue;
+    lines.push('# --- Module: ' + modName + ' ---');
+    lines.push('if [ -f "${USBROOT}/scripts/' + mod.run_script + '" ]; then');
+    // Pass module options as script arguments
+    let extraArgs = '';
+    if (mod.options) {
+      for (const optKey of Object.keys(mod.options)) {
+        const el = document.getElementById('tk-opt-' + modName + '-' + optKey);
+        const v = (el ? el.value.trim() : (mod.options[optKey].default || '')).replace(/[^A-Za-z0-9._:-]/g, '');
+        extraArgs += ' "' + v + '"';
+      }
+    }
+    lines.push('    ksh "${USBROOT}/scripts/' + mod.run_script + '" "${USBROOT}"' + extraArgs);
+    lines.push('    echo "[OK] ' + modName + ' completed"');
+    lines.push('else');
+    lines.push('    echo "[WARN] ' + mod.run_script + ' not found"');
+    lines.push('fi');
+    lines.push('echo ""');
+    lines.push('');
+  }
+
+  lines.push('echo "PCM-Forge Toolkit done" >> "${USBROOT}/pcm_ran.txt"');
+  lines.push('');
+  lines.push('# --- status splash: flip to DONE, then restore the OEM screen ---');
+  lines.push('touch "$FS_FLAG"');
+  lines.push('[ -n "$FS_PID" ] && wait "$FS_PID" 2>/dev/null');
+  lines.push('rm -f "${TMPD}/forge_splash.pid"');
+
+  return lines.join('\n') + '\n';
+}
+
+async function tkBuild() {
+  const cbs = document.querySelectorAll('.tk-cb:checked');
+  const selected = Array.from(cbs).map(cb => cb.dataset.id);
+  const status = document.getElementById('tk-status');
+
+  if (!selected.length) {
+    status.style.display = 'block';
+    status.className = 'status info';
+    status.textContent = 'Select at least one module';
+    return;
+  }
+  const badCard = selected.find(id => { const c = document.querySelector('.tk-card[data-id="' + id + '"]'); return c && c.dataset.invalid === '1'; });
+  if (badCard) {
+    status.style.display = 'block';
+    status.className = 'status info';
+    status.textContent = 'Check the settings of ' + (TK_NAMES[badCard] || badCard) + ' first';
+    return;
+  }
+
+  status.style.display = 'block';
+  status.className = 'status info';
+  status.textContent = 'Fetching module scripts...';
+
+  const manifest = await tkFetchManifest();
+  const rawBase = manifest.raw_url_base || TK_RAW_BASE;
+
+  // Fetch module scripts
+  const files = [];
+  for (const modName of selected) {
+    const mod = manifest.modules[modName];
+    if (!mod) continue;
+    const modFiles = mod.files || [];
+    // Fetch shell scripts
+    const scriptFiles = modFiles.filter(f => f.path.startsWith('scripts/') && f.path.endsWith('.sh'));
+    for (const sf of scriptFiles) {
+      try {
+        const url = rawBase + 'modules/' + modName + '/' + sf.path;
+        const bytes = await tkFetchBinary(url);
+        files.push({ path: 'scripts/' + sf.path.split('/').pop(), bytes });
+        status.textContent = 'Fetched ' + modName + '/' + sf.path.split('/').pop();
+      } catch(e) {
+        console.warn('Failed to fetch ' + sf.path + ':', e);
+      }
+    }
+    // Fetch binary files (uds_send etc)
+    const binFiles = modFiles.filter(f => f.path.startsWith('bin/') && !f.path.endsWith('.c') && !f.path.endsWith('.o') && !f.path.endsWith('.h'));
+    for (const bf of binFiles) {
+      try {
+        const url = rawBase + 'modules/' + modName + '/' + bf.path;
+        const bytes = await tkFetchBinary(url);
+        files.push({ path: 'bin/' + bf.path.split('/').pop(), bytes });
+        status.textContent = 'Fetched binary: ' + bf.path.split('/').pop();
+      } catch(e) {
+        console.warn('Failed to fetch binary ' + bf.path + ':', e);
+      }
+    }
+    // Fetch ESD engineering screens
+    const esdFiles = modFiles.filter(f => f.path.endsWith('.esd'));
+    for (const ef of esdFiles) {
+      try {
+        const url = rawBase + 'modules/' + modName + '/' + ef.path;
+        const bytes = await tkFetchBinary(url);
+        files.push({ path: 'engdefs/' + ef.path.split('/').pop(), bytes });
+        status.textContent = 'Fetched ESD: ' + ef.path.split('/').pop();
+      } catch(e) {
+        console.warn('Failed to fetch ESD ' + ef.path + ':', e);
+      }
+    }
+  }
+
+  // Fetch core assets: forge_splash status app + its RUNNING/DONE image blobs
+  // (native Porsche display + OEM restore; replaces the Audi showScreen path).
+  try {
+    const fsBin = await tkFetchBinary(rawBase + 'core/bin/forge_splash');
+    files.push({ path: 'bin/forge_splash', bytes: fsBin });
+  } catch(e) {}
+  for (const blob of ['running.bin', 'done.bin']) {
+    try {
+      const bytes = await tkFetchBinary(rawBase + 'core/lib/' + blob);
+      files.push({ path: 'lib/' + blob, bytes });
+    } catch(e) {}
+  }
+  // showScreen kept as a fallback for any legacy module script that calls it.
+  try {
+    const showScreen = await tkFetchBinary(rawBase + 'core/bin/showScreen');
+    files.push({ path: 'bin/showScreen', bytes: showScreen });
+  } catch(e) {}
+
+  // Generate run.sh
+  const runSh = tkGenerateRunSh(selected, manifest);
+  files.push({ path: 'run.sh', bytes: new TextEncoder().encode(runSh) });
+
+  // Generate copie_scr.sh (XOR encoded bootstrap)
+  files.push({ path: 'copie_scr.sh', bytes: encodeBootstrap() });
+
+  // pcm-forge-stick.txt: which build made this stick and which modules it carries
+  files.push({ path: STICK_STAMP_NAME, bytes: new TextEncoder().encode(stickStamp('toolkit', selected)) });
+
+  status.textContent = 'Building USB bundle (' + files.length + ' files)...';
+
+  // Save using File System Access API (preferred) or fallback download
+  if (window.showDirectoryPicker) {
+    try {
+      const dh = await window.showDirectoryPicker({ mode: 'readwrite' });
+      for (const f of files) {
+        const parts = f.path.split('/');
+        let dir = dh;
+        for (let i = 0; i < parts.length - 1; i++) {
+          dir = await dir.getDirectoryHandle(parts[i], { create: true });
+        }
+        const fh = await dir.getFileHandle(parts[parts.length - 1], { create: true });
+        const w = await fh.createWritable();
+        await w.write(f.bytes);
+        await w.close();
+      }
+      status.className = 'status info';
+      status.innerHTML = '<strong>Saved ' + files.length + ' files to ' + dh.name + '</strong>: ' + selected.join(', ') + '<br>Copy folder contents to FAT32 USB stick root.';
+    } catch(e) {
+      if (e.name !== 'AbortError') { status.textContent = e.message; }
+    }
+  } else {
+    // Fallback: download copie_scr.sh and run.sh
+    for (const f of files.filter(x => x.path === 'copie_scr.sh' || x.path === 'run.sh' || x.path === STICK_STAMP_NAME)) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([f.bytes], { type: 'application/octet-stream' }));
+      a.download = f.path;
+      a.click();
+      await new Promise(r => setTimeout(r, 500));
+    }
+    status.className = 'status info';
+    status.innerHTML = '<strong>Built ' + selected.length + ' modules:</strong> ' + selected.join(', ') + '<br>Check downloads for copie_scr.sh and run.sh. Use Save to Folder on Chrome for full bundle with scripts + assets.';
+  }
+}
+
+// Auto-render toolkit if tab is already active on load
+if (document.getElementById('tab-toolkit') && document.getElementById('tab-toolkit').classList.contains('active')) tkRenderModules();
+
+</script>
+</body>
+</html>

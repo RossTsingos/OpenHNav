@@ -1,0 +1,206 @@
+<!--
+    Project       Harman Car Multimedia System
+    (c) copyright 2008
+    Company       Harman/Becker Automotive Systems GmbH
+                  All rights reserved
+     
+    @file         slideshow.html
+    @author       Keno Peters
+    
+    @description  html code which uses JavaScript to show a slideshow by
+                  periodically updating an image
+                  the update information (url) is retrieved from the MoCCa
+                  application by using the JavaScript-prompt()-call
+-->
+
+<html>
+    <head>
+    
+        <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+
+        <title>
+            DAB-Slideshow
+        </title>
+        
+        <style type="text/css">
+            .slideshowImage {
+                border:0px;
+                border-color:#999999;
+                border-style:none;
+                padding:0px;
+            }
+        </style>
+        
+        <script language="JavaScript">
+            <!--
+            /*
+             * global variables
+             */
+            var newImage;       // next image (for preloading)
+            var windowWidth;    // width of browser window
+            var windowHeight;   // height of browser window
+            var counter;        // incrementing counter (force image reload)
+            
+            /* 
+             * onload-handler
+             * 
+             * called when preloading of image has been finished                          
+             */             
+            function slsImageLoaded()
+            {
+                // send message to application (for debugging purposes)
+                alert("event: new image loaded: src='" + newImage.src + "'");
+                
+                // store original image dimensions
+                var ow = newImage.width;
+                var oh = newImage.height;
+                var iw = ow;
+                var ih = oh;
+                
+                alert(" > old dimensions: iw=" + iw + ", ih=" + ih);
+                
+                // has image to be shrinked?
+                if(ow >= windowWidth || oh >= windowWidth)
+                {
+                    // try to shrink width first
+                    if(ow > windowWidth)
+                    {
+                        alert(" > shrinking width...");
+                        iw = windowWidth;
+                        ih = oh / (ow / windowWidth);
+                    }
+                    
+                    // shrink height afterwords if still to large
+                    if(ih > windowHeight)
+                    {
+                        alert(" > shrinking height...");
+                        nih = windowHeight;
+                        iw = iw / (ih / windowHeight);
+                        ih = nih;
+                    }
+                }
+                
+                // has image to be enlarged?
+                else
+                {
+                    alert(" > enlarging inside " + windowWidth + " x " + windowHeight + "...");
+                    widthRatio = windowWidth / iw;
+                    heightRatio = windowHeight / ih;
+
+                    if((ih*widthRatio) <= windowHeight)
+                    {
+                      alert(" > setting width to windowwidth...");
+                      iw = windowWidth;
+                      ih = ih * widthRatio;
+                    }
+                    else
+                    {
+                      alert(" > setting height to windowheight...");
+                      iw = iw * heightRatio;
+                      ih = windowHeight;
+                    }
+                }
+                
+                // debug message
+                alert(" > new dimensions: iw=" + iw + ", ih=" + ih);
+
+                // replace previous image in html-tree
+                document.all.slsPath2.innerHTML = 
+                    "<img class='slideshowImage' src='" + newImage.src + "' width='" + iw + "' height='" + ih + "'>";
+            }
+            
+            /* 
+             * onerror-handler
+             * 
+             * called when preloading of image has failed
+             */             
+            function slsImageNotFound()
+            {
+                // debug message
+                alert("image not found");
+            }
+            
+            /* 
+             * timer handler
+             *             
+             * periodically poll for new image
+             */             
+            function slsPoll()
+            {
+                // get update information from MoCCa-application
+                var result = prompt("prompt", "default");
+                
+                // update required?
+                if(result)
+                {
+                    // replace .htm-extension with .jpg
+                    result = result.substring(0, result.lastIndexOf(".")) + ".jpg";
+                    
+                    // add counter and increment it (to force reloading)
+                    result = result + "?" + counter;
+                    counter++;
+                    
+                    // debug message
+                    alert("timer: start loading new image: '"+result+"')");
+                    
+                    // replace old image object with new one
+                    newImage = new Image();
+                    if(newImage)
+                    {
+                        alert("changing image...");
+                        // set handler methods and start loading image
+                        newImage.onload = slsImageLoaded;
+                        newImage.onerror = slsImageNotFound;
+                        newImage.src = result;
+                    }
+                }
+                
+                // restart timer
+                setTimeout("slsPoll()", 4000);
+            }
+            
+            // first initialization of slideshow data & start of timer
+            function slsInit()
+            {        
+                // initialize counter
+                counter = 1;                
+                
+                // retrieve browser window dimensions
+                windowWidth = window.innerWidth - 10;
+                windowHeight = window.innerHeight - 15;
+                alert("window-dimensions: " + windowWidth + " x " + windowHeight);
+
+                // start timeout
+                setTimeout("slsPoll()", 100);
+            }
+
+            // add event handlers
+            if (document.images)
+            {
+                // begin slideshow when page has been completely loaded
+                window.load = slsInit();
+            }
+            else
+            {
+                // debug message
+                alert("slideshow cannot be initialized");
+            }
+
+            //-->
+        </script>
+
+    </head>
+    
+    <body style='color:red;text-color:red;font-color:red;border:0px;margin:1px 1px 3px 1px;padding:1px;background:black;'>
+      <img src='blank.gif'><br>
+        <table style='margin:0px;padding:0px;border-width:1px;border-style:solid;border-color:black;' width="100%" height="470">
+            <tr>
+                <td align="center" valign="middle">
+                    <!-- the following div-block will periodically be replaced by the JavaScript-code above -->
+                    <div name="slsPath2"></div>
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>
+ÿ

@@ -1,0 +1,387 @@
+d0755     0     0          0 
+l1777     0     0          9 dev/console -> /dev/ser1
+l1777     0     0         24 lib/dll/npm-tcpip.so -> /lib/dll/npm-tcpip-v4.so
+l1777     0     0         20 lib/libEGL.so -> /usr/lib/libEGL.so.6
+l1777     0     0         25 lib/libFF-T2K-cache.so -> /lib/libFF-T2K-cache.so.2
+l1777     0     0         22 lib/libFF-T2K-fm.so -> /lib/libFF-T2K-fm.so.1
+l1777     0     0         19 lib/libFF-T2K.so -> /lib/libFF-T2K.so.2
+l1777     0     0         24 lib/libGLES_CM.so -> /usr/lib/libGLES_CM.so.6
+l1777     0     0         24 lib/libGLES_CM.so.1 -> /usr/lib/libGLES_CM.so.6
+l1777     0     0         24 lib/libGLES_CM.so.3 -> /usr/lib/libGLES_CM.so.6
+l1777     0     0         24 lib/libGLES_CM.so.4 -> /usr/lib/libGLES_CM.so.6
+l1777     0     0         20 lib/libaoi.so -> /usr/lib/libaoi.so.1
+l1777     0     0         25 lib/libdisputil.so -> /usr/lib/libdisputil.so.2
+l1777     0     0         19 lib/libgf.so -> /usr/lib/libgf.so.1
+l1777     0     0         28 lib/libi2c-hbfpga.so -> /usr/lib/llibi2c-hbfpga.so.1
+l1777     0     0         28 lib/libmamacfilter.so -> /usr/lib/libmamacfilter.so.1
+l1777     0     0         26 lib/libmhpfilter.so -> /usr/lib/libmhpfilter.so.1
+l1777     0     0         25 lib/libmmfilter.so -> /usr/lib/libmmfilter.so.1
+l1777     0     0         20 lib/libned.so -> /usr/lib/libned.so.6
+l1777     0     0         24 lib/libsqlite3.so -> /usr/lib/libsqlite3.so.1
+l1777     0     0         24 lib/libsqlite3.so.0 -> /usr/lib/libsqlite3.so.1
+l1777     0     0         18 lib/libusbdi.so -> /lib/libusbdi.so.2
+d0777     0     0          0 mnt/ifs-root/bin
+-1777     0     0       8271 mnt/ifs-root/bin/cat
+-1777     0     0      12174 mnt/ifs-root/bin/chgrp
+-1777     0     0      13321 mnt/ifs-root/bin/chmod
+-1777     0     0      12174 mnt/ifs-root/bin/chown
+-1777     0     0      38447 mnt/ifs-root/bin/cp
+-1777     0     0      13335 mnt/ifs-root/bin/df
+-1777     0     0      11657 mnt/ifs-root/bin/du
+-1777     0     0       8005 mnt/ifs-root/bin/echo
+-1777     0     0      22662 mnt/ifs-root/bin/fesh
+-1777     0     0       9365 mnt/ifs-root/bin/kill
+-1777     0     0     179320 mnt/ifs-root/bin/ksh
+-1777     0     0      12379 mnt/ifs-root/bin/ln
+-1777     0     0       7960 mnt/ifs-root/bin/lnAll
+-1777     0     0      21578 mnt/ifs-root/bin/login
+-1777     0     0       6067 mnt/ifs-root/bin/logout
+-1777     0     0      21405 mnt/ifs-root/bin/ls
+-1777     0     0      11037 mnt/ifs-root/bin/mkdir
+-1777     0     0       9574 mnt/ifs-root/bin/mkfifo
+-1777     0     0      17188 mnt/ifs-root/bin/mount
+-1777     0     0      11418 mnt/ifs-root/bin/mv
+-1777     0     0      59396 mnt/ifs-root/bin/pidin
+-1777     0     0      15940 mnt/ifs-root/bin/proc_scriptlauncher
+-1777     0     0      15940 mnt/ifs-root/bin/proc_scriptlauncher
+-1777     0     0      11575 mnt/ifs-root/bin/rm
+-1777     0     0     179320 mnt/ifs-root/bin/sh
+-1777     0     0      13459 mnt/ifs-root/bin/shutdown
+-1777     0     0      91732 mnt/ifs-root/bin/sin
+-1777     0     0      19747 mnt/ifs-root/bin/slay
+-1777     0     0       7168 mnt/ifs-root/bin/sleep
+-1777     0     0      10522 mnt/ifs-root/bin/sloginfo
+-1777     0     0      21000 mnt/ifs-root/bin/stty
+-1777     0     0       6896 mnt/ifs-root/bin/umount
+-1777     0     0       7976 mnt/ifs-root/bin/uname
+-1777     0     0      23906 mnt/ifs-root/bin/waitfor
+d0777     0     0          0 mnt/ifs-root/etc
+-1777     0     0         72 mnt/ifs-root/etc/ftpusers
+-1777     0     0       1006 mnt/ifs-root/etc/hfs.cfg
+-1777     0     0    1151168 mnt/ifs-root/etc/icudt35l.dat
+-1777     0     0    1151168 mnt/ifs-root/etc/icudt35l.dat
+d0777     0     0          0 mnt/ifs-root/etc/imageInfo
+-1777     0     0         41 mnt/ifs-root/etc/imageInfo/ifs-root-info.txt
+-1777     0     0       2730 mnt/ifs-root/etc/inetd.conf
+-1777     0     0        124 mnt/ifs-root/etc/layermanager_nvidia.cfg
+-1777     0     0      73341 mnt/ifs-root/etc/mmi3g-srv-starter.cfg
+-1777     0     0        237 mnt/ifs-root/etc/pci-3g_9308.cfg
+-1777     0     0       1635 mnt/ifs-root/etc/protocols
+-1777     0     0       4086 mnt/ifs-root/etc/services
+-1777     0     0      59909 mnt/ifs-root/etc/sysregs-mmi3g-9308.cfg
+d0777     0     0          0 mnt/ifs-root/etc/system
+-1777     0     0        397 mnt/ifs-root/etc/system/ImageLayout.dat
+d0777     0     0          0 mnt/ifs-root/etc/system/config
+-1777     0     0        558 mnt/ifs-root/etc/system/config/display.conf
+-1777     0     0        174 mnt/ifs-root/etc/system/config/img.conf
+-1777     0     0        918 mnt/ifs-root/etc/system/config/nv.conf
+-1777     0     0       1356 mnt/ifs-root/etc/system/efs_symlinks.cfg
+-1777     0     0      16378 mnt/ifs-root/etc/system/ifs-root_symlinks.cfg
+-1777     0     0       6749 mnt/ifs-root/etc/termcap
+-1777     0     0       2853 mnt/ifs-root/etc/umass-enum.cfg
+d0777     0     0          0 mnt/ifs-root/etc/version
+d0777     0     0          0 mnt/ifs-root/etc/version/compatibility
+-1777     0     0         22 mnt/ifs-root/etc/version/compatibility/sds
+-1777     0     0         26 mnt/ifs-root/etc/version/ifs-root-version.txt
+-1777     0     0       1158 mnt/ifs-root/etc/videoctrl-Audi3G.cfg
+d0777     0     0          0 mnt/ifs-root/j9
+d0777     0     0          0 mnt/ifs-root/j9/bin
+-0777     0     0      53248 mnt/ifs-root/j9/bin/j9
+-1777     0     0      30017 mnt/ifs-root/j9/bin/java.properties
+-0777     0     0      98304 mnt/ifs-root/j9/bin/libiverel23.so
+-0777     0     0      77824 mnt/ifs-root/j9/bin/libj9bcv23.so
+-0777     0     0     126976 mnt/ifs-root/j9/bin/libj9dyn23.so
+-0777     0     0     397312 mnt/ifs-root/j9/bin/libj9gc23.so
+-0777     0     0      12288 mnt/ifs-root/j9/bin/libj9hookable23.so
+-0777     0     0    1662976 mnt/ifs-root/j9/bin/libj9jit23.so
+-0777     0     0      65536 mnt/ifs-root/j9/bin/libj9jpi23.so
+-0777     0     0      61440 mnt/ifs-root/j9/bin/libj9prf23.so
+-0777     0     0     106496 mnt/ifs-root/j9/bin/libj9prt23.so
+-0777     0     0      36864 mnt/ifs-root/j9/bin/libj9thr23.so
+-0777     0     0     397312 mnt/ifs-root/j9/bin/libj9vm23.so
+-0777     0     0      61440 mnt/ifs-root/j9/bin/libj9zlib23.so
+-0777     0     0     438272 mnt/ifs-root/j9/bin/libjclfoun10_23.so
+d0777     0     0          0 mnt/ifs-root/java
+d0777     0     0          0 mnt/ifs-root/java/resources
+-1777     0     0     195688 mnt/ifs-root/java/resources/AudiUnivers540Med.ttf
+-1777     0     0      75312 mnt/ifs-root/java/resources/ZURCHEwithUtah_9.ttf
+d0777     0     0          0 mnt/ifs-root/lib
+d0777     0     0          0 mnt/ifs-root/lib/dll
+-0777     0     0      23916 mnt/ifs-root/lib/dll/cam-cdrom.so
+-0777     0     0      15148 mnt/ifs-root/lib/dll/cam-disk.so
+-0777     0     0      13435 mnt/ifs-root/lib/dll/cam-optical.so
+-0777     0     0      61440 mnt/ifs-root/lib/dll/cipher-aes.so
+-0777     0     0      50266 mnt/ifs-root/lib/dll/devg-nv.so
+-0777     0     0      73603 mnt/ifs-root/lib/dll/devn-asix.so
+-0777     0     0      33001 mnt/ifs-root/lib/dll/devu-ehci.so
+-0777     0     0      30511 mnt/ifs-root/lib/dll/devu-ohci.so
+-0777     0     0      51082 mnt/ifs-root/lib/dll/fs-cd.so
+-0777     0     0      81676 mnt/ifs-root/lib/dll/fs-dos.so
+-0777     0     0      57461 mnt/ifs-root/lib/dll/fs-qnx4.so
+-0777     0     0      72642 mnt/ifs-root/lib/dll/fs-qnx6.so
+-0777     0     0     106828 mnt/ifs-root/lib/dll/img_codec_jpg.so
+-0777     0     0     141172 mnt/ifs-root/lib/dll/img_codec_png.so
+-0777     0     0     155984 mnt/ifs-root/lib/dll/io-blk.so
+-0777     0     0      49152 mnt/ifs-root/lib/dll/iofs-hbextdrive.so
+-0777     0     0      86016 mnt/ifs-root/lib/dll/iofs-ipod.so
+-0777     0     0      49152 mnt/ifs-root/lib/dll/iofs-msdrm10.so
+-0777     0     0     131072 mnt/ifs-root/lib/dll/iofs-pfs.so
+-0777     0     0      16384 mnt/ifs-root/lib/dll/iofs-ser-ipod.so
+-0777     0     0      20480 mnt/ifs-root/lib/dll/iofs-usb-ipod.so
+d0777     0     0          0 mnt/ifs-root/lib/dll/mmedia
+-0777     0     0     671744 mnt/ifs-root/lib/dll/mmedia/mp4_parser.so
+-0777     0     0     238988 mnt/ifs-root/lib/dll/mmedia/wma9_decoder.so
+-0777     0     0     264819 mnt/ifs-root/lib/dll/mmedia/wma9_parser.so
+-0777     0     0     360448 mnt/ifs-root/lib/dll/npm-tcpip-v4.so
+l0777     0     0         20 mnt/ifs-root/lib/libFF-T2K-cache.so -> libFF-T2K-cache.so.2
+-0777     0     0       9693 mnt/ifs-root/lib/libFF-T2K-cache.so.2
+l0777     0     0         17 mnt/ifs-root/lib/libFF-T2K-fm.so -> libFF-T2K-fm.so.1
+-0777     0     0      14087 mnt/ifs-root/lib/libFF-T2K-fm.so.1
+l0777     0     0         14 mnt/ifs-root/lib/libFF-T2K.so -> libFF-T2K.so.2
+-0777     0     0     262775 mnt/ifs-root/lib/libFF-T2K.so.2
+l0777     0     0         11 mnt/ifs-root/lib/libcam.so -> libcam.so.2
+-0777     0     0      75766 mnt/ifs-root/lib/libcam.so.2
+l0777     0     0         15 mnt/ifs-root/lib/libecpp-ne.so -> libecpp-ne.so.4
+-0777     0     0     114688 mnt/ifs-root/lib/libecpp-ne.so.4
+l0777     0     0         14 mnt/ifs-root/lib/libstdc++.so -> libstdc++.so.5
+-0777     0     0     581632 mnt/ifs-root/lib/libstdc++.so.5
+l0777     0     0         13 mnt/ifs-root/lib/libusbdi.so -> libusbdi.so.2
+-0777     0     0      47874 mnt/ifs-root/lib/libusbdi.so.2
+d0777     0     0          0 mnt/ifs-root/lsd
+l0777     0     0         13 mnt/ifs-root/lsd/libjprof.so -> libjprof.so.1
+-0777     0     0       8192 mnt/ifs-root/lsd/libjprof.so.1
+-1777     0     0   14285445 mnt/ifs-root/lsd/lsd.jxe
+d0777     0     0          0 mnt/ifs-root/sbin
+-1777     0     0      27574 mnt/ifs-root/sbin/NvElfLoader
+-1777     0     0      27574 mnt/ifs-root/sbin/NvElfLoader
+-1777     0     0      33397 mnt/ifs-root/sbin/chkqnx6fs
+-1777     0     0      18123 mnt/ifs-root/sbin/devb-loopback
+-1777     0     0      32390 mnt/ifs-root/sbin/devb-umass
+-1777     0     0      51233 mnt/ifs-root/sbin/devc-pty
+-1777     0     0      66749 mnt/ifs-root/sbin/devc-sersci
+-1777     0     0     138791 mnt/ifs-root/sbin/devf-ram
+-1777     0     0      49756 mnt/ifs-root/sbin/ifconfig
+-1777     0     0     134590 mnt/ifs-root/sbin/io-fs-media
+-1777     0     0    3410550 mnt/ifs-root/sbin/io-media-nvidia
+-1777     0     0      77233 mnt/ifs-root/sbin/io-net
+-1777     0     0     100135 mnt/ifs-root/sbin/io-usb
+-1777     0     0       1461 mnt/ifs-root/sbin/mcd.cfg
+-1777     0     0      20931 mnt/ifs-root/sbin/mkdosfs
+-1777     0     0      81357 mnt/ifs-root/sbin/mkqnx6fs
+-1777     0     0    2018926 mnt/ifs-root/sbin/mme-becker
+-1777     0     0      16233 mnt/ifs-root/sbin/mqueue
+-1777     0     0      21117 mnt/ifs-root/sbin/pipe
+-1777     0     0      33444 mnt/ifs-root/sbin/usb
+d0777     0     0          0 mnt/ifs-root/usr/apps
+-0777     0     0   30846976 mnt/ifs-root/usr/apps/MMI3GApplication
+-1777     0     0    4802912 mnt/ifs-root/usr/apps/MMI3G_MapArchive.xar
+d0777     0     0          0 mnt/ifs-root/usr/apps/bench
+-0777     0     0       8192 mnt/ifs-root/usr/apps/bench/TimeLogger
+-0777     0     0     225280 mnt/ifs-root/usr/apps/dev-irc
+-1777     0     0     275426 mnt/ifs-root/usr/apps/diagnosis.cfg
+-0777     0     0       8192 mnt/ifs-root/usr/apps/floater
+-0777     0     0     110592 mnt/ifs-root/usr/bin/GPIOSet
+-1777     0     0      16991 mnt/ifs-root/usr/bin/MMI3GPerfLoad
+-0777     0     0    3850240 mnt/ifs-root/usr/bin/PSSBSSProcess
+-1777     0     0        167 mnt/ifs-root/usr/bin/PSSBSSProcess.sh
+-1777     0     0      48996 mnt/ifs-root/usr/bin/PrintTime
+-0777     0     0    1318912 mnt/ifs-root/usr/bin/SSSProcess
+-1777     0     0        634 mnt/ifs-root/usr/bin/adb_prep.sh
+-1777     0     0      19347 mnt/ifs-root/usr/bin/checkFreeMem
+-0777     0     0      12288 mnt/ifs-root/usr/bin/checkPersistence
+-1777     0     0      15410 mnt/ifs-root/usr/bin/cksum
+-1777     0     0       6228 mnt/ifs-root/usr/bin/conditional_link
+-1777     0     0      16644 mnt/ifs-root/usr/bin/date
+-0777     0     0      49152 mnt/ifs-root/usr/bin/dev-adjmanager
+-1777     0     0      41792 mnt/ifs-root/usr/bin/dev-i2c-hbfpga
+-1777     0     0      34233 mnt/ifs-root/usr/bin/dev-inic-flasher
+-1777     0     0      74979 mnt/ifs-root/usr/bin/dev-ipc
+-1777     0     0      68613 mnt/ifs-root/usr/bin/dev-mlb
+-0777     0     0      77824 mnt/ifs-root/usr/bin/dev-mv2trace
+-0777     0     0      32768 mnt/ifs-root/usr/bin/dev-nvram
+-0777     0     0      69632 mnt/ifs-root/usr/bin/dev-sysregs
+-0777     0     0      40960 mnt/ifs-root/usr/bin/dev-videoctrl
+-1777     0     0     127655 mnt/ifs-root/usr/bin/devb-eide-hbfpga
+-1777     0     0     120372 mnt/ifs-root/usr/bin/devb-sdc-hbfpga
+-1777     0     0      83749 mnt/ifs-root/usr/bin/devc-ser8250hb
+-0777     0     0       8192 mnt/ifs-root/usr/bin/devg-NVMEM
+-0777     0     0     536882 mnt/ifs-root/usr/bin/devg-NVMiniRM
+-1777     0     0      44019 mnt/ifs-root/usr/bin/devg-NVTS
+-0777     0     0      16384 mnt/ifs-root/usr/bin/ejecthandler
+-1777     0     0      17158 mnt/ifs-root/usr/bin/flashctl
+-1777     0     0      15276 mnt/ifs-root/usr/bin/flashit
+-1777     0     0      21866 mnt/ifs-root/usr/bin/getconf
+-1777     0     0      38310 mnt/ifs-root/usr/bin/grep
+-1777     0     0       2522 mnt/ifs-root/usr/bin/hddmgr.cfg
+-1777     0     0       9766 mnt/ifs-root/usr/bin/hogs
+-1777     0     0       7936 mnt/ifs-root/usr/bin/if-start
+-1777     0     0      21529 mnt/ifs-root/usr/bin/if-test
+-1777     0     0      11150 mnt/ifs-root/usr/bin/inic-flasher
+-1777     0     0      21951 mnt/ifs-root/usr/bin/ipc-test
+-0777     0     0     110592 mnt/ifs-root/usr/bin/layermanager
+-0777     0     0      45056 mnt/ifs-root/usr/bin/mme-update
+-0777     0     0      32768 mnt/ifs-root/usr/bin/mmelauncher
+-1777     0     0        423 mnt/ifs-root/usr/bin/mount_efs_rw.sh
+-0777     0     0     135168 mnt/ifs-root/usr/bin/multicored
+-0777     0     0     413696 mnt/ifs-root/usr/bin/ndr
+-1777     0     0      91592 mnt/ifs-root/usr/bin/netstat
+-1777     0     0       8652 mnt/ifs-root/usr/bin/nice
+-1777     0     0      75060 mnt/ifs-root/usr/bin/pci-sh7785
+-1777     0     0      54605 mnt/ifs-root/usr/bin/pdebug
+-1777     0     0      42678 mnt/ifs-root/usr/bin/ping
+-1777     0     0      18590 mnt/ifs-root/usr/bin/proc_tracker
+-1777     0     0      34554 mnt/ifs-root/usr/bin/qdbc
+-1777     0     0      13141 mnt/ifs-root/usr/bin/rdhex
+-1777     0     0      26046 mnt/ifs-root/usr/bin/readsmart
+-1777     0     0       9292 mnt/ifs-root/usr/bin/renice
+-1777     0     0      21866 mnt/ifs-root/usr/bin/setconf
+-1777     0     0      25239 mnt/ifs-root/usr/bin/showmem
+-1777     0     0      14113 mnt/ifs-root/usr/bin/slogger
+-1777     0     0      30013 mnt/ifs-root/usr/bin/snoopy
+-0777     0     0     102400 mnt/ifs-root/usr/bin/srv-hddmgr
+-1777     0     0      11020 mnt/ifs-root/usr/bin/srv-starter-ClientQNX
+-0777     0     0      61440 mnt/ifs-root/usr/bin/srv-starter-QNX
+-0777     0     0     266240 mnt/ifs-root/usr/bin/srv_drivehandler
+-1777     0     0        479 mnt/ifs-root/usr/bin/start_efs_driver.sh
+-1777     0     0         92 mnt/ifs-root/usr/bin/start_hddmgr.sh
+-1777     0     0        942 mnt/ifs-root/usr/bin/start_inic_update_driver.sh
+-1777     0     0        773 mnt/ifs-root/usr/bin/start_iodisplay.sh
+-1777     0     0       1542 mnt/ifs-root/usr/bin/start_network.sh
+-1777     0     0        889 mnt/ifs-root/usr/bin/stop_efs_driver.sh
+-1777     0     0      13819 mnt/ifs-root/usr/bin/test-dev-nvram
+-1777     0     0      30301 mnt/ifs-root/usr/bin/thogs
+-1777     0     0      18695 mnt/ifs-root/usr/bin/use
+-0777     0     0     344064 mnt/ifs-root/usr/bin/vdev-flexgps
+-0777     0     0     241664 mnt/ifs-root/usr/bin/vdev-logvolmgr
+-0777     0     0      86016 mnt/ifs-root/usr/bin/vdev-medialaunch
+-1777     0     0      23435 mnt/ifs-root/usr/bin/videotest
+-1777     0     0      10430 mnt/ifs-root/usr/bin/vsync
+-1777     0     0      13410 mnt/ifs-root/usr/bin/wrhex
+d0777     0     0          0 mnt/ifs-root/usr/lib
+-0777     0     0      81920 mnt/ifs-root/usr/lib/deva-ctrl-hbfab.so
+-0777     0     0      73728 mnt/ifs-root/usr/lib/deva-ctrl-hbfacb.so
+d0777     0     0          0 mnt/ifs-root/usr/lib/dll
+-0777     0     0      57344 mnt/ifs-root/usr/lib/dll/devn-mlb.so
+l0777     0     0         11 mnt/ifs-root/usr/lib/libEGL.so -> libEGL.so.6
+-0777     0     0     221184 mnt/ifs-root/usr/lib/libEGL.so.6
+l0777     0     0         15 mnt/ifs-root/usr/lib/libGLES_CM.so -> libGLES_CM.so.6
+-0777     0     0     327680 mnt/ifs-root/usr/lib/libGLES_CM.so.6
+l0777     0     0         11 mnt/ifs-root/usr/lib/libaoi.so -> libaoi.so.1
+-0777     0     0      16384 mnt/ifs-root/usr/lib/libaoi.so.1
+l0777     0     0         14 mnt/ifs-root/usr/lib/libasound.so -> libasound.so.2
+-0777     0     0      90112 mnt/ifs-root/usr/lib/libasound.so.2
+l0777     0     0         16 mnt/ifs-root/usr/lib/libdisputil.so -> libdisputil.so.2
+-0777     0     0      32768 mnt/ifs-root/usr/lib/libdisputil.so.2
+l0777     0     0         11 mnt/ifs-root/usr/lib/libffb.so -> libffb.so.2
+-0777     0     0      77148 mnt/ifs-root/usr/lib/libffb.so.2
+l0777     0     0         10 mnt/ifs-root/usr/lib/libgf.so -> libgf.so.1
+-0777     0     0     103144 mnt/ifs-root/usr/lib/libgf.so.1
+l0777     0     0         18 mnt/ifs-root/usr/lib/libi2c-hbfpga.so -> libi2c-hbfpga.so.1
+-0777     0     0      20480 mnt/ifs-root/usr/lib/libi2c-hbfpga.so.1
+l0777     0     0         11 mnt/ifs-root/usr/lib/libimg.so -> libimg.so.1
+-0777     0     0      71170 mnt/ifs-root/usr/lib/libimg.so.1
+l0777     0     0          9 mnt/ifs-root/usr/lib/libm.so -> libm.so.2
+-0777     0     0     131072 mnt/ifs-root/usr/lib/libm.so.2
+l0777     0     0         19 mnt/ifs-root/usr/lib/libmamacfilter.so -> libmamacfilter.so.1
+-0777     0     0      12288 mnt/ifs-root/usr/lib/libmamacfilter.so.1
+l0777     0     0         17 mnt/ifs-root/usr/lib/libmhpfilter.so -> libmhpfilter.so.1
+-0777     0     0      12288 mnt/ifs-root/usr/lib/libmhpfilter.so.1
+-0777     0     0      49152 mnt/ifs-root/usr/lib/libmldr.so
+l0777     0     0         12 mnt/ifs-root/usr/lib/libmmap.so -> libmmap.so.1
+-0777     0     0       8192 mnt/ifs-root/usr/lib/libmmap.so.1
+l0777     0     0         14 mnt/ifs-root/usr/lib/libmmedia.so -> libmmedia.so.1
+-0777     0     0      40960 mnt/ifs-root/usr/lib/libmmedia.so.1
+l0777     0     0         16 mnt/ifs-root/usr/lib/libmmfilter.so -> libmmfilter.so.1
+-0777     0     0      16384 mnt/ifs-root/usr/lib/libmmfilter.so.1
+l0777     0     0         11 mnt/ifs-root/usr/lib/libned.so -> libned.so.6
+-0777     0     0     212992 mnt/ifs-root/usr/lib/libned.so.6
+-0777     0     0      20480 mnt/ifs-root/usr/lib/libpal_audio.so
+-0777     0     0      24576 mnt/ifs-root/usr/lib/libpal_bt.so
+-0777     0     0      53248 mnt/ifs-root/usr/lib/libpal_core.so
+-0777     0     0      12288 mnt/ifs-root/usr/lib/libpal_nad_ctrl.so
+-0777     0     0      32768 mnt/ifs-root/usr/lib/libparsercreator.so
+-0777     0     0     106496 mnt/ifs-root/usr/lib/libpdiparser.so
+l0777     0     0         16 mnt/ifs-root/usr/lib/libqdb_cldr.so -> libqdb_cldr.so.1
+-0777     0     0      16384 mnt/ifs-root/usr/lib/libqdb_cldr.so.1
+-0777     0     0       8192 mnt/ifs-root/usr/lib/libsac.so
+-0777     0     0     372736 mnt/ifs-root/usr/lib/libscp_core.so
+l0777     0     0         14 mnt/ifs-root/usr/lib/libsocket.so -> libsocket.so.2
+-0777     0     0     139264 mnt/ifs-root/usr/lib/libsocket.so.2
+l0777     0     0         15 mnt/ifs-root/usr/lib/libsqlite3.so -> libsqlite3.so.1
+-0777     0     0     364544 mnt/ifs-root/usr/lib/libsqlite3.so.1
+-0777     0     0     258048 mnt/ifs-root/usr/lib/libsse.so
+-0777     0     0     659456 mnt/ifs-root/usr/lib/libsvox.so
+-0777     0     0    1187840 mnt/ifs-root/usr/lib/libthirdparty_icu_3_5.so
+-0777     0     0      18114 mnt/ifs-root/usr/lib/libthirdparty_qdb_icu_3_5.so
+-0777     0     0     602112 mnt/ifs-root/usr/lib/libtools.so
+d0777     0     0          0 mnt/ifs-root/usr/lib/terminfo
+d0777     0     0          0 mnt/ifs-root/usr/lib/terminfo/a
+-1777     0     0       1179 mnt/ifs-root/usr/lib/terminfo/a/ansi
+d0777     0     0          0 mnt/ifs-root/usr/lib/terminfo/q
+-1777     0     0       2295 mnt/ifs-root/usr/lib/terminfo/q/qansi
+-1777     0     0       2092 mnt/ifs-root/usr/lib/terminfo/q/qansi-g
+-1777     0     0       2357 mnt/ifs-root/usr/lib/terminfo/q/qansi-m
+-1777     0     0       2301 mnt/ifs-root/usr/lib/terminfo/q/qansi-t
+-1777     0     0       2357 mnt/ifs-root/usr/lib/terminfo/q/qansi-w
+-1777     0     0       1491 mnt/ifs-root/usr/lib/terminfo/q/qnx
+-1777     0     0       1460 mnt/ifs-root/usr/lib/terminfo/q/qnx2
+-1777     0     0       1491 mnt/ifs-root/usr/lib/terminfo/q/qnx4
+-1777     0     0       1758 mnt/ifs-root/usr/lib/terminfo/q/qnxm
+-1777     0     0       1460 mnt/ifs-root/usr/lib/terminfo/q/qnxs2
+-1777     0     0       1686 mnt/ifs-root/usr/lib/terminfo/q/qnxt
+-1777     0     0       1371 mnt/ifs-root/usr/lib/terminfo/q/qnxt2
+-1777     0     0       1686 mnt/ifs-root/usr/lib/terminfo/q/qnxt4
+-1777     0     0       1707 mnt/ifs-root/usr/lib/terminfo/q/qnxtmono
+-1777     0     0       1748 mnt/ifs-root/usr/lib/terminfo/q/qnxw
+-1777     0     0       1048 mnt/ifs-root/usr/lib/terminfo/q/qvt101
+-1777     0     0       1033 mnt/ifs-root/usr/lib/terminfo/q/qvt102
+-1777     0     0       1048 mnt/ifs-root/usr/lib/terminfo/q/qvt108
+d0777     0     0          0 mnt/ifs-root/usr/lib/terminfo/t
+-1777     0     0       1984 mnt/ifs-root/usr/lib/terminfo/t/test
+d0777     0     0          0 mnt/ifs-root/usr/lib/terminfo/v
+-1777     0     0       1035 mnt/ifs-root/usr/lib/terminfo/v/vi200-f
+-1777     0     0        972 mnt/ifs-root/usr/lib/terminfo/v/viewpoint
+-1777     0     0       1035 mnt/ifs-root/usr/lib/terminfo/v/visual
+-1777     0     0       2384 mnt/ifs-root/usr/lib/terminfo/v/vs100
+-1777     0     0       1913 mnt/ifs-root/usr/lib/terminfo/v/vs100s
+-1777     0     0       1388 mnt/ifs-root/usr/lib/terminfo/v/vt100
+-1777     0     0       1388 mnt/ifs-root/usr/lib/terminfo/v/vt100-am
+-1777     0     0       1703 mnt/ifs-root/usr/lib/terminfo/v/vt102
+-1777     0     0       1703 mnt/ifs-root/usr/lib/terminfo/v/vt102-am
+-1777     0     0       1987 mnt/ifs-root/usr/lib/terminfo/v/vt102-plus
+-1777     0     0        905 mnt/ifs-root/usr/lib/terminfo/v/vt52
+d0777     0     0          0 mnt/ifs-root/usr/lib/terminfo/x
+-1777     0     0       2384 mnt/ifs-root/usr/lib/terminfo/x/xterm
+-1777     0     0       1930 mnt/ifs-root/usr/lib/terminfo/x/xterm-m
+-1777     0     0       2294 mnt/ifs-root/usr/lib/terminfo/x/xterm-q
+-1777     0     0       1913 mnt/ifs-root/usr/lib/terminfo/x/xterms
+d0777     0     0          0 mnt/ifs-root/usr/sbin
+-1777     0     0     187275 mnt/ifs-root/usr/sbin/devf-generic
+-1777     0     0      59873 mnt/ifs-root/usr/sbin/dhcp.client
+-1777     0     0      24872 mnt/ifs-root/usr/sbin/dumper
+-1777     0     0       6334 mnt/ifs-root/usr/sbin/eject-cd
+-1777     0     0      90335 mnt/ifs-root/usr/sbin/fs-cifs
+-1777     0     0      84076 mnt/ifs-root/usr/sbin/fs-nfs3
+-1777     0     0      95810 mnt/ifs-root/usr/sbin/ftpd
+-1777     0     0      41965 mnt/ifs-root/usr/sbin/inetd
+-1777     0     0     125795 mnt/ifs-root/usr/sbin/io-audio
+-1777     0     0      46115 mnt/ifs-root/usr/sbin/io-display
+-1777     0     0      40350 mnt/ifs-root/usr/sbin/mcd
+-1777     0     0      18018 mnt/ifs-root/usr/sbin/nicinfo
+-1777     0     0     209826 mnt/ifs-root/usr/sbin/pci
+-1777     0     0     127146 mnt/ifs-root/usr/sbin/qdb
+-1777     0     0       9071 mnt/ifs-root/usr/sbin/showtimes
+-1777     0     0     126266 mnt/ifs-root/usr/sbin/telnetd
+-1777     0     0      19824 mnt/ifs-root/usr/sbin/tracelogger
+-1777     0     0      27837 mnt/ifs-root/usr/sbin/usbPowerMonitor
+-0666     0     0       4332 proc/boot/.script
+l0777     0     0          9 proc/boot/libc.so -> libc.so.2
+-0777     0     0     425984 proc/boot/libc.so.2
+-1777     0     0      10268 proc/boot/mkprocsymlinks
+-0666     0     0        546 proc/boot/override_symlinks.cfg
+-0777     0     0     413696 proc/boot/procnto-instr
+-0666     0     0        743 proc/boot/server.cfg
+-0666     0     0       1273 proc/boot/serverstarterboot
+-0666     0     0       1234 proc/boot/serverstarterboot_tmp
+l1777     0     0         10 tmp -> /dev/shmem
+l1777     0     0         20 usr/lib/ldqnx.so.2 -> /proc/boot/libc.so.2

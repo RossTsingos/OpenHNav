@@ -1,0 +1,21 @@
+j9_hb_tracescopes
+# TelephonyScopesJ9.hbtc
+* 00 00
+3Soft_App_Bluetooth_DSI FF 01
+3Soft_App_Bluetooth_HMI FF 01
+3Soft_App_Bluetooth_Main FF 01
+3Soft_App_Bluetooth_Storage FF 01
+3Soft_App_Phone_ADB FF 01
+3Soft_App_Phone_Audio FF 01
+3Soft_App_Phone_Frequent FF 01
+3Soft_App_Phone_HMI FF 01
+3Soft_App_Phone_List FF 01
+3Soft_App_Phone_Main FF 01
+3Soft_App_Phone_Models FF 01
+3Soft_App_Phone_Phone FF 01
+3Soft_App_Phone_Proxy FF 01
+3Soft_App_Phone_SDS FF 01
+3Soft_App_Phone_SMS FF 01
+3Soft_App_Phone_Setup FF 01
+3Soft_App_Tone_DSIAudio FF 01
+3Soft_Fw_WavePlayer FF 01ÿÿÿ

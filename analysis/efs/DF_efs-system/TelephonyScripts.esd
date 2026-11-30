@@ -1,0 +1,21 @@
+#############################################
+#
+#	Engineering screeen definition
+#	14.11.2006
+#############################################
+
+#######################################################
+#
+# SCREEN 0
+#
+#######################################################
+screen	TelephonyScript	Telephony
+   button
+      value         per 1 0x00060010 "activate"
+      label         "Activate"
+      poll          0
+   button
+      value         per 1 0x00060011 "deactivate"
+      label         "Deactivate"
+      poll          0      
+ÿÿÿ

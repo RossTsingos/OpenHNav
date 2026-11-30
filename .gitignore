@@ -1,17 +1,4 @@
-analysis/ifs/*/
-analysis/ifs/*.imagefs
-*.pyc
-__pycache__/
+# Only OS / Python cache noise is ignored; everything else is tracked (owner request 2026-11-30)
 .DS_Store
-
-# Extracted firmware contents and cloned third-party repos — large, and not ours
-# to redistribute. Regenerate with tools/f3s.py and tools/qnx_ifs.py.
-analysis/efs/*/
-analysis/repos/
-
-# Built SD cards contain a factory-derived pss.cfg; rebuild with tools/build_bt_card.py
-out/
-
-# Bluetooth device lists copied off the car hold pairing keys: never commit
-bss.ddb*
-bss.bak*
+__pycache__/
+*.pyc

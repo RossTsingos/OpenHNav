@@ -1,0 +1,12 @@
+j9_hb_tracescopes
+# DataDisplayScopesJ9.hbtc
+* 00 00
+project_presctrl_collect_datadisplay FF 01
+framework_frameworkcomponents_most_HBDebug FB 01
+3Soft_Fw_Widgets_Combi FF 01
+3Soft_SM_sm-1-Combi FF 01
+3Soft_App_Combi_DSI FF 01
+3Soft_App_Combi_CONNECTOR FF 01
+3Soft_App_Combi_DRIVER FF 01
+3Soft_App_Combi_BUFFER FF 01
+3Soft_App_Combi_COMMANDS FF 01ÿÿ

@@ -1,0 +1,64 @@
+#############################################
+#
+#	Engineering screeen definition
+#	15.9.2006
+#############################################
+
+#######################################################
+#
+# SCREEN 0
+#
+#######################################################
+screen	TraceScope	Trace
+
+BIOSCtrl
+   value    int per 1 0x000A0002
+   label    "Trace scope"
+   entry    "Default" 0
+   entry    "Audio Management" 1
+   entry    "Data Display" 2
+   entry    "OnOff" 3
+   entry    "TV" 4
+   entry    "Software download" 5
+   entry    "Address book" 6
+   entry    "Telephony" 7
+   entry    "SDS" 8
+   entry    "Navigation" 9
+   entry    "Navi Audio" 10
+   entry    "Map Viewer" 11
+   entry    "TMC" 12
+   entry    "Persistence" 13
+   entry    "Media" 14
+   entry    "AMFM Tuner" 15
+   entry    "DAB Tuner" 16
+   entry    "SDARS Tuner" 17
+   entry    "TIM Tuner" 18
+   entry    "Tuner Announcement" 19
+   entry    "Map Route" 20
+   entry    "User defined 1" 21
+   entry    "Browser" 22
+   entry    "Sound" 23
+   entry    "Car menues" 24
+   entry    "Event handling" 25
+   entry    "Graphic topics" 26
+   poll     1000
+
+button
+   value    per 1 0x000A0000 " "
+   label    "Activate"
+   poll     0
+
+keyValue 
+	value		String per 1 0x000A0001
+	label    "Active scope application: "
+	poll		1000    
+
+keyValue 
+	value		String per 1 0x000A0004
+	label    "Active scope J9: "
+	poll		1000  
+
+script
+	value sys 1 0x0100 "/scripts/removeTracePersistency.sh"
+	label "remove the flashed scope settings. Effective after reboot"
+	ÿ

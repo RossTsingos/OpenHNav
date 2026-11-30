@@ -1,0 +1,14 @@
+j9_hb_tracescopes
+# CarMenuesJ9.hbtc
+* 00 00
+3Soft_App_CarMenus_DSI FF 01
+3Soft_App_CarMenus_DSI_Browser FF 01
+3Soft_App_CarMenus_DSI_Climate FF 01
+3Soft_App_CarMenus_DSI_Combi FF 01
+3Soft_App_CarMenus_DSI_Comfort FF 01
+3Soft_App_CarMenus_DSI_FAS FF 01
+3Soft_App_CarMenus_DSI_Light FF 01
+3Soft_App_CarMenus_DSI_Parking FF 01
+3Soft_App_CarMenus_DSI_Services FF 01
+3Soft_App_CarMenus_DSI_Suspension FF 01
+3Soft_App_CarMenus_Main FF 01

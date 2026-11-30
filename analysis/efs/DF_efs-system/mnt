@@ -1,0 +1,20 @@
+#!/bin/sh
+echo
+echo ------------------------------------
+echo nfs mount Audi NG3 Targetserver
+echo ------------------------------------
+echo
+/usr/bin/if-test -v /usr/sbin/fs-nfs3 
+/usr/bin/if-test -v /usr/sbin/fs-nfs3 '$SERVER':/usr/HBexport                      /mnt/targetserver/HBexport
+
+# setup path variables
+# mnt needs to be called with
+# . mnt
+# otherwise the exports are not available in calling shell
+export QNX_ROOT=/usr/HBexport/os/qnx/qnx630sp2_psp6/shle
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$QNX_ROOT/lib:$QNX_ROOT/lib/dll:$QNX_ROOT/usr/lib
+export PATH=$PATH:$QNX_ROOT/bin:$QNX_ROOT/sbin:$QNX_ROOT/usr/bin:$QNX_ROOT/usr/sbin
+
+# adding new symbolic link for consistency with other projects
+ln -svP /mnt/targetserver/HBexport /usr/HBexport
+

@@ -1,0 +1,8 @@
+#!/bin/ksh
+
+MALLOC_ARENA_CACHE_MAXSZ=0
+MALLOC_ARENA_CACHE_MAXBLK=0
+MALLOC_MEMORY_HOLD=0
+
+/usr/bin/SSSProcess $1 $2 &
+ÿÿÿ

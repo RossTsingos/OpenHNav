@@ -1,0 +1,36 @@
+#############################################
+#
+#  Engineering Screen Dmitri
+#  12.12.2005
+#############################################
+
+#######################################################
+#
+# SCREEN Test fuer MME
+#
+#######################################################
+screen   MME Audiomanagement
+   button
+      value    per 1 0x00100000 "activate AMFM"
+      label    "Activate AMFM cluster"
+      poll     0        
+   button
+      value    per 1 0x00100001 "deactivate AMFM"
+      label    "Deactivate AMFM cluster"
+      poll     0   
+   button
+      value    per 1 0x00100002 "activate CD"
+      label    "Activate CDC cluster"
+      poll     0   
+   button
+      value    per 1 0x00100003 "deactivate CD"
+      label    "Deactivate CDC cluster"
+      poll     0   
+   button
+      value    per 1 0x00100004 "activate DVD"
+      label    "Activate DVDC cluster"
+      poll     0   
+   button
+      value    per 1 0x00100005 "deactivate DVD"
+      label    "Deactivate DVDC cluster"
+      poll     0         ÿÿ

@@ -1,0 +1,13 @@
+HBTracePersistence 1.0.0
+# naviaudioscope
+* 00 00
+project_presctrl_collect_persistence 22 01
+project_presctrl_tts FF 01
+project_presctrl_collect_navigation_CSPHNavAudiNG3Impl_RG_NaviRequestAudio FF 01
+project_presctrl_collect_navigation_CSPHNavAudiNG3Impl_AFA FF 01
+platform_presctrl_collect_navapp_Interface_SGNavApp_ADR FF 01
+platform_device_collect_texttospeech FF 01
+platform_devctrl_collect_navigation_Topic_AFA FF 01
+platform_devctrl_collect_navigation_Interface_SGNav_AFA FF 01
+platform_devctrl_collect_navigation_Interface_AudioManagement FF 01
+ÿÿÿ

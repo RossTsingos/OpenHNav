@@ -1,0 +1,168 @@
+{
+  "evidencePackId": "MMI3GHIGH_HNAV_BASELINE_001",
+  "scope": "Sanitized identity, accepted historical Auto-Scan, owner-attested Gateway Installation List and UI-observation intake for Audi MMI 3G High HNAV baseline HNAV-8T1035664F-K0257-D1.",
+  "campaignId": "C-004",
+  "baselineId": "HNAV-8T1035664F-K0257-D1",
+  "status": "PARTIAL",
+  "createdAt": "2026-07-12T00:00:00+02:00",
+  "createdBy": "repository-maintainer",
+  "sanitized": true,
+  "privacyNotes": "No full VIN, plate, customer data, private path, access code, serial number, coding value, WSC, VCID, proprietary URL or binary package is included.",
+  "items": [
+    {
+      "evidenceId": "HNAV-EV-002",
+      "name": "5F diagnostic controller identification",
+      "targetFile": "controller_identification.json",
+      "sourceFile": "autoscan_sanitized_extract_2026-05-12.md",
+      "status": "CAPTURED",
+      "risk": "LOW",
+      "requiredBefore": "Controller identity claim review",
+      "sanitized": true,
+      "notes": "The supplied Auto-Scan captures 5F part number, hardware identifier, component and software level for its recorded session."
+    },
+    {
+      "evidenceId": "HNAV-EV-001",
+      "name": "Owner-accepted historical full Auto-Scan context",
+      "targetFile": "autoscan_summary_2026-05-12.json",
+      "sourceFile": "PRIVATE_OWNER_SUPPLIED_AUTOSCAN_SET",
+      "status": "CAPTURED",
+      "risk": "MEDIUM",
+      "requiredBefore": "Network and module-context review",
+      "sanitized": true,
+      "notes": "The owner confirmed the supplied diagnostic files as authentic and accurate. The record is time-bounded to its capture session; no re-scan is required to validate this evidence."
+    },
+    {
+      "evidenceId": "HNAV-EV-014",
+      "name": "Owner-accepted Gateway Installation List reconstructed from photographed VCDS screens",
+      "targetFile": "gateway_installation_list_reconstructed_2026-07-10.md",
+      "sourceFile": "EP001_GATEWAY_INSTALLATION_LIST_SCREENSHOT_INTAKE.md",
+      "status": "CAPTURED",
+      "risk": "MEDIUM",
+      "requiredBefore": "Installed-versus-possible address and infotainment dependency review",
+      "sanitized": true,
+      "notes": "The owner confirmed the three supplied screenshot pages and the complete address 01-8C transcription as accurate. A native export is not required for evidence acceptance. Checkbox state does not prove physical hardware presence."
+    },
+    {
+      "evidenceId": "HNAV-EV-003",
+      "name": "Owner-attested Red Engineering Menu identification",
+      "targetFile": "red_menu_observation.json",
+      "sourceFile": "OWNER_SOURCE_ATTESTATION_2026-07-12.md",
+      "status": "CAPTURED",
+      "risk": "MEDIUM",
+      "requiredBefore": "Software train and variant review",
+      "sanitized": true,
+      "notes": "The owner accepted the visible readings HNav_EU_K0257_5_D1, Variant 9307, RadioUnit 9471, MU 0187 and Sample d1. No re-capture is required."
+    },
+    {
+      "evidenceId": "HNAV-EV-009",
+      "name": "Owner-attested Green Menu structure observation",
+      "targetFile": "green_menu_structure_observation.json",
+      "sourceFile": "OWNER_SOURCE_ATTESTATION_2026-07-12.md",
+      "status": "CAPTURED",
+      "risk": "LOW",
+      "requiredBefore": "Green Menu structure review",
+      "sanitized": true,
+      "notes": "The visible structure and listed menu entries are accepted as captured observations. Visibility does not confirm function."
+    },
+    {
+      "evidenceId": "HNAV-EV-011",
+      "name": "Owner-attested Green Menu diagnostic display observations",
+      "targetFile": "green_menu_diagnostic_observation.json",
+      "sourceFile": "OWNER_SOURCE_ATTESTATION_2026-07-12.md",
+      "status": "CAPTURED",
+      "risk": "MEDIUM",
+      "requiredBefore": "HDD and function-restriction interpretation",
+      "sanitized": true,
+      "notes": "The displayed strings are accepted as captured. Their root cause and technical meaning are not promoted."
+    },
+    {
+      "evidenceId": "HNAV-EV-012",
+      "name": "Owner-attested Green Menu NADPhone display observation",
+      "targetFile": "green_menu_nadphone_observation.json",
+      "sourceFile": "OWNER_SOURCE_ATTESTATION_2026-07-12.md",
+      "status": "CAPTURED",
+      "risk": "LOW",
+      "requiredBefore": "Telephone/NADPhone context review",
+      "sanitized": true,
+      "notes": "The displayed $ERROR$ value is accepted as captured. Cause and module interpretation remain unknown."
+    },
+    {
+      "evidenceId": "HNAV-EV-006",
+      "name": "Owner-accepted historical DTC context",
+      "targetFile": "dtc_baseline_2026-05-12.json",
+      "sourceFile": "PRIVATE_OWNER_SUPPLIED_AUTOSCAN_SET",
+      "status": "CAPTURED",
+      "risk": "HIGH",
+      "requiredBefore": "Fault attribution or controlled testing",
+      "sanitized": true,
+      "notes": "DTCs extracted from the supplied scans are accepted as time-bounded captured observations. Their root cause is not confirmed."
+    },
+    {
+      "evidenceId": "HNAV-EV-013",
+      "name": "Auto-Scan sanitization and provenance review",
+      "targetFile": "AUTOSCAN_SANITIZATION_REVIEW_2026-07-12.md",
+      "sourceFile": "PRIVATE_OWNER_SUPPLIED_AUTOSCAN_SET",
+      "status": "CAPTURED",
+      "risk": "LOW",
+      "requiredBefore": "Public repository intake",
+      "sanitized": true,
+      "notes": "Records selection, exclusions, privacy review and source limitations."
+    },
+    {
+      "evidenceId": "HNAV-EV-015",
+      "name": "Owner source and transcription attestation",
+      "targetFile": "OWNER_SOURCE_ATTESTATION_2026-07-12.md",
+      "sourceFile": "OWNER_DECLARATION_2026-07-12",
+      "status": "CAPTURED",
+      "risk": "LOW",
+      "requiredBefore": "Acceptance of supplied private files and screenshot transcriptions",
+      "sanitized": true,
+      "notes": "Supersedes prior re-capture and re-export requirements for the accepted source observations."
+    },
+    {
+      "evidenceId": "HNAV-EV-004",
+      "name": "5F coding backup",
+      "targetFile": "coding_before_sanitized.txt",
+      "sourceFile": "TO_CAPTURE_IF_WRITE_RESEARCH_IS_PROPOSED",
+      "status": "TO_CAPTURE",
+      "risk": "HIGH",
+      "requiredBefore": "Any future 5F coding write research",
+      "sanitized": false,
+      "notes": "Not required to accept existing evidence. Required only as a rollback/safety control before future write-capable work."
+    },
+    {
+      "evidenceId": "HNAV-EV-005",
+      "name": "5F read-only adaptation map",
+      "targetFile": "adaptation_map_before_sanitized.csv",
+      "sourceFile": "TO_CAPTURE_IF_ADAPTATION_RESEARCH_IS_PROPOSED",
+      "status": "TO_CAPTURE",
+      "risk": "HIGH",
+      "requiredBefore": "Any future 5F adaptation research",
+      "sanitized": false,
+      "notes": "Not required to accept existing evidence. Required only before adaptation-specific analysis or write-capable work."
+    },
+    {
+      "evidenceId": "HNAV-EV-010",
+      "name": "Dataset and recovery backup",
+      "targetFile": "PRIVATE_BACKUP_REFERENCE_ONLY",
+      "sourceFile": "NOT_PUBLIC",
+      "status": "BLOCKED",
+      "risk": "CRITICAL",
+      "requiredBefore": "Any dataset, parameterization, EEPROM, HDD or SWDL experiment",
+      "sanitized": false,
+      "notes": "Binary packages, access material and private recovery assets must not be published. Recovery readiness remains unproven."
+    }
+  ],
+  "blockedClaims": [
+    "Sample d1 is proven to be equivalent to hwSample.",
+    "The owner-attested screenshot readings establish the root cause of displayed diagnostic strings.",
+    "The visual Gateway Installation List is a native VCDS export or proves physical module presence.",
+    "An unchecked Installation List address proves that related hardware is physically absent.",
+    "The captured historical state is guaranteed unchanged at a later date.",
+    "Coding or adaptation behavior not contained in the accepted evidence is confirmed.",
+    "Security Access is known, valid or required for a specific operation.",
+    "Dataset, parameterization, emergency update or SWDL operations are safe.",
+    "HNAV to HN+ conversion feasibility or barrier location is established."
+  ],
+  "notes": "Source authenticity and transcription accuracy are accepted by owner attestation. No additional vehicle session is required to validate the supplied Auto-Scans, Gateway Installation List screenshots or Red/Green Menu readings. The package remains PARTIAL only because write-specific 5F backups, recovery assets and matched comparison evidence are not yet available."
+}

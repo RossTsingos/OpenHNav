@@ -1,0 +1,17 @@
+[package]
+name = "livi-mdns"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+
+[target.'cfg(any(target_os = "android", target_os = "linux"))'.dependencies]
+libc.workspace = true
+socket2.workspace = true
+
+[lints]
+workspace = true

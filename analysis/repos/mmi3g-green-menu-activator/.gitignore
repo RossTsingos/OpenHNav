@@ -1,0 +1,16 @@
+# Files written to the SD card by the script (if you run it from a clone)
+sdcard/backup/
+sdcard/*.log
+sdcard/DISABLE
+sdcard/DISABLE.txt
+
+# Release packages built by scripts/package.sh
+dist/
+
+# macOS
+.DS_Store
+._*
+
+# Windows
+Thumbs.db
+desktop.ini

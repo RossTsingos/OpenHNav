@@ -1,0 +1,84 @@
+#############################################
+#
+#	Engineering screeen definition
+#	15.2.2007
+#############################################
+
+#######################################################
+#
+# SCREEN 0
+#
+#######################################################
+screen	System	Main
+        
+   choice
+      value    per 3 0x00110013
+      label    "is production mode active: "
+
+   keyValue 
+   	value		       int per 3 0x00000023
+   	label 		    "battery voltage (x100 mV)"
+      poll            500
+      
+   slider
+      value           per 1 0x00050035 10 13
+      label           "Choose system tone"
+        
+   choice
+      value    per 1 0x00050036
+      label    "is system tone active: "
+      
+   keyValue 
+   	value		       String per 3 0x0011000A
+   	label 		    "Serial number"
+      
+   keyValue 
+   	value		       String per 3 0x0011000C
+   	label 		    "VW system name"
+      
+   keyValue 
+   	value		       int per 3 0x00000024
+      format          2 hex
+   	label 		    "cable code info (hex)"
+      poll            5000
+      
+   keyValue 
+   	value		       int per 3 0x00300007
+      format          2 hex
+   	label 		    "connected HUC/BTHS (hex)"
+      poll            5000
+      
+   slider
+      value           per 4 0x0001003 0 10
+      label           "PerfLoad Freq. (sec)"
+
+   keyValue 
+   	value		       int per 1 0x5003b
+   	label 		    "CPU"
+      poll            2000
+      
+   slider 
+   	value		       per 4 0x00001007 0 2
+   	label 		    "No, Memory, CPU"
+      
+BIOSCtrl
+   value    int per 4 0x00010000
+   label    "kind of state line"
+   entry    "unknown" 0
+   entry    "current free memory" 1
+   entry    "Delivery label" 2
+   entry    "reserved" 3   
+   entry    "reserved" 4   
+   entry    "reserved" 5   
+   entry    "reserved" 6   
+   entry    "reserved" 7   
+   entry    "reserved" 8   
+   entry    "reserved" 9   
+   entry    "reserved" 10   
+      
+BIOSCtrl
+   value    int per 1 0x00050040
+   label    "kind lsd"
+   entry    "Without Trace" 0
+   entry    "With Trace" 1 
+ÿÿÿ

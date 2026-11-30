@@ -1,0 +1,4 @@
+# efs-system
+startAddress = "0x04E00000"
+size = "0x1400000"
+ÿ

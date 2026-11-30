@@ -1,0 +1,19 @@
+j9_hb_tracescopes
+# tmcTraceScopeJ9.hbtc
+* 00 00
+3Soft_App_Info_AP FF 01
+3Soft_App_Info_OSGI FF 01
+3Soft_App_Info_SDS FF 01
+3Soft_App_Info_Storage FF 01
+3Soft_App_TMC_DSI FF 01
+3Soft_App_TMC_DSI_ReadOut FF 01
+3Soft_App_TMC_HMI FF 01
+3Soft_App_TMC_List1 FF 01
+3Soft_App_TMC_List2 FF 01
+3Soft_App_TMC_List3 FF 01
+3Soft_App_TMC_Main FF 01
+3Soft_App_TMC_Main_ReadOut FF 01
+3Soft_App_TMC_TTS_Detailview FF 01
+3Soft_App_TMC_TTS_Overview FF 01
+3Soft_App_TMC_TTS_Urgent_route_road FF 01
+3Soft_App_TMC_TTS_test FF 01ÿ

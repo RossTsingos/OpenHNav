@@ -1,0 +1,1186 @@
+Time             Sev Major Minor Args
+Jan 01 00:00:00    6 20000     0 
+Service Starter QNX - Process launch manager (version core 1.2.250)
+
+Jan 01 00:00:00    6 20000     0 process count     = 93
+Jan 01 00:00:00    6 20000     0 interface count   = 106
+Jan 01 00:00:00    6 20000     0 environment count = 8
+Jan 01 00:00:00    6 20000     0 package count     = 27
+Jan 01 00:00:00    6 20000     0 controlPackages: Package PCI started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package DEV_SER8250 started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package MANAGE_HD started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package MANAGE_CD started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package LINKS_1 started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package MV2_APP started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package GRAPHICS_BASIC started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package COMMON started
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package GRAPHICS_EARLY_APP started
+
+Jan 01 00:00:00    6 20000     0 Child process '/usr/bin/pci-sh7785' started
+Jan 01 00:00:00    5    17     0 /usr/bin/pci-sh7785: PL_qnx_pci-sh7785_07285A, built 2007/07/13_14-34-49_UTC
+Jan 01 00:00:00    5    17     0 CPU detected: SH7785 (>= 5th cut)
+Jan 01 00:00:00    3    17     0 PCI: PCILTM override=0x20
+Jan 01 00:00:00    5    17     0 PCI IRQ slot 0  0:4
+Jan 01 00:00:00    5    17     0 PCI IRQ slot 1  0:9
+Jan 01 00:00:00    5    17     0 PCI IRQ slot 2  0:4 1:4 2:4
+Jan 01 00:00:00    5    17     0 PCI IRQ slot 3  0:2 1:2 2:2 3:2
+Jan 01 00:00:00    5    17     0 PCI IRQ slot 4  0:2
+Jan 01 00:00:00    6 20000     0 Child process '/usr/bin/start_hddmgr.sh' started
+Jan 01 00:00:00    6 20000     0 Child process '/bin/lnAll' started
+Jan 01 00:00:00    6 20000     0 startProcess: Process /bin/lnAll running
+Jan 01 00:00:00    6 20000     0 controlPackages: Package LINKS_1 running
+
+Jan 01 00:00:00    6 20000     0 /mnt/sss available
+
+Jan 01 00:00:00    5    17     0 RAM @08000000..0fffffff
+Jan 01 00:00:00    5    17     0 RAM @40000000..47ffffff
+Jan 01 00:00:00    5    17     0 RAM @50000000..5e0fffff
+Jan 01 00:00:00    5    17     0 total RAM: 481MB
+Jan 01 00:00:00    4    17     0 PCILTM initialized to 0x20
+Jan 01 00:00:00    4    17     0 PCICR initialized to 0xe40<PFCS,FTO,PFE,BMAM>
+Jan 01 00:00:00    5    17     0 PCI: scan for devices
+Jan 01 00:00:00    5    17     0 PCI: 0.0 vid:10ee did:9308
+Jan 01 00:00:00    5    17     0 PCI: 1.0 vid:10de did:0187
+Jan 01 00:00:00    5    17     0 PCI: 2.0 vid:1131 did:1561
+Jan 01 00:00:00    5    17     0 PCI: 2.1 vid:1131 did:1561
+Jan 01 00:00:00    5    17     0 PCI: 2.2 vid:1131 did:1562
+Jan 01 00:00:00    5    17     0 PCI: 4.0 vid:104c did:9065
+Jan 01 00:00:00    5    17     0 PCI: allocate memory and I/O
+Jan 01 00:00:00    5    17     0 PCI: 4:0:2 addr:001ff000 size:00000010 I/O
+Jan 01 00:00:00    5    17     0 PCI: 0:0:0 addr:c0000000 size:08000000 MEM
+Jan 01 00:00:00    5    17     0 PCI: 1:0:1 addr:d8000000 size:08000000 MEM
+Jan 01 00:00:00    5    17     0 PCI: 1:0:0 addr:d7000000 size:01000000 MEM
+Jan 01 00:00:00    5    17     0 PCI: 4:0:1 addr:d6800000 size:00800000 MEM
+Jan 01 00:00:00    5    17     0 PCI: 4:0:0 addr:d6400000 size:00400000 MEM
+Jan 01 00:00:00    5    17     0 PCI: 2:0:0 addr:d63ff000 size:00001000 MEM
+Jan 01 00:00:00    5    17     0 PCI: 2:1:0 addr:d63fe000 size:00001000 MEM
+Jan 01 00:00:00    5    17     0 PCI: 2:2:0 addr:d63fd000 size:00000100 MEM
+Jan 01 00:00:00    5    17     0 PCI: configure latency timers
+Jan 01 00:00:00    5    17     0 PCI error monitor thread starting ...
+Jan 01 00:00:00    5    17     0 reserve_resource: Start c0000000 - End dfffffff - Name pcimemory/Bus0
+Jan 01 00:00:00    5    17     0 reserve_resource: Start fe200000 - End fe3fffff - Name io/Bus0
+Jan 01 00:00:00    5    17     0 scan_device: Bus 0 - Device 0 - Function 0 - SecBus 0
+Jan 01 00:00:00    5    17     0 Vendor 10ee Device 9308 Index 0 ClassCode 78000
+Jan 01 00:00:00    5    17     0 MEM c0000000 8000000 
+Jan 01 00:00:00    5    17     0 MEM c0000000 8000000
+Jan 01 00:00:00    5    17     0 No. Host bridges 1 - Class 78000
+Jan 01 00:00:00    5    17     0 scan_device: Bus 0 - Device 0 - Function 0 - SecBus 0
+Jan 01 00:00:00    5    17     0 Vendor 10ee Device 9308 Index 1 ClassCode 78000
+Jan 01 00:00:00    5    17     0 MEM c0000000 8000000 
+Jan 01 00:00:00    2    17     0 scan_windows: Alloc failed c0000000 - Size 8000000
+Jan 01 00:00:00    5    17     0 MEM c0000000 8000000
+Jan 01 00:00:00    5    17     0 scan_device: Bus 0 - Device 1 - Function 0 - SecBus 0
+Jan 01 00:00:00    5    17     0 Vendor 10de Device 187 Index 0 ClassCode 30000
+Jan 01 00:00:00    5    17     0 Min_Gnt = 0x5 - Max_Lat = 0x1 - Bandwidth = 0x14fb180
+Jan 01 00:00:00    5    17     0 MEM d7000000 1000000 
+Jan 01 00:00:00    5    17     0 MEM d8000000 8000000 pref
+Jan 01 00:00:00    3    17     0 Range check failed (ROM) - Dev 187 - Vend 10de - Class 30000 - Addr 0 - Size 20000
+Jan 01 00:00:00    5    17     0 ROM 0 - 20000
+Jan 01 00:00:00    5    17     0 MEM d7000000 1000000
+Jan 01 00:00:00    5    17     0 MEM d8000000 8000000
+Jan 01 00:00:00    5    17     0 scan_device: Bus 0 - Device 2 - Function 0 - SecBus 0
+Jan 01 00:00:00    5    17     0 Vendor 1131 Device 1561 Index 0 ClassCode c0310
+Jan 01 00:00:00    5    17     0 Min_Gnt = 0x1 - Max_Lat = 0x2a - Bandwidth = 0x120da39
+Jan 01 00:00:00    5    17     0 MEM d63ff000 1000 
+Jan 01 00:00:00    5    17     0 MEM d63ff000 1000
+Jan 01 00:00:00    5    17     0 scan_device: Bus 0 - Device 2 - Function 1 - SecBus 0
+Jan 01 00:00:00    5    17     0 Vendor 1131 Device 1561 Index 1 ClassCode c0310
+Jan 01 00:00:00    5    17     0 Min_Gnt = 0x1 - Max_Lat = 0x2a - Bandwidth = 0xf202f2
+Jan 01 00:00:00    5    17     0 MEM d63fe000 1000 
+Jan 01 00:00:00    5    17     0 MEM d63fe000 1000
+Jan 01 00:00:00    5    17     0 scan_device: Bus 0 - Device 2 - Function 2 - SecBus 0
+Jan 01 00:00:00    5    17     0 Vendor 1131 Device 1562 Index 0 ClassCode c0320
+Jan 01 00:00:00    5    17     0 Min_Gnt = 0x2 - Max_Lat = 0x10 - Bandwidth = 0x123748
+Jan 01 00:00:00    5    17     0 MEM d63fd000 100 
+Jan 01 00:00:00    5    17     0 MEM d63fd000 100
+Jan 01 00:00:00    5    17     0 scan_device: Bus 0 - Device 4 - Function 0 - SecBus 0
+Jan 01 00:00:00    5    17     0 Vendor 104c Device 9065 Index 0 ClassCode 0
+Jan 01 00:00:00    5    17     0 MEM d6400000 400000 pref
+Jan 01 00:00:00    5    17     0 MEM d6800000 800000 
+Jan 01 00:00:00    5    17     0 IO 1ff000 10
+Jan 01 00:00:00    5    17     0 MEM d6400000 400000
+Jan 01 00:00:00    5    17     0 MEM d6800000 800000
+Jan 01 00:00:00    5    17     0 IO fe3ff000 10
+Jan 01 00:00:00    5    17     0 Map 80580a0 - Next 0 - Prev 0 - Peer 0
+Jan 01 00:00:00    5    17     0 Prim 0 - Sec 0 - Sub 1
+Jan 01 00:00:00    5    17     0 io_open for id = 10003
+Jan 01 00:00:00    5    17     0 io_close_ocb
+Jan 01 00:00:00    6 20000     0 /dev/pci available
+
+Jan 01 00:00:00    6 20000     0 controlInterfaces: Process /usr/bin/pci-sh7785 running
+Jan 01 00:00:00    6 20000     0 Child process '/usr/bin/devb-eide-hbfpga' started
+Jan 01 00:00:00    6 20000     0 controlPackages: Package PCI running
+
+Jan 01 00:00:00    6 20000     0 controlPackages: Package ROOT started
+
+Jan 01 00:00:00    2    19     0 devb-eide-hbfpga 1.00A (Jan 15 2009 09:06:26)
+Jan 01 00:00:00    6 20000     0 Child process '/usr/sbin/devf-generic' started
+Jan 01 00:00:00    2     5     0 libcam.so (Jul 21 2008 13:21:12) bver 42000012
+Jan 01 00:00:00    6 20000     0 Child process '/usr/bin/dev-ipc' started
+Jan 01 00:00:00    5    17     0 io_open for id = 3
+Jan 01 00:00:00    5    17     0 io_open for id = 4
+Jan 01 00:00:00    2    19     0 hbfpga_init:  XSYS Coreversion=08072501
+Jan 01 00:00:00    2    19     0 hbfpga_init:  CPPM module at 0x00004000
+Jan 01 00:00:00    2    19     0 hbfpga_init:  CSS module at 0x00008000
+Jan 01 00:00:00    2    19     0 hbfpga_init:  XSYS Coreversion=08072501
+Jan 01 00:00:00    6 20000     0 Child process '/usr/bin/dev-sysregs' started
+Jan 01 00:00:00    5 20001     1 dev-sysregs: process started PID=0x0000900D
+Jan 01 00:00:00    5 20001     0 dev-sysregs: Label: PL_qnx_dev-sysregs_08392A QNX: RL_qnx_os_632_PSP3_08392A Built: 2008/09/23_12-41-04_UTC
+Jan 01 00:00:00    5    17     0 io_open for id = 5
+Jan 01 00:00:00    6 20000     0 Child process '/sbin/io-net' started
+Jan 01 00:00:00    6 20000     0 Child process '/usr/bin/multicored' started
+Jan 01 00:00:00    6 20000     0 /dev/fs0 available
+
+Jan 01 00:00:00    5    14     0 tcpip starting
+Jan 01 00:00:00    3    14     0 Using pseudo random generator.  See "random" option
+Jan 01 00:00:00    5 20001     0 multicored [000000000.827]:version 4.1.d, verbosity 1 (supported 4), scope 0x00000001, console: /dev/ser1 (fd=3), FILE_LOGGING, TESTCONTROL
+
+Jan 01 00:00:00    6 20000     0 Child process 'devf-ram' started
+Jan 01 00:00:00    5 20001     0 multicored [000000000.860]:udp: broadcaster created
+
+Jan 01 00:00:00    5 20001     0 multicored [000000000.862]:attached to filesystem at /hbsystem/multicore, port 851
+
+Jan 01 00:00:00    5 20001     0 multicored [000000000.871]:MACHINE:SH(1), total MEM 504365056, 1: 271582976 SH7785 (SH4A) 792MHz, FPU
+
+Jan 01 00:00:00    5 20001     0 multicored [000000000.872]:sloop active
+
+Jan 01 00:00:00    5 20001     0 multicored [000000000.874]:lo0	127.0.0.1	255.0.0.0
+
+Jan 01 00:00:00    5    17     0 io_open for id = 6
+Jan 01 00:00:01    5    17     0 io_close_ocb
+Jan 01 00:00:01    6 20000     0 Child process '/sbin/NvElfLoader' started
+Jan 01 00:00:01    5    17     0 io_open for id = 6
+Jan 01 00:00:01    5 20001     0 multicored [000000001.378]:listener on port 851 active, fd=7
+
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/devg-NVMiniRM' started
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/devg-NVMEM' started
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/checkPersistence' started
+Jan 01 00:00:01    6 20000     0 startProcess: Process /usr/bin/checkPersistence running
+Jan 01 00:00:01    6 20000     0 /mnt/efs-persist available
+
+Jan 01 00:00:01    6 20000     0 /mnt/efs-extended available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process /usr/sbin/devf-generic running
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/startDumper.sh' started
+Jan 01 00:00:01    6 20000     0 startProcess: Process /usr/bin/startDumper.sh running
+Jan 01 00:00:01    6 20000     0 Child process '/usr/apps/dev-irc' started
+Jan 01 00:00:01    6 20000     0 startProcess: Process /usr/apps/dev-irc running
+Jan 01 00:00:01    6 20000     0 /dev/ipc available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process /usr/bin/dev-ipc running
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/ipc-test' started
+Jan 01 00:00:01    6 20000     0 startProcess: Process /usr/bin/ipc-test running
+Jan 01 00:00:01    6 20000     0 /dev/sysregs available
+
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/dev-nvram' started
+Jan 01 00:00:01    4 20002   100 dev-nvram: PL_qnx_dev-nvram_07225A, built 2007/06/01_15-44-08_UTC
+Jan 01 00:00:01    4 20002   100 dev-nvram: page_size:4096
+Jan 01 00:00:01    4 20002   100 dev-nvram: signalling register 10ee:9308:0:40:40 [vid:did:bar:offs:mask]
+Jan 01 00:00:01    5    17     0 io_open for id = 7
+Jan 01 00:00:01    5 20002   100 dev-nvram: CPU: SH7785 (5th cut or higher, clk_mode 20) [10300700:250, 133735fa]
+Jan 01 00:00:01    4 20002   100 dev-nvram: map '/dev/nvram/navi' to 0x5e100000-0x5fffefff
+Jan 01 00:00:01    4 20002   100 dev-nvram: map '/dev/nvram/.guard' to 0x5ffff000-0x5fffffff
+Jan 01 00:00:01    2 20002   100 dev-nvram: SelfRefresh was inactive
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/dev-mlb' started
+Jan 01 00:00:01    6 20000     0 /dev/sysregs/Status available
+
+Jan 01 00:00:01    6 20000     0 /dev/sysregs/NadEnable available
+
+Jan 01 00:00:01    6 20000     0 /dev/sysregs/NadReset available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process /usr/bin/dev-sysregs running
+Jan 01 00:00:01    6 20000     0 /dev/io-net available
+
+Jan 01 00:00:01    5    17     0 io_open for id = 8
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/devc-ser8250hb' started
+Jan 01 00:00:01    4 20002   1814 devc-ser8250hb: started [PL_qnx_devc-ser8250hb_FMod07411A_08451A, built 2008/11/03_09-14-05_UTC]
+Jan 01 00:00:01    4 20002   1814 devc-ser8250hb: started (1 ms)
+Jan 01 00:00:01    5    17     0 io_open for id = 9
+Jan 01 00:00:01    5 20002   1815 UART version: Mod:0E Date:08511A Ver:2.2.1
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: UART supports FiFo counter
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: UART supports 32bit access
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: RX_FIFO_SIZE:512 TX_FIFO_SIZE:512
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: set IBUF size to 4096
+
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: mountpoint /dev/serfpga1 created (14 ms)
+Jan 01 00:00:01    5 20002   1815 UART version: Mod:0E Date:08511A Ver:2.2.1
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: UART supports FiFo counter
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: RX_FIFO_SIZE:32 TX_FIFO_SIZE:32
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: mountpoint /dev/serfpga2 created (21 ms)
+Jan 01 00:00:01    5 20002   1815 UART version: Mod:0E Date:08511A Ver:2.2.1
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: UART supports FiFo counter
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: RX_FIFO_SIZE:32 TX_FIFO_SIZE:32
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: mountpoint /dev/serfpga3 created (27 ms)
+Jan 01 00:00:01    5 20002   1815 devc-ser8250hb: resource manager ready (28 ms)
+Jan 01 00:00:01    6 20000     0 Child process '/lsd/lsd.sh' started
+Jan 01 00:00:01    6 20000     0 startProcess: Process /lsd/lsd.sh running
+Jan 01 00:00:01    6 20000     0 /dev/socket available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process /sbin/io-net running
+Jan 01 00:00:01    6 20000     0 /hbsystem available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process /usr/bin/multicored running
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/dev-mv2trace' started
+Jan 01 00:00:01    6 20000     0 Child process '/usr/bin/vdev-flexgps' started
+Jan 01 00:00:01    6 20000     0 /dev/fs1p3 available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process devf-ram running
+Jan 01 00:00:01    5 20001     1 vdev-flexgps: process started PID=0x0000B01E
+Jan 01 00:00:01    5 20001     0 vdev-flexgps: Label: PL_qnx_vdev-flexgps_10265A QNX: RL_qnx_632_PSP3_09452A built: 2010/07/02_08-41-27_UTC Version: V8.16a
+Jan 01 00:00:01    5 20001     0 vdev-flexgps: GPS sio device is set to /dev/ser2
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: No GPS config file specified
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: Debuglevel verbose 1 (default is 1)
+
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: Debuglevel LVL_ERR
+
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: Debuglevel LVL_INFO_HIGH
+
+Jan 01 00:00:01    5 20001     0 vdev-flexgps: $Header: //DTBS/external/qnx/vdev/vdev-flexgps/trunk/import/Drivers/FlexGPS/private/src/FlexGPS.c#3 $ $Change: 1853123 $ $DateTime: 2010/05/07 13:08:07 $  FlexGPS built @ Jul  2 2010, 10:41:11
+Jan 01 00:00:01    5 20001     0 vdev-flexgps: Driver uses FlexGPS_227 07.05.10
+Jan 01 00:00:01    5 20001     0 vdev-flexgps: Driver uses NAVLIBS_SENSORS 4.14.0 2010-07-01
+Jan 01 00:00:01    5     1     1 BENCHMARK: Before J9 start, Timestamp: 1746 
+Jan 01 00:00:01    5 20001     0 vdev-flexgps: Driver uses NavLibs/Util 1.40.4 2010-04-09
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: Reset all detect GPS ID's in FlexGPS_ResetAutoDetectionInfo()
+
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: FlexGPS No GPS config file GPS_ConfigFileHandle = NULL
+
+Jan 01 00:00:01    6 20000     0 Child process 'flashctl' started
+Jan 01 00:00:01    6 20000     0 /dev/shmem/nvdsploader.finished available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process /sbin/NvElfLoader running
+Jan 01 00:00:01    6 20000     0 /dev/shmem/nvminirm.finished available
+
+Jan 01 00:00:01    6 20000     0 controlInterfaces: Process /usr/bin/devg-NVMiniRM running
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: Reset all detect GPS ID's in FlexGPS_ResetAutoDetectionInfo()
+
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: GPS_ResetPinActivate - !!! Atmel wieder aus dem Reset nehmen
+
+Jan 01 00:00:01    2 981710     0 NVRM: clkGetAttr: Attr 19 space not allocated for Clk(0). Returning 0.
+
+Jan 01 00:00:01    2 981710     0 NVRM: CAUTION:: TMDS PLL is not powered during TMDS access, turning it ON
+
+Jan 01 00:00:01    2 20001     0 vdev-flexgps: FlexGPS_NMEA_HandleTXT() FLASH (EXT) CORE detected
+
+Jan 01 00:00:02    2 981710     0 POST: PostChip()#1720 freq = 20000, doubleFlag=0, freqIndex=7
+
+Jan 01 00:00:02    2 20001     0 vdev-flexgps: FlexGPSManager wait NMEA for Config = 0ms 
+
+Jan 01 00:00:02    2 981710     0 POST: PostChip()#1785 freq = 39000, doubleFlag=1, freqIndex=7
+
+Jan 01 00:00:02    2 20001     0 vdev-flexgps: GPS firmware 500 detectet (0x1F4)
+
+Jan 01 00:00:02    2 981710     0  InbDlyInitial = 0x7a7a7a7a
+
+Jan 01 00:00:02    2 981710     0  InbDqsDlyInitial = 0xc0c0c0c, InbDataDlyInitial = 0x2020202
+
+Jan 01 00:00:02    2 981710     0  InbDqsDlyHashed = 0x8080808, InbDataDlyHashed = 0x2020202
+
+Jan 01 00:00:02    2 981710     0  pDrvSlwParms->InbCombinedDlyInitial = 0xa0a0a0a, pBiosDrvSlwParms->InbCombinedDlySlow = 0x1e1e1e1e
+
+Jan 01 00:00:02    2 981710     0  pDrvSlwParms->InbCombinedDlySlowAvg = 0x8080808
+
+Jan 01 00:00:02    6 20000     0 Child process '/usr/bin/GPIOSet' started
+Jan 01 00:00:02    6 20000     0 /dev/shmem/nvmem.finished available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/devg-NVMEM running
+Jan 01 00:00:02    6 20000     0 Child process '/usr/bin/devg-NVTS' started
+Jan 01 00:00:02    6 20000     0 /dev/nvram available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/dev-nvram running
+Jan 01 00:00:02    6 20000     0 /dev/mlb available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/dev-mlb running
+Jan 01 00:00:02    5    17     0 io_open for id = a
+Jan 01 00:00:02    6 20000     0 Child process '/usr/sbin/io-audio' started
+Jan 01 00:00:02    6 20000     0 /dev/serfpga1 available
+
+Jan 01 00:00:02    6 20000     0 /dev/serfpga2 available
+
+Jan 01 00:00:02    6 20000     0 /dev/serfpga3 available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/devc-ser8250hb running
+Jan 01 00:00:02    6 20000     0 controlPackages: Package DEV_SER8250 running
+
+Jan 01 00:00:02    6 20000     0 /dev/mv2trace available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/dev-mv2trace running
+Jan 01 00:00:02    6 20000     0 /dev/flexgps available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/vdev-flexgps running
+Jan 01 00:00:02    2 20001     0 vdev-flexgps: GPS config - use static version (Fw500)
+
+Jan 01 00:00:02    2 20001     0 vdev-flexgps: GPS-ATMEL-CONFIG version 2.1.0
+
+Jan 01 00:00:02    6 20000     0 Child process '/usr/bin/ndr' started
+Jan 01 00:00:02    6 20000     0 controlPackages: Package ROOT running
+
+Jan 01 00:00:02    6 20000     0 /dev/shmem/nvgpioset.finished available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/GPIOSet running
+Jan 01 00:00:02    6 20000     0 /dev/shmem/nvdsprm.finished available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/devg-NVTS running
+Jan 01 00:00:02    5 20001     1 io-audio: process started PID=0x00010021
+Jan 01 00:00:02    5 20001     0 io-audio: Label: PL_qnx_deva-ctrl-hbfab_06463A QNX: RL_qnx_os_630SP2_PSP10_06462A Built: 2006/11/15_12-22-05_UTC
+Jan 01 00:00:02    5    17     0 io_open for id = b
+Jan 01 00:00:02    4     7     0 [pcidma] hardware initialized: SH7785
+Jan 01 00:00:02    1     7     0 HBFAB: Port ent3 fpgaPageSize=1024 hostPageSize=8192 hostPageCount=2 hostBufSize=16384
+Jan 01 00:00:02    1     7     0 HBFAB: Port navi fpgaPageSize=1024 hostPageSize=8192 hostPageCount=2 hostBufSize=16384
+Jan 01 00:00:02    1     7     0 HBFAB: Port SDS fpgaPageSize=1024 hostPageSize=8192 hostPageCount=2 hostBufSize=16384
+Jan 01 00:00:02    1     7     0 HBFAB: Port BT-Tr fpgaPageSize=1024 hostPageSize=8192 hostPageCount=2 hostBufSize=16384
+Jan 01 00:00:02    1     7     0 HBFAB: Port NAD fpgaPageSize=1024 hostPageSize=8192 hostPageCount=2 hostBufSize=16384
+Jan 01 00:00:02    1     7     0 HBFAB: Port tones1 fpgaPageSize=1024 hostPageSize=8192 hostPageCount=2 hostBufSize=16384
+Jan 01 00:00:02    1     7     0 HBFAB: Port ent3 mapped at 0xc0240000 (1024) IRQ=7 DMA=0 v=2 r=44100 mode=dma hostBufSize=16384 flush=0 fix=0
+Jan 01 00:00:02    1     7     0 HBFAB: FPGA revision 3/2007 KW33 rev 42
+Jan 01 00:00:02    1     7     0 HBFAB: Port navi mapped at 0xc0180000 (1024) IRQ=7 DMA=0 v=1 r=44100 mode=dma hostBufSize=16384 flush=0 fix=0
+Jan 01 00:00:02    1     7     0 HBFAB: FPGA revision 3/2007 KW33 rev 42
+Jan 01 00:00:02    1     7     0 HBFAB: Port SDS mapped at 0xc0160000 (1024) IRQ=7 DMA=0 v=1 r=44100 mode=dma hostBufSize=16384 flush=0 fix=0
+Jan 01 00:00:02    1     7     0 HBFAB: FPGA revision 3/2007 KW33 rev 42
+Jan 01 00:00:02    1     7     0 HBFAB: Port BT-Tr mapped at 0xc0140000 (1024) IRQ=7 DMA=0 v=2 r=11025 mode=dma hostBufSize=16384 flush=0 fix=0
+Jan 01 00:00:02    1     7     0 HBFAB: FPGA revision 3/2007 KW33 rev 42
+Jan 01 00:00:02    1     7     0 HBFAB: Port NAD mapped at 0xc0300000 (1024) IRQ=7 DMA=0 v=2 r=11025 mode=dma hostBufSize=16384 flush=0 fix=0
+Jan 01 00:00:02    1     7     0 HBFAB: FPGA revision 3/2007 KW33 rev 42
+Jan 01 00:00:02    1     7     0 HBFAB: Port tones1 mapped at 0xc02a0000 (1024) IRQ=7 DMA=0 v=1 r=44100 mode=dma hostBufSize=16384 flush=0 fix=0
+Jan 01 00:00:02    5 20001   1400 ndr: process started PID=10023 on 2442
+Jan 01 00:00:02    1     7     0 HBFAB: FPGA revision 3/2007 KW33 rev 42
+Jan 01 00:00:02    5 20001   1400 ndr: cmdline args: -hfs=/etc/hfs.cfg -rev=wheel -e=lvm -e=disChina
+Jan 01 00:00:02    4 10000     0 65571 writeQueuedOutput Opened /hbsystem/multicore/navi/multi fd 4
+Jan 01 00:00:02    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 6ms/2451/1
+
+Jan 01 00:00:02    6 20000     0 Child process '/sbin/io-media-nvidia' started
+Jan 01 00:00:02    6 20000     0 /mnt/hmisql available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process flashctl running
+Jan 01 00:00:02    6 20000     0 /dev/ndr available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/bin/ndr running
+Jan 01 00:00:02    5 20001   1414 ndr: stage1 entered [ms] 2742
+
+Jan 01 00:00:02    5 20001   1414 ndr: stage1 [ms] 3
+
+Jan 01 00:00:02    5 20001   1414 ndr: stage2 [ms] 0
+
+Jan 01 00:00:02    5 20001   1414 ndr: stage3 [ms] 0
+
+Jan 01 00:00:02    4 10000     0 65571 opened multicored debug level /hbsystem/multicore/navi/dbglvl fd 5
+Jan 01 00:00:02    5 20001   1406 ndr: v2.4, build at: Oct 22 2008 12:00:46 (utc) for project:.../Release/2008/2.0/ MMI3G_NDR
+
+Jan 01 00:00:02    4 10000     0 65571 change debug level to 2
+Jan 01 00:00:02    5 20001     1 io-audio: process started PID=0x00010021
+Jan 01 00:00:02    5 20001     0 io-audio: Label: PL_qnx_deva-ctrl-hbfacb_07185A QNX: RL_qnx_os_630SP2_PSP10_07142A Built: 2007/05/04_09-40-04_UTC
+Jan 01 00:00:02    1     7     0 HBFACB: Driver starting (May  4 2007 11:39:56)
+Jan 01 00:00:02    4     7     0 [pcidma] hardware initialized: SH7785
+Jan 01 00:00:02    2    19     0 eide_identify_devices: XILINX MMI3G_8 vid 10ee, did 9308, class 78000 rev 1, busno 0, dfunc 0
+Jan 01 00:00:02    2    19     0 eide_identify_devices: cmd_addr c0060040, cntl_addr c0060070, irq c, chnl 0, udma -1, mdma 2, sdma -1, pio 4
+Jan 01 00:00:02    2    19     0 eide_display_devices: mdl FUJITSU TEN DVD-ROM DV-04 FEAT1 sn  fw 1423 tid 0, cable 40, max udma -1, cur udma -1, max mdma 2, cur mdma 2, max sdma -1, cur sdma -1, pio 4, mblk 0
+Jan 01 00:00:02    1     7     0 HBFACB: Port MicINRefBTNad mapped at 0xc00e8000 IRQ=6 DMA=5 v=8 r=11025 m=dma
+Jan 01 00:00:02    1     7     0 HBFACB: FPGA revision 1/2007 KW07 rev a
+Jan 01 00:00:02    4    19     0 [pcidma] FPGA (4 channels, module version 08365A [mod.40 rev. 1.1.0]) initialized; reset was 0
+Jan 01 00:00:02    4    19     0 [pcidma] hardware initialized: SH7785
+Jan 01 00:00:02    2    19     0 eide_init_devices: FUJITSU TEN DVD-ROM DV-04 FEAT1 path 0, tid 0, udma -1, mdma 2, sdma -1, pio 4, mblk 0
+Jan 01 00:00:02    2    19     0 eide_identify_devices: XILINX MMI3G_8 vid 10ee, did 9308, class 78000 rev 1, busno 0, dfunc 0
+Jan 01 00:00:02    5 20001   1414 ndr: IOSSystemConfiguration done after 107 ms
+
+Jan 01 00:00:02    2    19     0 eide_identify_devices: cmd_addr c0800040, cntl_addr c0800070, irq c, chnl 0, udma -1, mdma 2, sdma -1, pio 4
+Jan 01 00:00:02    2    19     0 eide_display_devices: mdl TOSHIBA MK4050GAC sn Z9J9TAOET fw TG104A tid 1, cable 80, max udma 5, cur udma 0, max mdma 2, cur mdma 2, max sdma 2, cur sdma 0, pio 4, mblk 16
+Jan 01 00:00:02    6 20000     0 /dev/snd available
+
+Jan 01 00:00:02    6 20000     0 controlInterfaces: Process /usr/sbin/io-audio running
+Jan 01 00:00:03    2    19     0 eide_init_devices: TOSHIBA MK4050GAC path 1, tid 1, udma -1, mdma 2, sdma -1, pio 4, mblk 16
+Jan 01 00:00:03    2     5   200 cam-cdrom.so (Jul 21 2008 13:21:19)
+Jan 01 00:00:03    5     1     0 [3588] 1970-01-01 00:00:03.588 INFO  <Profiling> Java_StartUpMgr :: 3Soft Bundle Start
+Jan 01 00:00:03    2    19     0 eide_init_devices: FUJITSU TEN DVD-ROM DV-04 FEAT1 path 0, tid 0, udma -1, mdma 2, sdma -1, pio 4, mblk 0
+Jan 01 00:00:03    2     5     0 scsi_interpret_sense:  path=0, target=0, lun=0, cam_status=c4, scsi_status=2, flag=00000040, vuflag=0008, cmd=5a, error=70, sense=6, asc=29, ascq=0
+Jan 01 00:00:03    2     5   100 cam-disk.so (Jul 21 2008 13:21:23)
+Jan 01 00:00:03    6 20000     0 /dev/io-media available
+
+Jan 01 00:00:03    6 20000     0 controlInterfaces: Process /sbin/io-media-nvidia running
+Jan 01 00:00:04    6 20000     0 Child process '/usr/bin/start_iodisplay.sh' started
+Jan 01 00:00:04    6 20000     0 /dev/hd0t78 available
+
+Jan 01 00:00:04    6 20000     0 /dev/cam0 available
+
+Jan 01 00:00:04    6 20000     0 /dev/hd0 available
+
+Jan 01 00:00:04    6 20000     0 /dev/cd0 available
+
+Jan 01 00:00:04    6 20000     0 controlInterfaces: Process /usr/bin/devb-eide-hbfpga running
+Jan 01 00:00:04    6 20000     0 Child process '/usr/bin/manage_cd.sh' started
+Jan 01 00:00:04    6 20000     0 controlPackages: Package COMMON running
+
+Jan 01 00:00:04    3 20002   400 Starting srv-hddmgr [ver. 1.0.24]. pid: 81930
+Jan 01 00:00:04    5 20002   400 Added mount path of </dev/hd0t79> to </mnt/sss>, type <qnx6>, data <>
+Jan 01 00:00:04    5 20002   400 Added mount path of </dev/hd0t77> to </mnt/nav>, type <qnx6>, data <>
+Jan 01 00:00:04    5 20002   400 Added mount path of </dev/hd0t187> to </mnt/gracenode>, type <qnx6>, data <>
+Jan 01 00:00:04    5 20002   400 Added mount path of </dev/hd0t78> to </mnt/mediadisk>, type <qnx6>, data <>
+Jan 01 00:00:04    5 20002   400 Added mount path of </dev/hd0t187.1> to </mnt/mmebackup1>, type <qnx6>, data <>
+Jan 01 00:00:04    5 20002   400 Added mount path of </dev/hd0t187.2> to </mnt/persistence>, type <qnx6>, data <>
+Jan 01 00:00:04    5 20002   400 Persistency is loaded [ h: 25, t: 580, boot: Normal, debug: UNKNOWN ]
+Jan 01 00:00:04    5 20003     1 Java-Tracer: connecting
+Jan 01 00:00:04    5 20002   400 Opened EIDE driver at path: /proc/mount/dev/hd0/0,36873,7,4,0, max retries: 3
+Jan 01 00:00:04    3 20002   400 Established connection with </dev/hd0> on </proc/mount/dev/hd0/0,36873,7,4,0>.
+Jan 01 00:00:04    6 20000     0 /dev/io-display available
+
+Jan 01 00:00:04    6 20000     0 controlInterfaces: Process /usr/bin/start_iodisplay.sh running
+Jan 01 00:00:04    2 20002   400 Device APM Level is: 254
+Jan 01 00:00:04    5 20003     1 Java-Tracer: connected
+Jan 01 00:00:04    6 20000     0 Child process '/usr/bin/layermanager' started
+Jan 01 00:00:04    5 20003     1 Java-Tracer: loaded scopes from textual persistence: 163
+Jan 01 00:00:04    5 20003     1 Java-Tracer: loaded scopes from binary persistence: -1
+Jan 01 00:00:04    6 20000     0 Child process '/usr/bin/dev-videoctrl' started
+Jan 01 00:00:04    6 20000     0 controlPackages: Package GRAPHICS_BASIC running
+
+Jan 01 00:00:04    6 20000     0 /dev/hddmgr available
+
+Jan 01 00:00:04    5 20001     1 dev-videoctrl: process started PID=0x00019029
+Jan 01 00:00:04    5 20001     0 dev-videoctrl: Label: PL_qnx_dev-videoctrl_08152A QNX: RL_qnx_os_632_PSP3_08134A Built: 2008/04/08_08-14-14_UTC
+Jan 01 00:00:04    5 20001     1 layermanager: process started PID=17026
+Jan 01 00:00:04    5 20001     0 layermanager: Update Priority: 15
+
+Jan 01 00:00:04    5 20001     0 layermanager: Verbose level is 0
+Jan 01 00:00:04    5 20002   401 Loaded/PowerOn hours ratio: 0.998
+Jan 01 00:00:04    5 20002   400 Default: Switch to INIT.
+Jan 01 00:00:04    2 981710     1 Found matching display at index 0 (dcb: 0x01000123) - matchin index = 0
+
+Jan 01 00:00:04    2 981710     1 Found matching display at index 2 (dcb: 0x04020213) - matchin index = 1
+
+Jan 01 00:00:04    2 981710     1 
+	allocatedHead   = 0 
+
+Jan 01 00:00:04    2 981710     1 	statusCode       = 0 
+
+Jan 01 00:00:04    6 20000     0 /dev/shmem/CD0_STARTED available
+
+Jan 01 00:00:04    6 20000     0 controlInterfaces: Process /usr/bin/manage_cd.sh running
+Jan 01 00:00:04    6 20000     0 Child process '/usr/sbin/mcd' started
+Jan 01 00:00:04    6 20000     0 startProcess: Process /usr/sbin/mcd running
+Jan 01 00:00:04    6 20000     0 controlPackages: Package MANAGE_CD running
+
+Jan 01 00:00:04    5    23     0 /dev/cd0 notification via callout CD_MEDIA_IOBLK
+Jan 01 00:00:04    5    23     0 /mnt/umass* notification via callout PATH_MEDIA_PROCMGR
+Jan 01 00:00:04    5    23     0 /mnt/sdcard1* notification via callout PATH_MEDIA_PROCMGR
+Jan 01 00:00:04    5    23     0 /mnt/sdcard2* notification via callout PATH_MEDIA_PROCMGR
+Jan 01 00:00:04    5 20002   401 Loaded/PowerOn hours ratio: 0.998
+Jan 01 00:00:04    2 20002   400 ERROR <No such file or directory> reading EEPROM data from </tmp/hddmgr.dirtybits>.Info not available on hard drive consistency.
+Jan 01 00:00:04    5 20002   400 Launched the disk checking thread...
+Jan 01 00:00:04    5 20002   400 Detected partition </dev/hd0t79>
+Jan 01 00:00:04    5 20002   400 Detected partition </dev/hd0t77>
+Jan 01 00:00:04    5 20002   400 Detected partition </dev/hd0t187>
+Jan 01 00:00:04    5 20002   400 Detected partition </dev/hd0t78>
+Jan 01 00:00:04    5 20002   400 Detected partition </dev/hd0t187.1>
+Jan 01 00:00:04    5 20002   400 Detected partition </dev/hd0t187.2>
+Jan 01 00:00:05    5 20002   400 Disk checking/Initializing: waiting for trigger ...
+Jan 01 00:00:05    5 20002   400 helperPerformDiskChecksThread: partition </mnt/sss>
+Jan 01 00:00:05    2 20002   400 Dirty bit is set for </dev/hd0t79>
+Jan 01 00:00:05    5 20002   400 Succeeded mount of </dev/hd0t79> to </mnt/sss>, type <qnx6>
+Jan 01 00:00:05    5 20002   400 helperPerformDiskChecksThread: partition </mnt/nav>
+Jan 01 00:00:05    2 20002   400 Dirty bit is set for </dev/hd0t77>
+Jan 01 00:00:05    2 981710     0 NVRM: CAUTION:: TMDS PLL is not powered during TMDS access, turning it ON
+
+Jan 01 00:00:05    6 20000     0 /mnt/sss/tts available
+
+Jan 01 00:00:05    6 20000     0 /mnt/nav available
+
+Jan 01 00:00:05    5 20002   400 Succeeded mount of </dev/hd0t77> to </mnt/nav>, type <qnx6>
+Jan 01 00:00:05    5 20002   400 helperPerformDiskChecksThread: partition </mnt/gracenode>
+Jan 01 00:00:05    2 20002   400 Dirty bit is set for </dev/hd0t187>
+Jan 01 00:00:05    5 20002   400 Succeeded mount of </dev/hd0t187> to </mnt/gracenode>, type <qnx6>
+Jan 01 00:00:05    5 20002   400 helperPerformDiskChecksThread: partition </mnt/mediadisk>
+Jan 01 00:00:05    2 20002   400 Dirty bit is set for </dev/hd0t78>
+Jan 01 00:00:05    6 20000     0 /mnt/mediadisk available
+
+Jan 01 00:00:05    5 20002   400 Succeeded mount of </dev/hd0t78> to </mnt/mediadisk>, type <qnx6>
+Jan 01 00:00:05    5 20002   400 helperPerformDiskChecksThread: partition </mnt/mmebackup1>
+Jan 01 00:00:05    2 20002   400 Dirty bit is set for </dev/hd0t187.1>
+Jan 01 00:00:05    5 20001     0 layermanager: Update thread started
+Jan 01 00:00:05    6 20000     0 /dev/videoctrl available
+
+Jan 01 00:00:05    6 20000     0 controlInterfaces: Process /usr/bin/dev-videoctrl running
+Jan 01 00:00:05    5 20001     0 layermanager: Layermanager started
+Jan 01 00:00:05    6 20000     0 /dev/layermanager available
+
+Jan 01 00:00:05    6 20000     0 controlInterfaces: Process /usr/bin/layermanager running
+Jan 01 00:00:05    6 20000     0 Child process '/usr/apps/MMI3GApplication' started
+Jan 01 00:00:05    6 20000     0 controlPackages: Package GRAPHICS_EARLY_APP running
+
+Jan 01 00:00:06    5 20001   1416 ndr: new GPS fix = 3
+
+Jan 01 00:00:06    5 10000     0 pid 127019: application MMI3GApplication started (watchdog is enabled)
+Jan 01 00:00:06    5 10000     0 pid 127019: Binary persistence for 'MMI3GApplication' is empty.
+Jan 01 00:00:07    4 10000     0 127019 writeQueuedOutput Opened /hbsystem/multicore/navi/multi fd 28
+Jan 01 00:00:07    5 10000     0 pid 127019: OnOff new system state is 1
+Jan 01 00:00:07    5 10000     0 pid 127019: OnOff new system state is 20
+Jan 01 00:00:07    5 10000     0 pid 127019: OnOff new system state is 35
+Jan 01 00:00:07    4 10000     0 setMulticoredActive=1
+Jan 01 00:00:07    4 10000     0 change NaviBox debug level to 2
+Jan 01 00:00:07    3 20002   400 chkfsys </dev/hd0t187.1> was passed/recovered.
+Jan 01 00:00:07    6 20000     0 /mnt/mmebackup1 available
+
+Jan 01 00:00:07    6 20000     0 controlInterfaces: Process /usr/bin/start_hddmgr.sh running
+Jan 01 00:00:07    6 20000     0 controlPackages: Package MANAGE_HD running
+
+Jan 01 00:00:07    5 20002   400 Succeeded mount of </dev/hd0t187.1> to </mnt/mmebackup1>, type <qnx6>
+Jan 01 00:00:07    5 20002   400 helperPerformDiskChecksThread: partition </mnt/persistence>
+Jan 01 00:00:07    2 20002   400 Dirty bit is set for </dev/hd0t187.2>
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP0: brightness changed to -10
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP0: contrast changed to -10
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP0: saturation changed to 50
+Jan 01 00:00:07    5 10000     0 pid 127019: [MSG]@7865 (127019.161): COnOffPresCtrl: CSPHCarKombiNotificationEvent -> received valid ClockDate
+Jan 01 00:00:07    5 10000     0 pid 127019: [MSG]@7865 (127019.161): COnOffPresCtrl: CSPHCarKombiNotificationEvent -> received valid ClockTime
+Jan 01 00:00:07    5 10000     0 pid 127019: [MSG]@7865 (127019.161): y(126), m(10), d(30), h(12), m(7), s(16) time_t(1796040436)
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP0: hue changed to 0
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP0: standard changed to 2
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP0: source changed to 1
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: source changed to 0
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: input viewport changed to     x1: 6
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: input viewport changed to     y1: 0
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: input viewport changed to  width: 708
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: input viewport changed to height: 480
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: input dimension changed to 720
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: input dimension changed to 480
+Jan 01 00:00:07    5 20001     0 dev-videoctrl: VP1: vcap enabled
+Jan 01 00:00:07    5 20002   400 Succeeded mount of </dev/hd0t187.2> to </mnt/persistence>, type <qnx6>
+Jan 01 00:00:08    5 10000     0 pid 127019: OnOff new system state is 4
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP0: brightness changed to -10
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP0: contrast changed to -10
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP0: saturation changed to 50
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP0: hue changed to 0
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP0: hue changed to 0
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP0: standard changed to 2
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP1: input dimension changed to 720
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP1: input dimension changed to 480
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP1: input viewport changed to     x1: 6
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP1: input viewport changed to     y1: 0
+Jan 01 00:00:08    5     1     0 BENCHMARK: 1970-01-01 00:00:08.254 WARN  <Ext.Benchmark> [Startup] JDSI is avaiblable!
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP1: input viewport changed to  width: 708
+Jan 01 00:00:08    5 20001     0 dev-videoctrl: VP1: input viewport changed to height: 480
+Jan 01 00:00:08    5 10000     0 pid 127019: [MSG]@8334 (127019.165): DSIService started SPHStartup
+Jan 01 00:00:08    5 10000     0 pid 127019: [MSG]@8436 (127019.165): DSIService started SPHPersistence
+Jan 01 00:00:08    5 20002   400 Set access. Sup:0 Adv:0 Def:0.
+Jan 01 00:00:08    5 20002   400 INIT: Switch to ATTACHED.
+Jan 01 00:00:08    5 10000     0 pid 127019: OnOff new system state is 6
+Jan 01 00:00:08    5 20002   400 Set access. Sup:0 Adv:0 Def:0.
+Jan 01 00:00:08    4 10000     0 change NaviBox debug level to 2
+Jan 01 00:00:09    5 10000     0 pid 127019: [MSG]@9001 (127019.165): DSIService started SPHPowerManagement
+Jan 01 00:00:09    5 10000     0 pid 127019: [MSG]@9013 (127019.165): DSIService started SPHAudioManagement
+Jan 01 00:00:09    5 10000     0 pid 127019: [MSG]@9063 (127019.165): DSIService started SPHCarService
+Jan 01 00:00:09    5 10000     0 pid 127019: [MSG]@9082 (127019.165): DSIService started SPHDisplayManagement
+Jan 01 00:00:09    5 10000     0 pid 127019: [MSG]@9150 (127019.165): DSIService started SPHCarParkingSystem
+Jan 01 00:00:09    5     1     0 BENCHMARK: 1970-01-01 00:00:09.127 WARN  <Ext.Benchmark> JVM Heap: 16291756
+Jan 01 00:00:09    5 10000     0 pid 127019: [MSG]@9339 (127019.165): DSIService started SPHCarKombi
+Jan 01 00:00:09    4 20001     0 9.776 thread 139 cpu 2 process 1173, idle 516 : start: NDL Initialisation
+
+Jan 01 00:00:09    5 10000     0 pid 127019: [MSG]@9939 (127019.165): DSIService started SPHKeyPanel
+Jan 01 00:00:10    6 20000     0 controlPackages: Package MEMIFS started
+
+Jan 01 00:00:10    6 20000     0 Child process '/sbin/pipe' started
+Jan 01 00:00:10    6 20000     0 Child process '/usr/bin/dev-adjmanager' started
+Jan 01 00:00:10    5 20002   1905 dev-adjmanager: started, pid=139303
+Jan 01 00:00:10    5 20002   1905 dev-adjmanager: PL_qnx_dev-adjmanager_08182A, built 2008/04/29_12-08-24_UTC
+Jan 01 00:00:10    5 20002   1905 dev-adjmanager params:  base:0x00000000 size:0x08000000 sec_size:0x00040000 data_width:0x00000020
+Jan 01 00:00:10    5 20002   1905 dev-adjmanager mounted ( 1 ms) 
+Jan 01 00:00:10    5 20002   1905 dev-adjmanager ready ( 1 ms) 
+Jan 01 00:00:10    6 20000     0 Child process '/usr/bin/srv_drivehandler' started
+Jan 01 00:00:10    6 20000     0 Child process '/usr/bin/checkFreeMem' started
+Jan 01 00:00:10    6 20000     0 startProcess: Process /usr/bin/checkFreeMem running
+Jan 01 00:00:10    6 20000     0 /dev/pipe available
+
+Jan 01 00:00:10    6 20000     0 controlInterfaces: Process /sbin/pipe running
+Jan 01 00:00:10    6 20000     0 controlPackages: Package MME started
+
+Jan 01 00:00:10    6 20000     0 controlPackages: Package MEDIA started
+
+Jan 01 00:00:10    6 20000     0 controlPackages: Package LOAD_BITMAPS started
+
+Jan 01 00:00:10    5 10000     0 pid 139306: application srv_drivehandler started (watchdog is enabled)
+Jan 01 00:00:10    6 20000     0 Child process '/sbin/mqueue' started
+Jan 01 00:00:10    6 20000     0 startProcess: Process /sbin/mqueue running
+Jan 01 00:00:10    5 10000     0 pid 139306: Binary persistence for 'srv_drivehandler' is empty.
+Jan 01 00:00:10    6 20000     0 Child process '/sbin/io-fs-media' started
+Jan 01 00:00:10    6 20011     1 libmldr:rawatapictrl_init::corresponding device support:vendor(FJ-TEN   ),product_id(DVD-ROM DV-04FT1 )
+Jan 01 00:00:10    6 20000     0 Child process '/sbin/io-fs-media' started
+Jan 01 00:00:10    6 20000     0 startProcess: Process /sbin/io-fs-media running
+Jan 01 00:00:10    6 20000     0 Child process '/sbin/io-fs-media' started
+Jan 01 00:00:10    6 20000     0 startProcess: Process /sbin/io-fs-media running
+Jan 01 00:00:10    6 20000     0 Child process '/usr/sbin/usbPowerMonitor' started
+Jan 01 00:00:10    5 20001     1 usbPowerMonitor: process started PID=0x00022031
+Jan 01 00:00:10    5 20001     0 usbPowerMonitor: Label: PL_qnx_usbPowerMonitor_08144A QNX: RL_qnx_os_632_PSP3_08134A Built: 2008/04/03_16-52-42_UTC
+Jan 01 00:00:10    5    17     0 io_open for id = c
+Jan 01 00:00:10    5    17     0 io_close_ocb
+Jan 01 00:00:10    6 20000     0 Child process 'df' started
+Jan 01 00:00:10    6 20000     0 startProcess: Process df running
+Jan 01 00:00:10    6 20000     0 /dev/adjmanager available
+
+Jan 01 00:00:10    6 20000     0 controlInterfaces: Process /usr/bin/dev-adjmanager running
+Jan 01 00:00:10    6 20000     0 controlPackages: Package LOAD_BITMAPS running
+
+Jan 01 00:00:10    6 20000     0 /srv/hbdrv0 available
+
+Jan 01 00:00:10    6 20000     0 controlInterfaces: Process /usr/bin/srv_drivehandler running
+Jan 01 00:00:10    6 20000     0 /fs/tmpfs available
+
+Jan 01 00:00:10    6 20000     0 controlInterfaces: Process /sbin/io-fs-media running
+Jan 01 00:00:10    6 20000     0 controlPackages: Package MEMIFS running
+
+Jan 01 00:00:10    6 20000     0 controlPackages: Package START_EJECT started
+
+Jan 01 00:00:10    5     3   800 io-fs-media(hbextdrive_init) INFO: Module: hbextdrive, Build: Jan 12 2009 11:02:49
+Jan 01 00:00:10    5     3   800 io-fs-media(hbextdrive_init) INFO: Options: 
+Jan 01 00:00:10    4 20001     0 10.662 thread 122 cpu 7 process 1455, idle 516 : mark: StateOfOperation FULLY_OPERABLE
+
+Jan 01 00:00:10    6 20000     0 Child process 'mmelauncher' started
+Jan 01 00:00:10    6 20000     0 Child process '/usr/bin/ejecthandler' started
+Jan 01 00:00:10    6 20000     0 /dev/usbPowerMonitor available
+
+Jan 01 00:00:10    6 20000     0 controlInterfaces: Process /usr/sbin/usbPowerMonitor running
+Jan 01 00:00:10    6 20000     0 Child process '/sbin/io-usb' started
+Jan 01 00:00:10    5 20002   500 mmelauncher starting (build 58). pid = 139315
+Jan 01 00:00:10    5    17     0 io_open for id = c
+Jan 01 00:00:10    5 20002   500 Opened /dev/hddmgr
+Jan 01 00:00:10    5 20002   500 HDD available after 0.002000 seconds
+Jan 01 00:00:10    5 20002   500 Starting QDB
+Jan 01 00:00:10    7 20001   904 EJECTHANDLER: starting ...
+Jan 01 00:00:10    7 20001   906 EJECTHANDLER: IPC CH8 channel opened for reading
+Jan 01 00:00:10    7 20001   908 EJECTHANDLER: /srv/hbdrv0 opened for read/write
+Jan 01 00:00:10    7 20001   944 EJECTHANDLER touch: open file success! FileHandle: 6
+Jan 01 00:00:10    7 20001   945 EJECTHANDLER touch: File: 6, Result: 0
+Jan 01 00:00:10    7 20001   909 EJECTHANDLER: interface installed
+Jan 01 00:00:10    7 20001   932 EJECTHANDLER: Drive Info: VendorID FJ-TEN  
+
+Jan 01 00:00:10    7 20001   932 EJECTHANDLER: DVD Drive... 
+
+Jan 01 00:00:10    6 20000     0 /dev/shmem/ejecthandler_installed available
+
+Jan 01 00:00:10    6 20000     0 controlInterfaces: Process /usr/bin/ejecthandler running
+Jan 01 00:00:10    6 20000     0 controlPackages: Package START_EJECT running
+
+Jan 01 00:00:11    6 20000     0 ICU_COLLATION: Initialization!
+Jan 01 00:00:11    6 20000     0 /dev/qdb/mme available
+
+Jan 01 00:00:11    6 20000     0 /dev/qdb/mme_library available
+
+Jan 01 00:00:11    6 20000     0 /dev/qdb/_mme available
+
+Jan 01 00:00:11    5 20002   500 QDB started successfully
+Jan 01 00:00:11    3 20002   500 mme_custom version detected:18 expected:18
+Jan 01 00:00:11    5 20002   500 Starting MME
+Jan 01 00:00:11    5    27     0 MME:mme_main(185): MME Version 256 built on date Jan 12 2009
+Jan 01 00:00:12    3    27     0 MME:_lang_set(50): Requested language 'en' not found.
+Jan 01 00:00:12    3    27     0 MME:mme_main(239): Error initializing default language.
+Jan 01 00:00:12    6 20000     0 /dev/io-usb/io-usb available
+
+Jan 01 00:00:12    6 20000     0 /dev/io-usb/devu-ohci.so available
+
+Jan 01 00:00:12    6 20000     0 /dev/io-usb/devu-ehci.so available
+
+Jan 01 00:00:12    6 20000     0 controlInterfaces: Process /sbin/io-usb running
+Jan 01 00:00:12    6 20000     0 controlPackages: Package MEDIA running
+
+Jan 01 00:00:12    6 20000     0 controlPackages: Package MEDIA_DETECTION started
+
+Jan 01 00:00:12    6 20000     0 Child process '/mnt/ifs-root/usr/bin/vdev-medialaunch' started
+Jan 01 00:00:12    5 20001     1 vdev-medialaunch: process started PID=0x00028036
+Jan 01 00:00:12    5 20001     0 vdev-medialaunch: Label: PL_qnx_vdev-medialaunch_08371A QNX: RL_qnx_os_632_PSP3_08353A Built: 2008/09/08_15-48-06_UTC
+Jan 01 00:00:12    6 20000     0 /dev/medialauncher available
+
+Jan 01 00:00:12    6 20000     0 controlInterfaces: Process /mnt/ifs-root/usr/bin/vdev-medialaunch running
+Jan 01 00:00:12    6 20000     0 Child process '/usr/bin/mme-update' started
+Jan 01 00:00:12    6 20000     0 startProcess: Process /usr/bin/mme-update running
+Jan 01 00:00:12    6 20000     0 controlPackages: Package MEDIA_DETECTION running
+
+Jan 01 00:00:12    6 20000     0 controlPackages: Package DEV_SDC started
+
+Jan 01 00:00:12    5 20001     1 mme-update: process started PID=0x00028037
+Jan 01 00:00:12    5 20001     0 mme-update: Label: PL_qnx_vdev-medialaunch_08102A QNX: RL_qnx_os_630SP2_PSP10_08101A Built: 2008/03/04_16-15-10_UTC
+Jan 01 00:00:12    6 20000     0 Child process '/usr/bin/devb-sdc-hbfpga' started
+Jan 01 00:00:12    6 20000     0 startProcess: Process /usr/bin/devb-sdc-hbfpga running
+Jan 01 00:00:12    5 20002   2299 devb-sdc-hbfpga: started, pid=163896
+Jan 01 00:00:12    5 20002   2299 PL_qnx_devb-sdc-hbfpga_FVer2.1.6_08464A, built 2008/11/13_07-26-02_UTC
+Jan 01 00:00:12    5 20002   2206 disk name=sdcard2
+Jan 01 00:00:12    5    17     0 io_open for id = d
+Jan 01 00:00:12    5 20002   2206 sdc_init: FPGA Mod:53 Date:08445A Ver:2.1.6
+Jan 01 00:00:12    6 20000     0 Child process '/usr/bin/devb-sdc-hbfpga' started
+Jan 01 00:00:12    6 20000     0 startProcess: Process /usr/bin/devb-sdc-hbfpga running
+Jan 01 00:00:12    6 20000     0 controlPackages: Package DEV_SDC running
+
+Jan 01 00:00:12    7 20002   2206 sdcInitHw: ctrl:1 stat:514 ien:0 flag:140000 ifcs:3000
+Jan 01 00:00:12    5 20002   2206 sdc_init: CSR: va:0x38100000 pa:0xc0420000
+Jan 01 00:00:12    5 20002   2206 sdc_init: DMA: va:0x38513000 pa:0xc0428000 size:0x8000
+Jan 01 00:00:12    5 20002   2299 devb-sdc-hbfpga: started, pid=163897
+Jan 01 00:00:12    5 20002   2299 PL_qnx_devb-sdc-hbfpga_FVer2.1.6_08464A, built 2008/11/13_07-26-02_UTC
+Jan 01 00:00:12    5 20002   2208 disk name=sdcard1
+Jan 01 00:00:12    5    17     0 io_open for id = e
+Jan 01 00:00:12    5 20002   2208 sdc_init: FPGA Mod:53 Date:08445A Ver:2.1.6
+Jan 01 00:00:12    2     5     0 libcam.so (Jul 21 2008 13:21:12) bver 42000012
+Jan 01 00:00:12    7 20002   2208 sdcInitHw: ctrl:1 stat:514 ien:0 flag:140000 ifcs:3000
+Jan 01 00:00:12    5 20002   2208 sdc_init: CSR: va:0x38100000 pa:0xc0440000
+Jan 01 00:00:12    5 20002   2208 sdc_init: DMA: va:0x38513000 pa:0xc0448000 size:0x8000
+Jan 01 00:00:12    2     5     0 libcam.so (Jul 21 2008 13:21:12) bver 42000012
+Jan 01 00:00:12    5 20002   2206 == monitor thread starting ...
+Jan 01 00:00:12    7 20002   2206 sdc_monitor_thread: ctrl:1 stat:514 ien:0 flag:140000 ifcs:3000
+Jan 01 00:00:12    5 20002   2206 == interrupt thread starting ...
+Jan 01 00:00:12    5 20002   2206 == [DIT] attached IRQ #13
+Jan 01 00:00:12    5 20002   2206 == interrupt thread: entering handler loop ...
+Jan 01 00:00:12    5 20002   2206 == [DMT] entering pulse handler loop ...
+Jan 01 00:00:12    5 20002   500 MME started successfully
+Jan 01 00:00:12    5 20002   2208 == monitor thread starting ...
+Jan 01 00:00:12    7 20002   2208 sdc_monitor_thread: ctrl:1 stat:514 ien:0 flag:140000 ifcs:3000
+Jan 01 00:00:12    5 20002   2208 == interrupt thread starting ...
+Jan 01 00:00:12    5 20002   2208 == [DIT] attached IRQ #13
+Jan 01 00:00:12    5 20002   2208 == interrupt thread: entering handler loop ...
+Jan 01 00:00:12    5 20002   2208 == [DMT] entering pulse handler loop ...
+Jan 01 00:00:13    6 20000     0 /dev/mme/default available
+
+Jan 01 00:00:13    6 20000     0 controlInterfaces: Process mmelauncher running
+Jan 01 00:00:13    6 20000     0 controlPackages: Package MME running
+
+Jan 01 00:00:13    4 20001     0 13.450 thread 139 cpu 69 process 1660, idle 945 : end: NDL Initialisation
+
+Jan 01 00:00:13    2 20001     0 vdev-flexgps:  vdev-flexgps called FLEXGPS_DRV_IOCTL_GET_GPS_FLASH_AVAILABILITY
+
+Jan 01 00:00:13    2 20001     0 vdev-flexgps: FlexGPS_getGPSFlashStatus - Request permitted
+
+Jan 01 00:00:13    2 20001     0 vdev-flexgps: FlexGPS_getGPSFlashStatus - 1 - Flash OK
+
+Jan 01 00:00:13    2 20001     0 vdev-flexgps: FlexGPS - GPS flash state is 0 (0=OK, 1=Flash Error, 2=flash state unknown, 3=res. not available )
+
+Jan 01 00:00:13    5 10000     0 pid 127019: [MSG]@13976 (127019.165): DSIService started SPHMedia
+Jan 01 00:00:14    5     1     0 BENCHMARK: 2026-11-30 12:07:21.137 WARN  <Ext.Benchmark> JVM Heap: 16062088
+Jan 01 00:00:14    5    27     0 MME:ms_inserted(3278): Media store at "/mediadatabase:" is being inserted (state is active).
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: setup() called: <fallbackEncoding=ISO-8859-1,forcedEncoding=ISO-8859-1,forcedEncoding=UTF-8,forcedEncoding=UTF-16,forcedEncoding=UTF-16BE,forcedEncoding=UTF-16LE,forcedEncoding=windows-1251,forcedEncoding=KOI8-R,forcedEncoding=KOI8-U,forcedEncoding=ISO-8859-5,forcedEncoding=IBM-866,alwaysUseICU=1,datpath=/icudt35l.dat>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FALLBACKENCODING: <ISO-8859-1>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #0: <ISO-8859-1>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #1: <UTF-8>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #2: <UTF-16>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #3: <UTF-16BE>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #4: <UTF-16LE>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #5: <windows-1251>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #6: <KOI8-R>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #7: <KOI8-U>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #8: <ISO-8859-5>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: FORCEDENCODING #9: <IBM-866>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: ALWAYSUSEICU: <TRUE>
+Jan 01 00:00:14    6 20000     0 ICU-CONVERSION: ICU_FILE_PATH: </icudt35l.dat>
+Jan 01 00:00:14    2    27     0 MME:mss_dvdvideo_probe(107): DVDVIDEO PROBE... NOT a DVD VIDEO, based on slottype
+Jan 01 00:00:14    5 10000     0 pid 127019: [MSG]@14458 (127019.165): DSIService started SPHSound
+Jan 01 00:00:14    5    27     0 MME:ms_inserted(3463): ms->mss=0 tid=11
+Jan 01 00:00:14    5    27     0 MME:ms_inserted(3471): ms->mss=81ff22c tid=11
+Jan 01 00:00:14    5    27     0 MME:ms_inserted(3487): Inserted as active media store has identifier "13CD66EB82D2DA328E25549FA9600BCD", MSS "devb" and storage type 2 and name ""
+Jan 01 00:00:15    5    27     0 MME:ms_inserted(3676): ms->mss=81ff22c tid=11
+Jan 01 00:00:15    6 10000     0 MEM: 186336 KB, CPU: 91 %
+Jan 01 00:00:16    5    27     0 MME:ms_mss_mount(1053): ms->mss=81ff22c tid=11
+Jan 01 00:00:16    5 10000     0 pid 127019: [MSG]@16456 (127019.165): DSIService started SPHDataDisplay
+Jan 01 00:00:17    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:17    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:17    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:17    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:18    5     1     0 BENCHMARK: 2026-11-30 12:07:25.041 WARN  <Ext.Benchmark> [Startup] First Screen is displayed!
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: setup() called: <fallbackEncoding=ISO-8859-1,alwaysUseICU=1,forcedEncoding=ISO-8859-1,forcedEncoding=UTF-8,forcedEncoding=UTF-16,forcedEncoding=UTF-16BE,forcedEncoding=UTF-16LE,forcedEncoding=windows-1251,forcedEncoding=KOI8-R,forcedEncoding=KOI8-U,forcedEncoding=ISO-8859-5,forcedEncoding=IBM-866,datpath=/icudt35l.dat>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FALLBACKENCODING: <ISO-8859-1>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: ALWAYSUSEICU: <TRUE>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #0: <ISO-8859-1>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #1: <UTF-8>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #2: <UTF-16>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #3: <UTF-16BE>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #4: <UTF-16LE>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #5: <windows-1251>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #6: <KOI8-R>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #7: <KOI8-U>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #8: <ISO-8859-5>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #9: <IBM-866>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: ICU_FILE_PATH: </icudt35l.dat>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: setup() called: <fallbackEncoding=ISO-8859-1,alwaysUseICU=1,forcedEncoding=ISO-8859-1,forcedEncoding=UTF-8,forcedEncoding=UTF-16,forcedEncoding=UTF-16BE,forcedEncoding=UTF-16LE,forcedEncoding=windows-1251,forcedEncoding=KOI8-R,forcedEncoding=KOI8-U,forcedEncoding=ISO-8859-5,forcedEncoding=IBM-866,datpath=/icudt35l.dat>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FALLBACKENCODING: <ISO-8859-1>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: ALWAYSUSEICU: <TRUE>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #0: <ISO-8859-1>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #1: <UTF-8>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #2: <UTF-16>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #3: <UTF-16BE>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #4: <UTF-16LE>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #5: <windows-1251>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #6: <KOI8-R>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #7: <KOI8-U>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #8: <ISO-8859-5>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: FORCEDENCODING #9: <IBM-866>
+Jan 01 00:00:18    6 20000     0 ICU-CONVERSION: ICU_FILE_PATH: </icudt35l.dat>
+Jan 01 00:00:19    5     1     0 BENCHMARK: 2026-11-30 12:07:26.245 WARN  <Ext.Benchmark> JVM Heap: 15784928
+Jan 01 00:00:19    6 20000     0 ICU_COLLATION: New parameter set: <locale=en,country=GB,level=4,datpath=/icudt35l.dat>
+Jan 01 00:00:19    6 20000     0 ICU_COLLATION: LOCALE: <en>
+Jan 01 00:00:19    6 20000     0 ICU_COLLATION: COUNTRY: <GB>
+Jan 01 00:00:19    6 20000     0 ICU_COLLATION: LEVEL: <4>
+Jan 01 00:00:19    6 20000     0 ICU_COLLATION: ICU_FILE: </icudt35l.dat>
+Jan 01 00:00:19    6 20000     0 ICU_COLLATION: Fallback locale is used!
+Jan 01 00:00:19    6 20000     0 ICU_COLLATION: CollationKeyLevel set to: <4>
+Jan 01 00:00:19    1 32768     0 usbPowerMonitor: devctl( OVERCURRENT_DETECT ) received!
+
+Jan 01 00:00:20    6 10000     0 MEM: 177804 KB, CPU: 95 %
+Jan 01 00:00:20    5     1     0 BENCHMARK: 2026-11-30 12:07:27.722 WARN  <Ext.Benchmark> [Startup] send audio-ready event for media
+Jan 01 00:00:20    5     1     0 BENCHMARK: 2026-11-30 12:07:27.758 WARN  <Ext.Benchmark> [Startup] send audio-ready event for media
+Jan 01 00:00:20    5     1     0 BENCHMARK: 2026-11-30 12:07:27.769 WARN  <Ext.Benchmark> [Startup] Lastmode app reached!
+Jan 01 00:00:20    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:20    5     1     0 BENCHMARK: 2026-11-30 12:07:27.952 WARN  <Ext.Benchmark> [Startup] send audio-ready event for media
+Jan 01 00:00:21    5     1     0 BENCHMARK: 2026-11-30 12:07:27.958 WARN  <Ext.Benchmark> [Startup] First Screen is displayed!
+Jan 01 00:00:21    5     1     0 BENCHMARK: 2026-11-30 12:07:28.026 WARN  <Ext.Benchmark> [Startup] Framework startup complete!
+Jan 01 00:00:21    5 10000     0 pid 127019: [MSG]@21080 (127019.165): DSIService started SPHTVTuner
+Jan 01 00:00:21    5 10000     0 pid 127019: [MSG]@21152 (127019.165): DSIService started SPHMediaRecorder
+Jan 01 00:00:22    5 10000     0 pid 127019: [MSG]@22256 (127019.165): DSIService started SPHInfotainmentRecorder
+Jan 01 00:00:22    5     1     0 BENCHMARK: 2026-11-30 12:07:29.593 WARN  <Ext.Benchmark> [Startup] Activator#initBluetoothTrackers: starting Bluetooth DSI.
+Jan 01 00:00:22    5 10000     0 pid 127019: [MSG]@22661 (127019.165): DSIService started SPHBluetooth
+Jan 01 00:00:22    5     1     0 BENCHMARK: 2026-11-30 12:07:29.746 WARN  <Ext.Benchmark> [Startup] Activator#initBluetoothTrackers: Bluetooth DSI started.
+Jan 01 00:00:22    5 10000     0 pid 127019: [MSG]@22892 (127019.165): DSIService started SPHObexAuthentication
+Jan 01 00:00:22    5 10000     0 pid 127019: [MSG]@22957 (127019.165): DSIService started SPHTTS
+Jan 01 00:00:23    6 20000     0 controlPackages: Package PHONE started
+
+Jan 01 00:00:23    5 10000     0 pid 127019: OnOff new system state is 14
+Jan 01 00:00:23    6 20000     0 Child process 'devf-ram' started
+Jan 01 00:00:23    6 20000     0 controlPackages: Package SPEECH started
+
+Jan 01 00:00:23    6 20000     0 Child process '/usr/bin/SSSProcess' started
+Jan 01 00:00:23    6 20000     0 /dev/fs4p1 available
+
+Jan 01 00:00:23    6 20000     0 controlInterfaces: Process devf-ram running
+Jan 01 00:00:23    6 20000     0 Child process 'flashctl' started
+Jan 01 00:00:24    5     1     0 BENCHMARK: 2026-11-30 12:07:18.138 WARN  <Ext.Benchmark> JVM Heap: 15085540
+Jan 01 00:00:24    6 20000     0 /dev/scp_sss available
+
+Jan 01 00:00:24    6 20000     0 controlInterfaces: Process /usr/bin/SSSProcess running
+Jan 01 00:00:24    6 20000     0 controlPackages: Package SPEECH running
+
+Jan 01 00:00:25    6 10000     0 MEM: 165868 KB, CPU: 80 %
+Jan 01 00:00:25    6 20000     0 /mnt/phonedb available
+
+Jan 01 00:00:25    6 20000     0 controlInterfaces: Process flashctl running
+Jan 01 00:00:25    6 20000     0 Child process '/usr/bin/PSSBSSProcess.sh' started
+Jan 01 00:00:28    6 20000     0 /dev/scp_pss available
+
+Jan 01 00:00:28    6 20000     0 controlInterfaces: Process /usr/bin/PSSBSSProcess.sh running
+Jan 01 00:00:28    6 20000     0 controlPackages: Package PHONE running
+
+Jan 01 00:00:29    5     1     0 BENCHMARK: 2026-11-30 12:07:23.229 WARN  <Ext.Benchmark> JVM Heap: 14952048
+Jan 01 00:00:29    5 10000     0 pid 127019: [MSG]@29725 (127019.165): DSIService started SPHTelephony
+Jan 01 00:00:29    5 10000     0 pid 127019: [MSG]@29730 (127019.165): DSIService started SPHAddressbook
+Jan 01 00:00:29    5 10000     0 pid 127019: [MSG]@29736 (127019.165): DSIService started SPHAddressbook
+Jan 01 00:00:29    5 10000     0 pid 127019: [MSG]@29747 (127019.165): DSIService started SPHCallLists
+Jan 01 00:00:29    5 10000     0 pid 127019: [MSG]@29769 (127019.165): DSIService started SPHSMS
+Jan 01 00:00:29    5     1     0 BENCHMARK: 2026-11-30 12:07:23.521 WARN  <Ext.Benchmark> [Startup] Phase 1: Telephone DSI started.
+Jan 01 00:00:29    5 10000     0 pid 127019: [MSG]@29786 (127019.165): DSIService started SPHWavePlayer
+Jan 01 00:00:29    5 10000     0 pid 127019: [MSG]@29795 (127019.165): DSIService started SPHWavePlayer
+Jan 01 00:00:30    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 6ms/30247/1
+
+Jan 01 00:00:30    6 10000     0 MEM: 163188 KB, CPU: 82 %
+Jan 01 00:00:32    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 32ms/32721/1
+
+Jan 01 00:00:32    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 24ms/32961/8
+
+Jan 01 00:00:33    5     1     0 BENCHMARK: 2026-11-30 12:07:27.602 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 0
+Jan 01 00:00:33    5     1     0 BENCHMARK: 2026-11-30 12:07:27.604 WARN  <Ext.Benchmark> [Startup] Phase 3: ActivationState NotAttached reached!
+Jan 01 00:00:34    5     1     0 BENCHMARK: 2026-11-30 12:07:28.422 WARN  <Ext.Benchmark> JVM Heap: 14705976
+Jan 01 00:00:34    5     1     0 BENCHMARK: 2026-11-30 12:07:28.455 WARN  <Ext.Benchmark> [Startup] OperationManager#setNavigationInitialized( false )
+Jan 01 00:00:35    6 10000     0 MEM: 88500 KB, CPU: 100 %
+Jan 01 00:00:35    5 10000     0 pid 127019: [MSG]@35604 (127019.165): DSIService started SPHIconrenderer
+Jan 01 00:00:35    5 10000     0 pid 127019: [MSG]@35609 (127019.165): DSIService started SPHNavigation
+Jan 01 00:00:35    5 10000     0 pid 127019: [MSG]@35627 (127019.165): DSIService started SPHMapViewer
+Jan 01 00:00:35    5 10000     0 pid 127019: [MSG]@35635 (127019.165): DSIService started SPHTmcOnRoute
+Jan 01 00:00:35    5 10000     0 pid 127019: [MSG]@35646 (127019.165): DSIService started SPHAddressbook
+Jan 01 00:00:35    5 10000     0 pid 127019: [MSG]@35657 (127019.165): DSIService started SPHBrowser
+Jan 01 00:00:36    5     1     0 BENCHMARK: 2026-11-30 12:07:29.925 WARN  <Ext.Benchmark> [Startup] Navigation#setDSINav() - DSINavigation set!
+Jan 01 00:00:36    5 10000     0 pid 127019: [MSG]@36341 (127019.165): DSIService started SPHAddressbook
+Jan 01 00:00:36    5 10000     0 pid 127019: [MSG]@36350 (127019.165): DSIService started SPHProfileManager
+Jan 01 00:00:36    5 10000     0 pid 127019: [MSG]@36365 (127019.165): DSIService started SPHVCardExchange
+Jan 01 00:00:36    5     1     0 BENCHMARK: 2026-11-30 12:07:30.407 WARN  <Ext.Benchmark> [Startup] NotifyNavStateOfOperationCommand#updateNavstateOfOperation() - navigation is fully operable
+Jan 01 00:00:37    5     1     0 BENCHMARK: 2026-11-30 12:07:30.806 WARN  <Ext.Benchmark> [Startup] NotifyRestCommand#checkFinished() - main notifications received!
+Jan 01 00:00:37    5     1     0 BENCHMARK: 2026-11-30 12:07:31.339 WARN  <Ext.Benchmark> [Startup] CtxInit#updateReady(false)
+Jan 01 00:00:37    5     1     0 BENCHMARK: 2026-11-30 12:07:31.419 WARN  <Ext.Benchmark> [Startup] OperationManager#setNavigationInitialized( true )
+Jan 01 00:00:37    5 10000     0 pid 127019: [MSG]@37961 (127019.165): DSIService started SPHTmc
+Jan 01 00:00:37    5 10000     0 pid 127019: [MSG]@37973 (127019.165): DSIService started SPHTIMTuner
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:38    5     1     0 BENCHMARK: 2026-11-30 12:07:32.567 WARN  <Ext.Benchmark> [Startup] CtxInit#updateReady(true)
+Jan 01 00:00:39    5     1     0 BENCHMARK: 2026-11-30 12:07:32.941 WARN  <Ext.Benchmark> [Startup] OperationManager#setMapInitialized( true )
+Jan 01 00:00:39    5     1     0 BENCHMARK: 2026-11-30 12:07:32.953 WARN  <Ext.Benchmark> OperationManager#checkOperationState - navigation is operable
+Jan 01 00:00:39    5 10000     0 pid 127019: [MSG]@39424 (127019.165): DSIService started SPHSSS
+Jan 01 00:00:39    5     1     0 BENCHMARK: 2026-11-30 12:07:33.443 WARN  <Ext.Benchmark> JVM Heap: 13985656
+Jan 01 00:00:39    5 10000     0 pid 127019: OnOff new system state is 1
+Jan 01 00:00:40    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:40    6 10000     0 MEM: 73396 KB, CPU: 97 %
+Jan 01 00:00:40    5 10000     0 pid 127019: [MSG]@40424 (127019.165): DSIService started SPHCarClimate
+Jan 01 00:00:40    5 10000     0 pid 127019: [MSG]@40477 (127019.165): DSIService started SPHCarComfort
+Jan 01 00:00:40    5 10000     0 pid 127019: [MSG]@40588 (127019.165): DSIService started SPHCarSuspensionControl
+Jan 01 00:00:40    5 20001     0 multicored [000000040.871]:debuglevel changed to 1, connection /hbsystem/multicore
+
+Jan 01 00:00:40    5 20001     0 multicored [000000040.872]:startup phase ending for 0
+
+Jan 01 00:00:40    4 10000     0 change NaviBox debug level to 1
+Jan 01 00:00:40    4 10000     0 65571 change debug level to 1
+Jan 01 00:00:40    5 10000     0 pid 127019: [MSG]@40903 (127019.165): DSIService started SPHCarLight
+Jan 01 00:00:40    5 10000     0 pid 127019: [MSG]@40912 (127019.165): DSIService started SPHCarDriverAssistance
+Jan 01 00:00:41    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:00:42    5 10000     0 pid 127019: [MSG]@42507 (127019.165): DSIService started SPHTunerAnnouncement
+Jan 01 00:00:42    5 10000     0 pid 127019: AMFMTuner (1) connected
+Jan 01 00:00:42    5 10000     0 pid 127019: AMFMTuner ready
+Jan 01 00:00:43    5 10000     0 pid 127019: [MSG]@43781 (127019.165): DSIService started SPHAMFMTuner
+Jan 01 00:00:43    5 10000     0 pid 127019: [MSG]@43799 (127019.165): DSIService started SPHDABTuner
+Jan 01 00:00:43    5 10000     0 pid 127019: [MSG]@43805 (127019.165): DSIService started SPHBrowser
+Jan 01 00:00:44    5     1     0 BENCHMARK: 2026-11-30 12:07:38.524 WARN  <Ext.Benchmark> JVM Heap: 13589856
+Jan 01 00:00:44    6 20000     0 controlPackages: Package APP_NETWORK started
+
+Jan 01 00:00:44    6 20000     0 Child process '/usr/bin/start_network.sh' started
+Jan 01 00:00:44    6 20000     0 startProcess: Process /usr/bin/start_network.sh running
+Jan 01 00:00:44    5 20001     1 proc_scriptlauncher: process started PID=0x0004603E
+Jan 01 00:00:44    5 20001     0 proc_scriptlauncher: Label: PL_qnx_proc_scriptlauncher_08025A QNX: RL_qnx_os_630SP2_PSP10_07371A Built: 2008/01/11_07-38-06_UTC
+Jan 01 00:00:44    6 20000     0 Child process '/bin/proc_scriptlauncher' started
+Jan 01 00:00:44    6 20000     0 startProcess: Process /bin/proc_scriptlauncher running
+Jan 01 00:00:44    6 20000     0 controlPackages: Package APP_NETWORK running
+
+Jan 01 00:00:45    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 9ms/45031/9
+
+Jan 01 00:00:45    6 10000     0 MEM: 71536 KB, CPU: 100 %
+Jan 01 00:00:45    5 10000     0 pid 127019: [MSG]@45510 (127019.165): DSIService started SPHSwdlDeviceInfo
+Jan 01 00:00:45    5 10000     0 pid 127019: [MSG]@45516 (127019.165): DSIService started SPHSwdlLogging
+Jan 01 00:00:45    5 10000     0 pid 127019: [MSG]@45525 (127019.165): DSIService started SPHSwdlProgress
+Jan 01 00:00:45    5 10000     0 pid 127019: [MSG]@45536 (127019.165): DSIService started SPHSwdlSelection
+Jan 01 00:00:45    5 10000     0 pid 127019: +++ Train HNav_EU_K0257_5_D1
+Jan 01 00:00:45    5 10000     0 pid 127019: +++ Version MU-MMI3G-U996A-00.00.0007
+Jan 01 00:00:45    5 10000     0 pid 127019: [MSG]@45795 (127019.165): DSIService started SPHMOSTInfo
+Jan 01 00:00:46    6 20000     0 controlPackages: Package START_RECLAIM started
+
+Jan 01 00:00:47    5     1     0 BENCHMARK: 2026-11-30 12:07:40.787 WARN  <Ext.Benchmark> [Startup] HMI completely started!
+Jan 01 00:00:47    5 10000     0 pid 127019: [MSG]@47100 (127019.165): DSIService started SPHDiagHMIAttribs
+Jan 01 00:00:47    6 20000     0 Child process 'mmi3g-flashctl' started
+Jan 01 00:00:47    6 20000     0 startProcess: Process mmi3g-flashctl running
+Jan 01 00:00:47    6 20000     0 controlPackages: Package START_RECLAIM running
+
+Jan 01 00:00:49    5     1     0 BENCHMARK: 2026-11-30 12:07:43.538 WARN  <Ext.Benchmark> JVM Heap: 13132420
+Jan 01 00:00:50    6 10000     0 MEM: 69268 KB, CPU: 82 %
+Jan 01 00:00:53    5 20001   1200 devn-mlb: Label: PL_qnx_devn-mlb_07295A
+Jan 01 00:00:53    5 20001   1200 devn-mlb: QNX  : RL_qnx_os_630SP2_PSP10_07252A
+Jan 01 00:00:53    5 20001   1200 devn-mlb: Built: 2007/07/20_09-03-39_UTC
+Jan 01 00:00:53    5 20001   1200 devn-mlb: Options:
+Jan 01 00:00:53    5 20001   1200 devn-mlb:   Verbose level:  5
+Jan 01 00:00:53    5 20001   1200 devn-mlb:   Filter library: '/usr/lib/libmamacfilter.so'
+Jan 01 00:00:53    5 20001   1200 devn-mlb:   Broadcast addr: 0xFFFF
+Jan 01 00:00:53    5 20001   1200 devn-mlb:   Rx module id:   '/dev/mlb/mod2'
+Jan 01 00:00:53    5 20001   1200 devn-mlb:   Tx module id:   '/dev/mlb/mod3'
+Jan 01 00:00:53    5 20001   1200 devn-mlb: Rx thread started
+Jan 01 00:00:53    5 20001   1200 devn-mlb: Tx thread started
+Jan 01 00:00:53    5 20001   1200 devn-mlb: Broadcast rcvd (type: 0x04, addr: 0x0100)
+Jan 01 00:00:53    5 20001     0 multicored [000000053.608]:en1	10.0.0.100	255.255.255.0
+
+Jan 01 00:00:53    5 20001     0 multicored [000000053.609]:udp: broadcaster_activate(), g_proc_chg_flags 0x0000000f
+
+Jan 01 00:00:53    5 20001   1200 devn-mlb: Broadcast rcvd (type: 0x04, addr: 0x0100)
+Jan 01 00:00:53    5 20001     0 multicored [000000053.610]:udp: broadcaster on port 851 activated, fd=8
+
+Jan 01 00:00:54    5     1     0 BENCHMARK: 2026-11-30 12:08:04.469 WARN  <Ext.Benchmark> JVM Heap: 13173300
+Jan 01 00:00:55    6 10000     0 MEM: 68924 KB, CPU: 30 %
+Jan 01 00:00:59    5     1     0 BENCHMARK: 2026-11-30 12:08:09.470 WARN  <Ext.Benchmark> JVM Heap: 13076800
+Jan 01 00:01:00    6 10000     0 MEM: 68920 KB, CPU: 14 %
+Jan 01 00:01:04    5     1     0 BENCHMARK: 2026-11-30 12:08:14.471 WARN  <Ext.Benchmark> JVM Heap: 13159640
+Jan 01 00:01:05    6 10000     0 MEM: 69156 KB, CPU: 17 %
+Jan 01 00:01:09    5     1     0 BENCHMARK: 2026-11-30 12:08:19.472 WARN  <Ext.Benchmark> JVM Heap: 13094356
+Jan 01 00:01:10    6 10000     0 MEM: 69156 KB, CPU: 7 %
+Jan 01 00:01:14    5     1     0 BENCHMARK: 2026-11-30 12:08:24.474 WARN  <Ext.Benchmark> JVM Heap: 13035792
+Jan 01 00:01:15    6 10000     0 MEM: 69156 KB, CPU: 13 %
+Jan 01 00:01:19    5     1     0 BENCHMARK: 2026-11-30 12:08:29.475 WARN  <Ext.Benchmark> JVM Heap: 13108720
+Jan 01 00:01:20    6 10000     0 MEM: 69124 KB, CPU: 7 %
+Jan 01 00:01:24    5     1     0 BENCHMARK: 2026-11-30 12:08:33.936 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:01:24    5     1     0 BENCHMARK: 2026-11-30 12:08:34.010 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:01:24    5     1     0 BENCHMARK: 2026-11-30 12:08:34.477 WARN  <Ext.Benchmark> JVM Heap: 13075348
+Jan 01 00:01:25    5     1     0 BENCHMARK: 2026-11-30 12:08:34.839 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:01:25    6 10000     0 MEM: 69056 KB, CPU: 11 %
+Jan 01 00:01:26    5     1     0 BENCHMARK: 2026-11-30 12:08:35.728 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:01:26    5     1     0 BENCHMARK: 2026-11-30 12:08:35.731 WARN  <Ext.Benchmark> [Startup] Phase 3: ActivationState NotAttached reached!
+Jan 01 00:01:26    5     1     0 BENCHMARK: 2026-11-30 12:08:36.057 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:01:26    5     1     0 BENCHMARK: 2026-11-30 12:08:36.078 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:01:26    5     1     0 BENCHMARK: 2026-11-30 12:08:36.570 WARN  <Ext.Benchmark> [Startup] Phase 6: RegisterState Registered/Roaming reached!
+Jan 01 00:01:29    5     1     0 BENCHMARK: 2026-11-30 12:08:39.083 WARN  <Ext.Benchmark> [Startup] Phase 5: LockState NoLock reached!
+Jan 01 00:01:29    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 6ms/89368/1
+
+Jan 01 00:01:29    5     1     0 BENCHMARK: 2026-11-30 12:08:39.508 WARN  <Ext.Benchmark> JVM Heap: 12986392
+Jan 01 00:01:30    6 10000     0 MEM: 69052 KB, CPU: 40 %
+Jan 01 00:01:32    5     1     0 BENCHMARK: 2026-11-30 12:08:42.222 WARN  <Ext.Benchmark> [Startup] Phase 6: RegisterState Registered/Roaming reached!
+Jan 01 00:01:34    5     1     0 BENCHMARK: 2026-11-30 12:08:44.561 WARN  <Ext.Benchmark> JVM Heap: 12884988
+Jan 01 00:01:35    6 10000     0 MEM: 68236 KB, CPU: 63 %
+Jan 01 00:01:39    5     1     0 BENCHMARK: 2026-11-30 12:08:49.563 WARN  <Ext.Benchmark> JVM Heap: 12907384
+Jan 01 00:01:40    6 10000     0 MEM: 68108 KB, CPU: 90 %
+Jan 01 00:01:41    5 10000     0 pid 127019: OnOff new system state is 1
+Jan 01 00:01:42    5     1     0 BENCHMARK: 2026-11-30 12:08:51.803 WARN  <Ext.Benchmark> [Startup] send audio-ready event for media
+Jan 01 00:01:44    5     1     0 BENCHMARK: 2026-11-30 12:08:54.564 WARN  <Ext.Benchmark> JVM Heap: 12948500
+Jan 01 00:01:45    5     1     0 BENCHMARK: 2026-11-30 12:08:55.076 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:01:45    6 10000     0 MEM: 68112 KB, CPU: 80 %
+Jan 01 00:01:46    5 10000     0 pid 127019: OnOff new system state is 1
+Jan 01 00:01:49    5     1     0 BENCHMARK: 2026-11-30 12:08:59.565 WARN  <Ext.Benchmark> JVM Heap: 12769300
+Jan 01 00:01:50    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 5ms/110314/9
+
+Jan 01 00:01:50    6 10000     0 MEM: 67944 KB, CPU: 62 %
+Jan 01 00:01:54    5     1     0 BENCHMARK: 2026-11-30 12:09:04.781 WARN  <Ext.Benchmark> JVM Heap: 12703396
+Jan 01 00:01:55    6 10000     0 MEM: 67080 KB, CPU: 100 %
+Jan 01 00:01:59    5     1     0 BENCHMARK: 2026-11-30 12:09:09.784 WARN  <Ext.Benchmark> JVM Heap: 12641972
+Jan 01 00:02:00    6 20000     0 /tmp/startLVM available
+
+Jan 01 00:02:00    6 20000     0 controlInterfaces: Process /usr/apps/MMI3GApplication running
+Jan 01 00:02:00    6 20000     0 Child process '/usr/bin/vdev-logvolmgr' started
+Jan 01 00:02:00    6 20000     0 startProcess: Process /usr/bin/vdev-logvolmgr running
+Jan 01 00:02:00    6 20000     0 controlPackages: Package MV2_APP running
+
+Jan 01 00:02:00    5 20001     1 vdev-logvolmgr: process started PID=0x0007903D
+Jan 01 00:02:00    5 20001     0 vdev-logvolmgr: Label: PL_qnx_vdev-logvolmgr_08373A QNX: RL_qnx_os_632_PSP3_08204A Built: 2008/09/10_11-23-08_UTC
+Jan 01 00:02:00    6 10000     0 MEM: 66792 KB, CPU: 100 %
+Jan 01 00:02:04    5     1     0 BENCHMARK: 2026-11-30 12:09:14.814 WARN  <Ext.Benchmark> JVM Heap: 12723792
+Jan 01 00:02:05    6 10000     0 MEM: 66864 KB, CPU: 34 %
+Jan 01 00:02:09    5     1     0 BENCHMARK: 2026-11-30 12:09:19.817 WARN  <Ext.Benchmark> JVM Heap: 12697168
+Jan 01 00:02:10    5 20001     8 vdev-logvolmgr: Got Signal (15)
+Jan 01 00:02:10    5 20001     2 vdev-logvolmgr: process terminated PID=0x0007903D
+Jan 01 00:02:10    6 10000     0 MEM: 67452 KB, CPU: 24 %
+Jan 01 00:02:12    5 20002   404 Drive Spinning/PowerOn ratio: 1.0
+Jan 01 00:02:14    5     1     0 BENCHMARK: 2026-11-30 12:09:24.819 WARN  <Ext.Benchmark> JVM Heap: 12639824
+Jan 01 00:02:15    6 10000     0 MEM: 67420 KB, CPU: 7 %
+Jan 01 00:02:20    5     1     0 BENCHMARK: 2026-11-30 12:09:29.820 WARN  <Ext.Benchmark> JVM Heap: 12639824
+Jan 01 00:02:20    6 10000     0 MEM: 67420 KB, CPU: 6 %
+Jan 01 00:02:25    5     1     0 BENCHMARK: 2026-11-30 12:09:34.822 WARN  <Ext.Benchmark> JVM Heap: 12633680
+Jan 01 00:02:25    6 10000     0 MEM: 67420 KB, CPU: 5 %
+Jan 01 00:02:30    5     1     0 BENCHMARK: 2026-11-30 12:09:39.823 WARN  <Ext.Benchmark> JVM Heap: 12633680
+Jan 01 00:02:30    6 10000     0 MEM: 67420 KB, CPU: 5 %
+Jan 01 00:02:35    5     1     0 BENCHMARK: 2026-11-30 12:09:44.824 WARN  <Ext.Benchmark> JVM Heap: 12623440
+Jan 01 00:02:35    6 10000     0 MEM: 67420 KB, CPU: 6 %
+Jan 01 00:02:35    5     1     0 BENCHMARK: 2026-11-30 12:09:45.409 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:02:36    5     1     0 BENCHMARK: 2026-11-30 12:09:45.904 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:02:36    5     1     0 BENCHMARK: 2026-11-30 12:09:45.936 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:02:36    5     1     0 BENCHMARK: 2026-11-30 12:09:45.971 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:02:40    5     1     0 BENCHMARK: 2026-11-30 12:09:49.825 WARN  <Ext.Benchmark> JVM Heap: 12645944
+Jan 01 00:02:40    6 10000     0 MEM: 67444 KB, CPU: 22 %
+Jan 01 00:02:44    2 20001     0 vdev-flexgps: FlexGPS_Obs.Deintegrator: Telegrammdiff deintegriert --------------
+
+Jan 01 00:02:44    2 20001     0 vdev-flexgps: FlexGPS_Obs.Deintegrator: 1 times - 5 telegramm
+
+Jan 01 00:02:45    5     1     0 BENCHMARK: 2026-11-30 12:09:54.828 WARN  <Ext.Benchmark> JVM Heap: 12728940
+Jan 01 00:02:45    6 10000     0 MEM: 67444 KB, CPU: 14 %
+Jan 01 00:02:50    5     1     0 BENCHMARK: 2026-11-30 12:09:59.829 WARN  <Ext.Benchmark> JVM Heap: 12722796
+Jan 01 00:02:50    6 10000     0 MEM: 67444 KB, CPU: 15 %
+Jan 01 00:02:55    5     1     0 BENCHMARK: 2026-11-30 12:10:05.986 WARN  <Ext.Benchmark> JVM Heap: 12595820
+Jan 01 00:02:55    6 10000     0 MEM: 67444 KB, CPU: 16 %
+Jan 01 00:02:56    5 10000     0 pid 127019: OnOff new system state is 1
+Jan 01 00:03:00    5     1     0 BENCHMARK: 2026-11-30 12:10:10.992 WARN  <Ext.Benchmark> JVM Heap: 12676800
+Jan 01 00:03:00    6 10000     0 MEM: 67436 KB, CPU: 25 %
+Jan 01 00:03:05    5     1     0 BENCHMARK: 2026-11-30 12:10:15.994 WARN  <Ext.Benchmark> JVM Heap: 12607168
+Jan 01 00:03:05    6 10000     0 MEM: 67436 KB, CPU: 20 %
+Jan 01 00:03:06    5     1     0 BENCHMARK: 2026-11-30 12:10:17.237 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:03:06    5     1     0 BENCHMARK: 2026-11-30 12:10:17.261 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:03:06    5     1     0 BENCHMARK: 2026-11-30 12:10:17.528 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:03:07    5     1     0 BENCHMARK: 2026-11-30 12:10:18.012 WARN  <Ext.Benchmark> [BluetoothDefaultListener#updateTrustedDevices] called, array length: 1
+Jan 01 00:03:07    6 20002   2208 ==> CardDetect Interrupt
+Jan 01 00:03:07    6 20002   2208 == monitor thread: got 0x7f
+Jan 01 00:03:07    7 20002   2208 sdcInitHw: ctrl:1 stat:514 ien:0 flag:140000 ifcs:0
+Jan 01 00:03:07    4 20002   2208 sdcSetFreq: SDC clock: 200000Hz
+Jan 01 00:03:07    5 20002   2208 sdcIdentification: Ver 2.00 comliant SDC detected: try to initialize...
+Jan 01 00:03:07    5 20002   2208 Card's       Supply Range: 2.70 V ... 3.60 V
+Jan 01 00:03:08    5 20002   2208 sdcIdentification: SDC is a HC card.
+Jan 01 00:03:08    5 20002   2208 sdcGetGeom: capacity = 31914983424Byte (62333952 * 512Byte)
+Jan 01 00:03:08    5 20002   2208 sdcGetSpeed: Card speed is: 25000000
+Jan 01 00:03:08    4 20002   2208 sdcSetFreq: SDC clock: 22000000Hz
+Jan 01 00:03:08    5 20002   2208 sdcGetTimeouts: TAAC=1.0*1ms=1000000.000000ns NSAC=0=0.000000ns R2W_FACTOR=4
+Jan 01 00:03:08    5 20002   2208 sdcGetTimeouts: timeouts set: rd:160ms wr:640ms
+Jan 01 00:03:08    5 20002   2208 == driver thread starting ...
+Jan 01 00:03:08    5 20002   2208 DMA channel 259 used
+Jan 01 00:03:08    5 20002   2208 == driver thread: entering handler loop ...
+Jan 01 00:03:08    5 20002   2208 devb-sdc-hbfpga: ins:1
+Jan 01 00:03:08    5 20002   2208 devb-sdc-hbfpga: type:2 sub_type:441 vid:3 did:5344 speed:25000000
+Jan 01 00:03:08    5 20002   2208 devb-sdc-hbfpga: product:'SD32G' s/n:1efd3a73
+Jan 01 00:03:08    5 20002   2208 devb-sdc-hbfpga: diskname:'sdcard1'
+Jan 01 00:03:08    5 20002   2208 devb-sdc-hbfpga: write prot.: false
+Jan 01 00:03:08    5 20002   2208 devb-sdc-hbfpga: device not used: false
+Jan 01 00:03:08    2     5   100 cam-disk.so (Jul 21 2008 13:21:23)
+Jan 01 00:03:08    6 20002   2208 == monitor thread: done.
+Jan 01 00:03:08    3    23     0 /mnt/sdcard10t11 media inserted
+Jan 01 00:03:08    5    23     0 /mnt/sdcard10t11 forcing rule SD_CARD_LEFT - match
+Jan 01 00:03:08    4    23     0 /mnt/sdcard10t11:SD_CARD_LEFT - client 0:127019
+Jan 01 00:03:08    5    23     0 /mnt/sdcard10t11 trying rule SW_UPDATE - fail
+Jan 01 00:03:08    5    23     0 /mnt/sdcard10t11 forcing rule NOT_SW_UPDATE - match
+Jan 01 00:03:08    4    23     0 /mnt/sdcard10t11:NOT_SW_UPDATE - client 0:127019
+Jan 01 00:03:08    5    23     0 /mnt/sdcard10t11 trying rule BOARD_BOOK - fail
+Jan 01 00:03:08    5    23     0 /mnt/sdcard10t11 forcing rule NOT_BOARD_BOOK - match
+Jan 01 00:03:08    4    23     0 /mnt/sdcard10t11:NOT_BOARD_BOOK - client 0:127019
+Jan 01 00:03:09    5    23     0 /mnt/sdcard10t11 trying rule NAVI_UPDATE - fail
+Jan 01 00:03:09    5    23     0 /mnt/sdcard10t11 forcing rule NOT_NAVI_UPDATE - match
+Jan 01 00:03:09    4    23     0 /mnt/sdcard10t11:NOT_NAVI_UPDATE - client 0:127019
+Jan 01 00:03:09    5 20001     0 proc_scriptlauncher: ATTACH: [ADD_SDC_MSD_/mnt/sdcard10t11
+]
+
+Jan 01 00:03:09    5 20001     0 proc_scriptlauncher: In Funktion script_decoder
+Jan 01 00:03:09    5 20001     0 proc_scriptlauncher: Das Anlegen der Scriptdatein in diesem Verzeichnis /HBpersistence/copie_scr.sh war erfolgreich
+
+Jan 01 00:03:09    5 20001     0 proc_scriptlauncher: Beginne mit decodieren
+
+Jan 01 00:03:09    1 32768     0 mme-update: symlink </fs/sd0> to </mnt/sdcard10t11> created
+
+Jan 01 00:03:09    5    27     0 MME:ms_inserted(3278): Media store at "/fs/sd0:" is being inserted (state is active).
+Jan 01 00:03:09    2    27     0 MME:mss_dvdvideo_probe(107): DVDVIDEO PROBE... NOT a DVD VIDEO, based on slottype
+Jan 01 00:03:09    5    27     0 MME:ms_inserted(3463): ms->mss=0 tid=24
+Jan 01 00:03:09    5    27     0 MME:ms_inserted(3471): ms->mss=8202af4 tid=24
+Jan 01 00:03:09    5    27     0 MME:ms_inserted(3487): Inserted as active media store has identifier "28A585D400B35CB5721A8BEAEC029C77", MSS "nosync" and storage type 18 and name "MMI"
+Jan 01 00:03:09    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:03:09    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:03:09    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:03:09    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:03:09    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:03:09    5    27     0 MME:ms_inserted(3676): ms->mss=8202af4 tid=24
+Jan 01 00:03:09    5    27     0 MME:ms_state_change_internal(2254): ms->mss=8202af4 tid=24
+Jan 01 00:03:09    5    27     0 MME:state_change_nonexistent_active(1245): ms->mss=8202af4 tid=24
+Jan 01 00:03:09    5    27     0 MME:state_change_nonexistent_active(1279): ms->mss=8202af4 tid=24
+Jan 01 00:03:09    5    27     0 MME:ms_mss_mount(1053): ms->mss=8202af4 tid=24
+Jan 01 00:03:10    5     1     0 BENCHMARK: 2026-11-30 12:10:21.001 WARN  <Ext.Benchmark> JVM Heap: 12748472
+Jan 01 00:03:10    3 981710     6 NVRM: fbAlloc failure!
+
+Jan 01 00:03:10    5 20001   1414 ndr: timeError Ndr::multicoreErrOutput 6ms/190911/9
+
+Jan 01 00:03:10    6 10000     0 MEM: 63240 KB, CPU: 60 %
+Jan 01 00:03:13    2 20001     0 vdev-flexgps: vdev-flexgps: ERROR Pid 790565 Tid 1 tries to open dev - device still 1 used by Pid 790565 Tid 1
+
+Jan 01 00:03:13    3 20001     0 dev-sysregs: io_devctl to directory entry [PID=790565;TID=1]
+Jan 01 00:03:13    3 20001     0 dev-sysregs: io_devctl to directory entry [PID=790565;TID=1]
+Jan 01 00:03:13    5    17     0 io_open for id = f
+Jan 01 00:03:13    5    17     0 io_close_ocb
+Jan 01 00:03:14    2 20001     0 vdev-flexgps: vdev-flexgps: ERROR Pid 798757 Tid 1 tries to open dev - device still 1 used by Pid 798757 Tid 1
+
+Jan 01 00:03:14    3 20001     0 dev-sysregs: io_devctl to directory entry [PID=798757;TID=1]
+Jan 01 00:03:14    3 20001     0 dev-sysregs: io_devctl to directory entry [PID=798757;TID=1]
+Jan 01 00:03:14    3 20001     0 dev-sysregs: io_devctl to directory entry [PID=798757;TID=1]
+Jan 01 00:03:14    3 20001     0 dev-sysregs: io_devctl to directory entry [PID=798757;TID=1]
+Jan 01 00:03:14    5    17     0 io_open for id = f
+Jan 01 00:03:14    5    17     0 io_close_ocb

@@ -1,0 +1,21 @@
+#############################################
+#
+#	Engineering screeen definition
+#	31.08.2006
+#############################################
+
+#######################################################
+#
+# SCREEN 0
+#
+#######################################################
+screen	InstrumentCluster	Version
+   table
+      content  per 1 0x00000001
+      label    "information"
+      poll     10000
+      maxrows  1
+      orientation vertical
+      columns  ( "Manufacturer" String 180 ) ( "production week" String 80 ) ( "production year" String 80 ) ( "project description" String 120 ) ( "Country" String 180 ) ( "Variant" String 150 ) ( "Language" String 150 ) ( "Version" String 80 ) ( "Frame version" int 80 ) ( "Bitmap version" int 80 ) ( "color depth" String 80 ) 
+
+ÿ

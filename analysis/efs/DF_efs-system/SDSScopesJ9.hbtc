@@ -1,0 +1,14 @@
+j9_hb_tracescopes
+# SDSScopesJ9.hbtc
+* 00 00
+3Soft_App_AddressBook_SDS FF 01
+3Soft_App_Info_SDS FF 01
+3Soft_App_Media_SDS FF 01
+3Soft_App_Navi_SDS FF 01
+3Soft_App_Phone_SDS FF 01
+3Soft_App_SDS_Audio FF 01
+3Soft_App_SDS_GCF FF 01
+3Soft_App_SDS_Main FF 01
+3Soft_App_SDS_Temic FF 01
+3Soft_App_Tone_DSIAudio FF 01
+3Soft_App_Tuner_SDS FF 01ÿ

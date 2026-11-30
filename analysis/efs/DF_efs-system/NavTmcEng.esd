@@ -1,0 +1,41 @@
+#############################################
+#
+#  Engineering Screen
+#
+#  31.Oct.2006
+#  SWagner
+#
+#############################################
+
+#######################################################
+#
+# SCREEN Tmc Engineering Information
+#
+#######################################################
+screen  Tmc  Nav
+   choice
+      value         per 1 0x00080006
+      label         "Tmc Engeneering Mode"
+      poll         1000
+
+   keyValue
+      value    int per 1 0x00080002
+      label    "Messages in list."
+      poll     1000
+      
+   keyValue
+      value    int per 1 0x00080001
+      label    "Messages on route."
+      poll     1000
+      
+   keyValue
+      value    int per 1 0x00080008
+      label    "Messages in system"
+      poll     1000
+      
+   keyValue
+      value    int per 1 0x00080007
+      label    "Tmc available"
+      poll     1000               
+      
+ÿÿÿ
